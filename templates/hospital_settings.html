@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Dashboard – Settings</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #0d6e6e;
+      --primary-light: #e6f7f7;
+      --primary-gradient: linear-gradient(135deg, #0d6e6e 0%, #4fc3c3 100%);
+      --secondary: #4a6fa5;
+      --success: #10b981;
+      --info: #3b82f6;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --light: #f8fafc;
+      --dark: #1e293b;
+      --gray: #64748b;
+      --sidebar-width: 280px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+      
+      --hospital-primary: #0d6e6e;
+      --hospital-secondary: #0b5e5e;
+      --hospital-accent: #4fc3c3;
+      --hospital-light: #e0f7f7;
+      --hospital-dark: #054545;
+      --hospital-danger: #ef4444;
+      --hospital-warning: #f59e0b;
+      --hospital-success: #10b981;
+      --hospital-info: #3b82f6;
+      --hospital-purple: #8b5cf6;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #334155;
+      overflow-x: hidden;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Enhanced Sidebar (exactly as in hospital dashboard) */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--hospital-dark) 0%, var(--hospital-primary) 100%);
+      color: white;
+      padding: 2rem 0;
+      box-shadow: var(--shadow-xl);
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header .hospital-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--hospital-primary);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-header h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin: 0.2rem 1rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      transition: var(--transition);
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: white;
+      transform: translateX(-10px);
+      transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding-left: 1.2rem;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      transform: translateX(0);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex-grow: 1;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      padding: 1.5rem;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+    }
+
+    /* Enhanced Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .topbar h2 {
+      font-weight: 700;
+      color: var(--hospital-dark);
+      margin: 0;
+      font-size: 1.6rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-subtitle {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Enhanced Profile Dropdown (Notification removed) */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+      z-index: 1300;
+    }
+
+    .profile-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 8px 16px 8px 8px;
+      border-radius: 12px;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .profile-dropdown-details {
+      line-height: 1.08;
+    }
+
+    .profile-dropdown-details .small.fw-bold {
+      font-size: 0.92rem;
+    }
+
+    .profile-dropdown-details .x-small.text-muted {
+      font-size: 0.72rem;
+      margin-top: 0.12rem;
+    }
+
+    .profile-dropdown-toggle:hover {
+      background: var(--hospital-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background: white;
+      min-width: 240px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0.8rem 0;
+      z-index: 3000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .profile-dropdown-menu.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-dropdown-item {
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .profile-dropdown-item:hover {
+      background: #f8fafc;
+      padding-left: 1.5rem;
+    }
+
+    .profile-dropdown-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+      margin: 0.4rem 1.2rem;
+    }
+
+    /* Mobile Sidebar Toggle */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 1100;
+      background: var(--primary-gradient);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    /* Settings Card – modernized with hospital theme */
+    .settings-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      transition: var(--transition);
+    }
+
+    .settings-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .settings-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .settings-title-container {
+      flex: 1;
+    }
+
+    .settings-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .settings-description {
+      color: var(--gray);
+      font-size: 1rem;
+    }
+
+    .settings-section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--hospital-dark);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--light);
+      border-radius: 10px;
+      transition: var(--transition);
+      background-color: #f9fbfd;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--hospital-primary);
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 110, 0.25);
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px rgba(13, 110, 110, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(13, 110, 110, 0.3);
+    }
+
+    .btn-outline-primary {
+      color: var(--hospital-primary);
+      border: 2px solid var(--hospital-primary);
+      background: transparent;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--hospital-primary);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .settings-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .nav-tabs .nav-link {
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--gray);
+      font-weight: 500;
+      padding: 0.75rem 1.25rem;
+      transition: var(--transition);
+    }
+
+    .nav-tabs .nav-link.active {
+      color: var(--hospital-primary);
+      border-bottom: 3px solid var(--hospital-primary);
+      background: transparent;
+    }
+
+    .nav-tabs .nav-link:hover {
+      border-color: transparent;
+      color: var(--hospital-primary);
+    }
+
+    /* Profile Picture Upload Styles */
+    .profile-picture-container {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .profile-picture {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--primary-light);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    }
+
+    .profile-picture-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .custom-file-upload {
+      display: inline-block;
+      padding: 0.8rem 1.5rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .custom-file-upload:hover {
+      background: var(--hospital-secondary);
+    }
+
+    .custom-file-upload input[type="file"] {
+      display: none;
+    }
+
+    /* Toast Notifications (preserved) */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--shadow-xl);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: 350px;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: all 0.3s ease;
+      border-left: 4px solid var(--hospital-success);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .toast-success {
+      border-left-color: var(--hospital-success);
+    }
+
+    .toast-error {
+      border-left-color: var(--hospital-danger);
+    }
+
+    .toast-icon {
+      font-size: 1.5rem;
+    }
+
+    .toast-success .toast-icon {
+      color: var(--hospital-success);
+    }
+
+    .toast-error .toast-icon {
+      color: var(--hospital-danger);
+    }
+
+    .toast-content {
+      flex: 1;
+    }
+
+    .toast-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .toast-message {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    .modern-photo-modal .modal-content {
+      border: none;
+      border-radius: 18px;
+      box-shadow: 0 24px 50px rgba(2, 44, 44, 0.2);
+      overflow: hidden;
+    }
+
+    .modern-photo-modal .modal-header {
+      border-bottom: none;
+      padding: 1.25rem 1.25rem 0.5rem;
+    }
+
+    .modern-photo-modal .modal-body {
+      padding: 0.75rem 1.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .modern-photo-modal .modal-footer {
+      border-top: none;
+      padding: 0 1.25rem 1.25rem;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .modern-photo-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 0.8rem;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(13, 110, 110, 0.12), rgba(79, 195, 195, 0.18));
+      color: var(--hospital-primary);
+      font-size: 1.7rem;
+    }
+
+    .modern-photo-title {
+      margin-bottom: 0.35rem;
+      color: var(--hospital-dark);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .modern-photo-copy {
+      margin-bottom: 0.85rem;
+      color: var(--gray);
+      font-size: 0.92rem;
+    }
+
+    .modern-photo-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid rgba(13, 110, 110, 0.15);
+      box-shadow: 0 8px 18px rgba(13, 110, 110, 0.16);
+      margin: 0 auto 0.6rem;
+      display: block;
+    }
+
+    .modern-photo-file {
+      margin: 0;
+      color: var(--hospital-dark);
+      font-size: 0.88rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .modern-photo-success .modern-photo-icon {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.2));
+      color: var(--hospital-success);
+    }
+
+    .modern-photo-danger .modern-photo-icon {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(248, 113, 113, 0.2));
+      color: var(--hospital-danger);
+    }
+
+    /* Real-time badge */
+    .real-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      background: var(--hospital-success);
+      color: white;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      .main {
+        margin-left: 0;
+      }
+      .sidebar-toggle {
+        display: block;
+      }
+      .sidebar.show {
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .settings-actions {
+        flex-direction: column;
+      }
+      .profile-picture-container {
+        flex-direction: column;
+        text-align: center;
+      }
+      .settings-header {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar (exactly like hospital dashboard) -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="hospital-logo">
+      <i class="fas fa-hospital-alt"></i>
+    </div>
+    <div>
+      <h3>{{ hospital.name if hospital else "Hospital" }}</h3>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_dashboard', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_incoming', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-people"></i><span>Incoming Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_referral_form', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-file-earmark-plus"></i><span>Submit Referral</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_my_referrals', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-file-medical"></i><span>My Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_discharged_patients', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-user-check"></i><span>Discharged Patients</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_manage_beds', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-bed"></i><span>Bed Availability</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_settings', hospital_id=hospital_id) }}" class="nav-link active">
+        <i class="bi bi-gear"></i><span>Settings</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_report', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-file-earmark-bar-graph"></i><span>Report</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Enhanced Topbar (Notification badge completely removed) -->
+  <div class="topbar">
+    <div>
+      <h2>Settings</h2>
+      <p class="topbar-subtitle">
+        <i class="bi bi-clock-history me-1"></i>
+        Manage your account preferences
+        <span class="real-time-badge ms-2"><i class="bi bi-circle-fill" style="font-size: 6px;"></i> Live</span>
+      </p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Only profile dropdown remains -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+          {% set topbar_initials = (((current_user.first_name if current_user and current_user.first_name else '')[:1]) ~ ((current_user.last_name if current_user and current_user.last_name else '')[:1]))|upper %}
+          {% set topbar_fallback_src = 'https://ui-avatars.com/api/?name=' ~ (topbar_initials if topbar_initials else 'U') ~ '&background=0d6e6e&color=ffffff&size=120&rounded=true&bold=true' %}
+          {% set topbar_avatar_src = current_user.profile_picture if current_user and current_user.profile_picture else topbar_fallback_src %}
+          <img src="{{ topbar_avatar_src }}" data-default-src="{{ topbar_avatar_src }}" data-fallback-src="{{ topbar_fallback_src }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" id="topbarProfilePicture" style="width:56px;height:56px;object-fit:cover;flex-shrink:0;">
+          <div class="d-none d-md-block profile-dropdown-details">
+            <div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="x-small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+          </div>
+          <i class="bi bi-chevron-down text-muted"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header px-3 pt-2">
+            <div class="fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+          </div>
+          <div class="profile-dropdown-divider"></div>
+          <a href="#" class="profile-dropdown-item"><i class="bi bi-person-circle"></i> My Profile</a>
+          <a href="#" class="profile-dropdown-item"><i class="bi bi-gear"></i> Account Settings</a>
+          <a href="#" class="profile-dropdown-item"><i class="bi bi-bell"></i> Notifications</a>
+          <div class="profile-dropdown-divider"></div>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger"><i class="bi bi-box-arrow-left"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Card (all original functions preserved) -->
+  <div class="settings-card">
+    <div class="settings-header">
+      <div class="settings-title-container">
+        <h2 class="settings-title">Account Settings</h2>
+        <p class="settings-description">Manage your account preferences and application settings</p>
+      </div>
+    </div>
+    
+    <ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">General</button></li>
+      <li class="nav-item"><button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">Security</button></li>
+    </ul>
+    
+    <div class="tab-content" id="settingsTabsContent">
+      <!-- General Settings Tab -->
+      <div class="tab-pane fade show active" id="general" role="tabpanel">
+        <h3 class="settings-section-title"><i class="bi bi-person"></i> Profile Information</h3>
+        
+        <!-- Profile Picture Section -->
+        <div class="profile-picture-container">
+          {% set profile_initials = (((current_user.first_name if current_user and current_user.first_name else '')[:1]) ~ ((current_user.last_name if current_user and current_user.last_name else '')[:1]))|upper %}
+          {% set profile_fallback_src = 'https://ui-avatars.com/api/?name=' ~ (profile_initials if profile_initials else 'U') ~ '&background=0d6e6e&color=ffffff&size=240&rounded=true&bold=true' %}
+          {% set profile_avatar_src = current_user.profile_picture if current_user and current_user.profile_picture else profile_fallback_src %}
+          <img src="{{ profile_avatar_src }}" data-default-src="{{ profile_avatar_src }}" data-fallback-src="{{ profile_fallback_src }}" alt="Profile Picture" class="profile-picture" id="profilePicture">
+          <div class="profile-picture-actions">
+            <label class="custom-file-upload">
+              <input type="file" id="profilePictureInput" accept="image/*">
+              <i class="bi bi-upload"></i> Change Photo
+            </label>
+            <button type="button" class="btn btn-outline-primary" id="removePictureBtn">
+              <i class="bi bi-trash"></i> Remove Photo
+            </button>
+          </div>
+        </div>
+        
+        <form id="profileForm">
+          <h3 class="settings-section-title"><i class="bi bi-person-badge"></i> Personal Information</h3>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="firstName" class="form-label">First Name</label>
+                <input type="text" class="form-control" id="firstName" value="{{ current_user.first_name if current_user.first_name else '' }}" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="lastName" class="form-label">Last Name</label>
+                <input type="text" class="form-control" id="lastName" value="{{ current_user.last_name if current_user.last_name else '' }}" required>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="email" value="{{ current_user.email if current_user.email else '' }}" required>
+          </div>
+          
+          <div class="settings-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="button" class="btn btn-outline-primary" id="cancelGeneralBtn">Cancel</button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Security Tab -->
+      <div class="tab-pane fade" id="security" role="tabpanel">
+        <h3 class="settings-section-title"><i class="bi bi-shield-lock"></i> Security Settings</h3>
+        
+        <form id="passwordForm">
+          <div class="form-group">
+            <label for="currentPassword" class="form-label">Current Password</label>
+            <input type="password" class="form-control" id="currentPassword" required>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="newPassword" class="form-label">New Password</label>
+                <input type="password" class="form-control" id="newPassword" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                <input type="password" class="form-control" id="confirmPassword" required>
+              </div>
+            </div>
+          </div>
+          
+          <div class="settings-actions">
+            <button type="submit" class="btn btn-primary">Save Security Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container (preserved) -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Change Photo Confirmation Modal -->
+<div class="modal fade modern-photo-modal" id="changePhotoConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-camera-fill"></i></div>
+        <h5 class="modern-photo-title">Confirm Photo Change</h5>
+        <p class="modern-photo-copy">Use this selected photo as your new profile picture?</p>
+        <img id="changePhotoPreview" class="modern-photo-preview" alt="Selected photo preview">
+        <p id="changePhotoFileName" class="modern-photo-file"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmChangePhotoBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Upload Success Modal -->
+<div class="modal fade modern-photo-modal modern-photo-success" id="photoUploadSuccessModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <h5 class="modern-photo-title">Photo Updated</h5>
+        <p class="modern-photo-copy mb-0">Your profile picture was updated successfully.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Remove Photo Confirmation Modal -->
+<div class="modal fade modern-photo-modal modern-photo-danger" id="removePhotoConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-trash-fill"></i></div>
+        <h5 class="modern-photo-title">Remove Profile Photo?</h5>
+        <p class="modern-photo-copy mb-0">This will reset your profile picture back to your default avatar initials.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmRemovePhotoBtn">Remove</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Remove Photo Success Modal -->
+<div class="modal fade modern-photo-modal modern-photo-success" id="removePhotoSuccessModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <h5 class="modern-photo-title">Photo Removed</h5>
+        <p class="modern-photo-copy mb-0">Your profile picture has been reset to default.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save Profile Confirmation Modal -->
+<div class="modal fade modern-photo-modal" id="saveProfileConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-save-fill"></i></div>
+        <h5 class="modern-photo-title">Save Profile Changes?</h5>
+        <p class="modern-photo-copy mb-0">Your updated profile details will be applied to your account.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmSaveProfileBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save Profile Success Modal -->
+<div class="modal fade modern-photo-modal modern-photo-success" id="saveProfileSuccessModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <h5 class="modern-photo-title">Profile Updated</h5>
+        <p class="modern-photo-copy mb-0">Your account details were saved successfully.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save Security Confirmation Modal -->
+<div class="modal fade modern-photo-modal" id="saveSecurityConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <h5 class="modern-photo-title">Save Security Settings?</h5>
+        <p class="modern-photo-copy mb-0">Your account password will be updated after confirmation.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmSaveSecurityBtn">Save Security Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save Security Success Modal -->
+<div class="modal fade modern-photo-modal modern-photo-success" id="saveSecuritySuccessModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modern-photo-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <h5 class="modern-photo-title">Security Updated</h5>
+        <p class="modern-photo-copy mb-0">Your password was updated successfully.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Include signout_confirm.js if needed (preserved) -->
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<script>
+  // ------------------------------
+  // All original functions from RHU settings page are preserved
+  // but now running inside the hospital theme. Notification functions removed.
+  // ------------------------------
+
+  const PROFILE_PICTURE_ENDPOINT = "{{ url_for('update_hospital_profile_picture') }}";
+  const PROFILE_UPDATE_ENDPOINT = "{{ url_for('update_hospital_profile') }}";
+  const SECURITY_UPDATE_ENDPOINT = "{{ url_for('update_hospital_password') }}";
+  let pendingProfilePhotoFile = null;
+  let changePhotoConfirmModalInstance = null;
+  let photoUploadSuccessModalInstance = null;
+  let removePhotoConfirmModalInstance = null;
+  let removePhotoSuccessModalInstance = null;
+  let saveProfileConfirmModalInstance = null;
+  let saveProfileSuccessModalInstance = null;
+  let saveSecurityConfirmModalInstance = null;
+  let saveSecuritySuccessModalInstance = null;
+  let pendingProfileFormValues = null;
+  let pendingSecurityFormValues = null;
+
+  // Profile dropdown
+  function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  // Close dropdowns on outside click
+  document.addEventListener('click', function(e) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profileToggle = document.querySelector('.profile-dropdown-toggle');
+
+    if (profileToggle && !profileToggle.contains(e.target) && !profileDropdown.contains(e.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Mobile sidebar toggle
+  document.querySelector('.sidebar-toggle')?.addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('show');
+  });
+
+  // Close sidebar when clicking outside
+  document.addEventListener('click', function(event) {
+    const sidebar = document.querySelector('.sidebar');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+    if (window.innerWidth < 992 && sidebar && toggleBtn && 
+        !sidebar.contains(event.target) && !toggleBtn.contains(event.target) &&
+        sidebar.classList.contains('show')) {
+      sidebar.classList.remove('show');
+    }
+  });
+
+  // Helper: showToast (preserved)
+  function showToast(title, type = "success", message = "") {
+    const toastContainer = document.getElementById('toastContainer');
+    const toastId = 'toast-' + Date.now();
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type === 'success' ? 'success' : 'error'}`;
+    toast.id = toastId;
+    toast.innerHTML = `
+      <div class="toast-icon">
+        <i class="bi ${type === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle'}"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">${title}</div>
+        ${message ? `<div class="toast-message">${message}</div>` : ''}
+      </div>
+      <button class="toast-close" onclick="dismissToast('${toastId}')"><i class="bi bi-x"></i></button>
+    `;
+    toastContainer.appendChild(toast);
+    setTimeout(() => document.getElementById(toastId)?.classList.add('show'), 10);
+    setTimeout(() => dismissToast(toastId), 5000);
+  }
+
+  function dismissToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }
+  }
+
+  // Reset general form
+  function resetGeneralForm() {
+    showToast("Changes discarded", "success", "Your changes have been reverted.");
+  }
+
+  function applyProfileNameToUi(firstName, lastName) {
+    const fullName = `${firstName || ''} ${lastName || ''}`.trim() || 'User';
+
+    const topbarNameEl = document.querySelector('.profile-dropdown-toggle .small.fw-bold');
+    if (topbarNameEl) topbarNameEl.textContent = fullName;
+
+    const dropdownNameEl = document.querySelector('.profile-dropdown-header .fw-bold');
+    if (dropdownNameEl) dropdownNameEl.textContent = fullName;
+  }
+
+  function applyProfileEmailToUi(email) {
+    const dropdownEmailEl = document.querySelector('.profile-dropdown-header .small.text-muted');
+    if (dropdownEmailEl && email) {
+      dropdownEmailEl.textContent = email;
+    }
+  }
+
+  async function saveProfileChanges(values) {
+    if (!values) return false;
+
+    try {
+      const response = await fetch(PROFILE_UPDATE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values)
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        showToast('Save Error', 'error', data.message || 'Unable to save profile changes.');
+        return false;
+      }
+
+      applyProfileNameToUi(values.firstName, values.lastName);
+      applyProfileEmailToUi(values.email);
+
+      if (saveProfileSuccessModalInstance) {
+        saveProfileSuccessModalInstance.show();
+      } else {
+        showToast('Profile updated successfully!', 'success');
+      }
+      return true;
+    } catch (err) {
+      console.error('Profile save failed:', err);
+      showToast('Save Error', 'error', 'Unable to save changes right now.');
+      return false;
+    }
+  }
+
+  async function saveSecuritySettings(values) {
+    if (!values) return false;
+
+    try {
+      const response = await fetch(SECURITY_UPDATE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: values.currentPassword,
+          newPassword: values.newPassword
+        })
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        showToast('Save Error', 'error', data.message || 'Unable to update security settings.');
+        return false;
+      }
+
+      if (saveSecuritySuccessModalInstance) {
+        saveSecuritySuccessModalInstance.show();
+      } else {
+        showToast('Password updated successfully!', 'success');
+      }
+
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      return true;
+    } catch (err) {
+      console.error('Security save failed:', err);
+      showToast('Save Error', 'error', 'Unable to update security settings right now.');
+      return false;
+    }
+  }
+
+  async function uploadSelectedProfilePicture(file) {
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('profile_picture', file);
+
+    try {
+      const response = await fetch(PROFILE_PICTURE_ENDPOINT, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        showToast('Upload Error', 'error', data.message || 'Unable to upload photo.');
+        return;
+      }
+
+      const savedSrc = data.profile_picture_url;
+      const profilePicture = document.getElementById('profilePicture');
+      const topbarProfilePicture = document.getElementById('topbarProfilePicture');
+
+      if (profilePicture && savedSrc) {
+        profilePicture.src = savedSrc;
+        profilePicture.setAttribute('data-default-src', savedSrc);
+      }
+      if (topbarProfilePicture && savedSrc) {
+        topbarProfilePicture.src = savedSrc;
+        topbarProfilePicture.setAttribute('data-default-src', savedSrc);
+      }
+
+      if (photoUploadSuccessModalInstance) {
+        photoUploadSuccessModalInstance.show();
+      }
+    } catch (err) {
+      console.error('Profile picture upload failed:', err);
+      showToast('Upload Error', 'error', 'Unable to upload photo right now.');
+    }
+  }
+
+  // Profile picture upload handler
+  function handleProfilePictureUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Upload Error", "error", "Image must be less than 5MB.");
+        event.target.value = '';
+        return;
+      }
+      pendingProfilePhotoFile = file;
+
+      const previewEl = document.getElementById('changePhotoPreview');
+      const fileNameEl = document.getElementById('changePhotoFileName');
+      if (fileNameEl) fileNameEl.textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function(loadEvent) {
+        if (previewEl) previewEl.src = loadEvent.target.result;
+        if (changePhotoConfirmModalInstance) {
+          changePhotoConfirmModalInstance.show();
+        }
+      };
+      reader.onerror = function() {
+        showToast('Upload Error', 'error', 'Unable to preview selected file.');
+        pendingProfilePhotoFile = null;
+        event.target.value = '';
+      };
+      try {
+        reader.readAsDataURL(file);
+      } catch (err) {
+        console.error('Profile picture preview failed:', err);
+        showToast('Upload Error', 'error', 'Unable to preview selected file.');
+        pendingProfilePhotoFile = null;
+        event.target.value = '';
+      }
+    }
+  }
+
+  async function removeProfilePicture() {
+    const profilePicture = document.getElementById('profilePicture');
+    const topbarProfilePicture = document.getElementById('topbarProfilePicture');
+
+    try {
+      const response = await fetch(PROFILE_PICTURE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ removeProfilePicture: true })
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        showToast('Remove Error', 'error', data.message || 'Unable to remove photo.');
+        return;
+      }
+
+      const fallbackProfileSrc = profilePicture?.getAttribute('data-fallback-src');
+      const fallbackTopbarSrc = topbarProfilePicture?.getAttribute('data-fallback-src');
+
+      if (profilePicture && fallbackProfileSrc) {
+        profilePicture.src = fallbackProfileSrc;
+        profilePicture.setAttribute('data-default-src', fallbackProfileSrc);
+      }
+      if (topbarProfilePicture && fallbackTopbarSrc) {
+        topbarProfilePicture.src = fallbackTopbarSrc;
+        topbarProfilePicture.setAttribute('data-default-src', fallbackTopbarSrc);
+      }
+      if (removePhotoSuccessModalInstance) {
+        removePhotoSuccessModalInstance.show();
+      } else {
+        showToast('Profile Picture Removed', 'success', 'Reset to default.');
+      }
+    } catch (err) {
+      console.error('Profile picture remove failed:', err);
+      showToast('Remove Error', 'error', 'Unable to remove photo right now.');
+    }
+  }
+
+  function requestRemoveProfilePicture() {
+    if (removePhotoConfirmModalInstance) {
+      removePhotoConfirmModalInstance.show();
+      return;
+    }
+    removeProfilePicture();
+  }
+
+  // DOM ready: attach event listeners (original ones)
+  document.addEventListener('DOMContentLoaded', function() {
+    const confirmModalEl = document.getElementById('changePhotoConfirmModal');
+    const successModalEl = document.getElementById('photoUploadSuccessModal');
+    const confirmChangePhotoBtn = document.getElementById('confirmChangePhotoBtn');
+    const removeConfirmModalEl = document.getElementById('removePhotoConfirmModal');
+    const removeSuccessModalEl = document.getElementById('removePhotoSuccessModal');
+    const confirmRemovePhotoBtn = document.getElementById('confirmRemovePhotoBtn');
+    const saveProfileConfirmModalEl = document.getElementById('saveProfileConfirmModal');
+    const saveProfileSuccessModalEl = document.getElementById('saveProfileSuccessModal');
+    const confirmSaveProfileBtn = document.getElementById('confirmSaveProfileBtn');
+    const saveSecurityConfirmModalEl = document.getElementById('saveSecurityConfirmModal');
+    const saveSecuritySuccessModalEl = document.getElementById('saveSecuritySuccessModal');
+    const confirmSaveSecurityBtn = document.getElementById('confirmSaveSecurityBtn');
+    const profilePictureInput = document.getElementById('profilePictureInput');
+
+    changePhotoConfirmModalInstance = confirmModalEl ? new bootstrap.Modal(confirmModalEl) : null;
+    photoUploadSuccessModalInstance = successModalEl ? new bootstrap.Modal(successModalEl) : null;
+    removePhotoConfirmModalInstance = removeConfirmModalEl ? new bootstrap.Modal(removeConfirmModalEl) : null;
+    removePhotoSuccessModalInstance = removeSuccessModalEl ? new bootstrap.Modal(removeSuccessModalEl) : null;
+    saveProfileConfirmModalInstance = saveProfileConfirmModalEl ? new bootstrap.Modal(saveProfileConfirmModalEl) : null;
+    saveProfileSuccessModalInstance = saveProfileSuccessModalEl ? new bootstrap.Modal(saveProfileSuccessModalEl) : null;
+    saveSecurityConfirmModalInstance = saveSecurityConfirmModalEl ? new bootstrap.Modal(saveSecurityConfirmModalEl) : null;
+    saveSecuritySuccessModalInstance = saveSecuritySuccessModalEl ? new bootstrap.Modal(saveSecuritySuccessModalEl) : null;
+
+    if (confirmChangePhotoBtn) {
+      confirmChangePhotoBtn.addEventListener('click', async function() {
+        if (!pendingProfilePhotoFile) {
+          showToast('Upload Error', 'error', 'No photo selected.');
+          return;
+        }
+
+        confirmChangePhotoBtn.disabled = true;
+        confirmChangePhotoBtn.textContent = 'Uploading...';
+        await uploadSelectedProfilePicture(pendingProfilePhotoFile);
+        confirmChangePhotoBtn.disabled = false;
+        confirmChangePhotoBtn.textContent = 'Confirm';
+
+        pendingProfilePhotoFile = null;
+        if (profilePictureInput) profilePictureInput.value = '';
+        if (changePhotoConfirmModalInstance) {
+          changePhotoConfirmModalInstance.hide();
+        }
+      });
+    }
+
+    if (confirmModalEl) {
+      confirmModalEl.addEventListener('hidden.bs.modal', function() {
+        pendingProfilePhotoFile = null;
+        if (profilePictureInput) profilePictureInput.value = '';
+      });
+    }
+
+    if (confirmRemovePhotoBtn) {
+      confirmRemovePhotoBtn.addEventListener('click', async function() {
+        confirmRemovePhotoBtn.disabled = true;
+        confirmRemovePhotoBtn.textContent = 'Removing...';
+        await removeProfilePicture();
+        confirmRemovePhotoBtn.disabled = false;
+        confirmRemovePhotoBtn.textContent = 'Remove';
+        if (removePhotoConfirmModalInstance) {
+          removePhotoConfirmModalInstance.hide();
+        }
+      });
+    }
+
+    if (confirmSaveProfileBtn) {
+      confirmSaveProfileBtn.addEventListener('click', async function() {
+        if (!pendingProfileFormValues) {
+          showToast('Save Error', 'error', 'No changes to save.');
+          return;
+        }
+
+        confirmSaveProfileBtn.disabled = true;
+        confirmSaveProfileBtn.textContent = 'Saving...';
+        const saved = await saveProfileChanges(pendingProfileFormValues);
+        confirmSaveProfileBtn.disabled = false;
+        confirmSaveProfileBtn.textContent = 'Save Changes';
+
+        if (saved) {
+          pendingProfileFormValues = null;
+        }
+
+        if (saved && saveProfileConfirmModalInstance) {
+          saveProfileConfirmModalInstance.hide();
+        }
+      });
+    }
+
+    if (confirmSaveSecurityBtn) {
+      confirmSaveSecurityBtn.addEventListener('click', async function() {
+        if (!pendingSecurityFormValues) {
+          showToast('Save Error', 'error', 'No security changes to save.');
+          return;
+        }
+
+        confirmSaveSecurityBtn.disabled = true;
+        confirmSaveSecurityBtn.textContent = 'Saving...';
+        const saved = await saveSecuritySettings(pendingSecurityFormValues);
+        confirmSaveSecurityBtn.disabled = false;
+        confirmSaveSecurityBtn.textContent = 'Save Security Settings';
+
+        if (saved) {
+          pendingSecurityFormValues = null;
+        }
+
+        if (saved && saveSecurityConfirmModalInstance) {
+          saveSecurityConfirmModalInstance.hide();
+        }
+      });
+    }
+
+    // Cancel button
+    document.getElementById('cancelGeneralBtn')?.addEventListener('click', resetGeneralForm);
+    // Profile picture upload
+    document.getElementById('profilePictureInput')?.addEventListener('change', handleProfilePictureUpload);
+    document.getElementById('removePictureBtn')?.addEventListener('click', requestRemoveProfilePicture);
+
+    // Profile form submit (mimics original fetch)
+    document.getElementById("profileForm")?.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const firstName = document.getElementById("firstName").value;
+      const lastName = document.getElementById("lastName").value;
+      const email = document.getElementById("email").value;
+
+      pendingProfileFormValues = { firstName, lastName, email };
+
+      if (saveProfileConfirmModalInstance) {
+        saveProfileConfirmModalInstance.show();
+        return;
+      }
+
+      const saved = await saveProfileChanges(pendingProfileFormValues);
+      if (saved) {
+        pendingProfileFormValues = null;
+      }
+    });
+
+    // Password form submit
+    document.getElementById("passwordForm")?.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById("currentPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (newPassword !== confirmPassword) {
+        showToast("New passwords do not match.", "error");
+        return;
+      }
+
+      pendingSecurityFormValues = { currentPassword, newPassword, confirmPassword };
+
+      if (saveSecurityConfirmModalInstance) {
+        saveSecurityConfirmModalInstance.show();
+        return;
+      }
+
+      const saved = await saveSecuritySettings(pendingSecurityFormValues);
+      if (saved) {
+        pendingSecurityFormValues = null;
+      }
+    });
+  });
+</script>
+</body>
+</html>

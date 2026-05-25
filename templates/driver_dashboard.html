@@ -1,0 +1,4920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Portal - Ambulance Management System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet Routing Machine CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+
+    <style>
+        :root {
+            --driver-primary: #2c5aa0;
+            --driver-secondary: #1e3d6f;
+            --driver-accent: #4a7bd9;
+            --driver-light: #e8efff;
+            --driver-dark: #152642;
+            --driver-success: #28a745;
+            --driver-warning: #ffc107;
+            --driver-danger: #dc3545;
+            --driver-info: #17a2b8;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 20px rgba(0,0,0,0.1), 0 6px 6px rgba(0,0,0,0.1);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Main Content Area */
+        .main {
+            background: #f5f7fa;
+            padding: 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .driver-tabs {
+            display: flex;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.4rem;
+        }
+
+        .driver-tab-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--driver-primary);
+            text-decoration: none;
+            padding: 0.72rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #d3deef;
+            background: #fff;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .driver-tab-link i {
+            font-size: 1rem;
+        }
+
+        .driver-tab-link:hover,
+        .driver-tab-link.active {
+            background: var(--driver-primary);
+            color: #fff;
+            border-color: var(--driver-primary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Modern Topbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .topbar h2 {
+            font-weight: 700;
+            color: var(--driver-primary);
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .topbar-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+        }
+
+        /* Driver Status Badge */
+        .driver-status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .status-available {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-on-duty {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .status-busy {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .status-offline {
+            background-color: #f5f5f5;
+            color: #9e9e9e;
+        }
+
+        .status-maintenance {
+            background-color: #fff3e0;
+            color: #ff9800;
+        }
+
+        .status-break {
+            background-color: #e3f2fd;
+            color: #2196f3;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 25px;
+            transition: var(--transition);
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        .profile-dropdown-toggle:hover {
+            background-color: #f8f9fa;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .profile-dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background-color: white;
+            min-width: 250px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 12px;
+            padding: 15px 0;
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .profile-dropdown-menu.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .profile-dropdown-item {
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #333;
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .profile-dropdown-item:hover {
+            background-color: #f8f9fa;
+            padding-left: 25px;
+        }
+
+        .profile-dropdown-divider {
+            height: 1px;
+            background-color: #e9ecef;
+            margin: 8px 0;
+        }
+
+        .profile-dropdown-header {
+            padding: 10px 20px;
+            font-weight: 700;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        /* Driver Settings Modal (Modern) */
+        .driver-settings-modal .modal-content {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(22, 30, 45, 0.22);
+            background: #f3f7fc;
+        }
+
+        .driver-settings-header {
+            background: linear-gradient(135deg, #2c5aa0 0%, #1a3a5c 100%);
+            color: #fff;
+            border: 0;
+            padding: 1rem 1.3rem;
+        }
+
+        .driver-settings-title {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .driver-settings-body {
+            padding: 1.4rem;
+        }
+
+        .driver-settings-tabs {
+            border-bottom: 0;
+            gap: 0.45rem;
+        }
+
+        .driver-settings-tabs .nav-link {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-weight: 600;
+            color: #36577c;
+            background: #e8eff8;
+        }
+
+        .driver-settings-tabs .nav-link.active {
+            color: #fff;
+            background: linear-gradient(135deg, #2c5aa0 0%, #1f4f90 100%);
+            box-shadow: 0 8px 18px rgba(44, 90, 160, 0.25);
+        }
+
+        .driver-settings-panel {
+            background: #fff;
+            border: 1px solid #e5edf6;
+            border-radius: 16px;
+            box-shadow: 0 10px 24px rgba(38, 50, 56, 0.07);
+            padding: 1.1rem;
+        }
+
+        .driver-settings-section-title {
+            margin: 0 0 0.9rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1f3952;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .driver-settings-photo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .driver-settings-photo img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #fff;
+            box-shadow: 0 12px 28px rgba(44, 90, 160, 0.28);
+            outline: 3px solid #dbe8f7;
+        }
+
+        .driver-settings-photo-actions {
+            display: flex;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .driver-settings-field {
+            margin-bottom: 1rem;
+        }
+
+        .driver-settings-field label {
+            display: block;
+            margin-bottom: 0.42rem;
+            font-weight: 600;
+            color: #3a5067;
+            font-size: 0.92rem;
+        }
+
+        .driver-settings-input {
+            width: 100%;
+            padding: 0.7rem 0.8rem;
+            border: 1px solid #d9e5f2;
+            border-radius: 10px;
+            background: #f9fbff;
+            color: #1f2d3a;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .driver-settings-input:focus {
+            outline: none;
+            border-color: #2c5aa0;
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.14);
+            background: #fff;
+        }
+
+        .driver-settings-actions {
+            display: flex;
+            gap: 0.55rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .driver-settings-btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 0.66rem 1.05rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: transform 0.16s, box-shadow 0.16s, background 0.16s;
+            cursor: pointer;
+        }
+
+        .driver-settings-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .driver-settings-btn-primary {
+            background: linear-gradient(135deg, #2c5aa0 0%, #1f4f90 100%);
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(44, 90, 160, 0.27);
+        }
+
+        .driver-settings-btn-danger {
+            background: linear-gradient(135deg, #e14c4c 0%, #c93b3b 100%);
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(225, 76, 76, 0.25);
+        }
+
+        .driver-settings-btn-ghost {
+            background: #e8eef6;
+            color: #324a63;
+        }
+
+        .driver-settings-hint {
+            margin: 0.2rem 0 0;
+            font-size: 0.84rem;
+            color: #5c738c;
+        }
+
+        /* Driver Profile */
+        .driver-profile-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .driver-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+        }
+
+        .driver-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--driver-primary) 0%, var(--driver-accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .driver-profile-info h3 {
+            margin: 0;
+            font-weight: 700;
+            color: var(--driver-primary);
+        }
+
+        .driver-profile-info p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .driver-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .driver-stat {
+            text-align: center;
+            padding: 1rem;
+            background: var(--driver-light);
+            border-radius: 12px;
+        }
+
+        .driver-stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--driver-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .driver-stat-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        /* Small Status Buttons */
+        .status-buttons-small {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .status-btn-small {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            white-space: nowrap;
+        }
+
+        .status-btn-small:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status-btn-small i {
+            font-size: 0.8rem;
+        }
+
+        .status-btn-small.active {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-active {
+            background: var(--driver-success);
+            color: white;
+        }
+
+        .btn-maintenance {
+            background: var(--driver-warning);
+            color: white;
+        }
+
+        .btn-break {
+            background: var(--driver-info);
+            color: white;
+        }
+
+        .btn-offline {
+            background: #6c757d;
+            color: white;
+        }
+
+        /* Ambulance Map Styles */
+        #map {
+            height: clamp(560px, 70vh, 920px);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 2px solid var(--driver-primary);
+        }
+
+        @media (max-width: 768px) {
+            #map {
+                height: 480px;
+            }
+        }
+
+        .gps-status {
+            background: #e8f5e9;
+            padding: 1rem;      
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .gps-loading {
+            background: #fff3e0;
+        }
+
+        .assignment-status {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--driver-primary);
+        }
+
+        .patient-card {
+            border-left: 4px solid var(--driver-primary);
+        }
+
+        .patient-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--driver-primary), var(--driver-accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .priority-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-critical {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-serious {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .priority-good {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .btn-driver {
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            transition: var(--transition);
+        }
+
+        .btn-driver:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .location-info {
+            background: var(--driver-primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .location-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .location-item {
+            text-align: center;
+        }
+
+        .location-item i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .route-info {
+            background: #fff3e0;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Hospital List Styles (modern card-style, similar to RHU list) */
+        .hospital-list-header {
+            padding: 1.1rem 1.6rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, var(--driver-primary) 0%, #1a3a5c 100%);
+            font-size: 1rem;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .hospital-list-search {
+            margin-bottom: 1rem;
+            padding: 0 1.6rem;
+            padding-top: 1rem;
+        }
+
+        .hospital-list-search input {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.65rem 0.9rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .hospital-list-search input:focus {
+            border-color: var(--driver-primary);
+            box-shadow: 0 0 0 3px rgba(44,90,160,0.08);
+        }
+
+        .hospital-list-container {
+            padding: 1.2rem;
+            max-height: 520px;
+            overflow-y: auto;
+        }
+
+        .hospital-list-empty {
+            text-align: center;
+            padding: 2.5rem 1.6rem;
+            color: #64748b;
+            display: none;
+        }
+
+        .hospital-list-empty i {
+            font-size: 2.2rem;
+            color: rgba(44,90,160,0.14);
+            margin-bottom: 0.6rem;
+            display: block;
+        }
+
+        .hospital-list-card {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            background: #f4f9ff;
+            border: 1px solid rgba(44,90,160,0.08);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .hospital-list-card:hover {
+            background: white;
+            box-shadow: 0 6px 18px rgba(44,90,160,0.08);
+            transform: translateY(-3px);
+            border-color: var(--driver-primary);
+        }
+
+        .hospital-card-name {
+            font-weight: 700;
+            color: var(--driver-primary);
+            font-size: 1rem;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hospital-card-name i {
+            color: var(--driver-primary);
+            font-size: 1.05rem;
+        }
+
+        .hospital-card-location {
+            font-size: 0.9rem;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hospital-card-location i {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Hide routing control buttons */
+        .leaflet-routing-container {
+            display: none;
+        }
+
+        /* Navigation arrow marker (follow-the-arrow style) */
+        .nav-arrow-marker {
+            width: 40px;
+            height: 40px;
+        }
+
+        .nav-arrow-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: var(--driver-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg);
+            border: 2px solid rgba(255,255,255,0.85);
+        }
+
+        .nav-arrow-icon {
+            color: white;
+            font-size: 20px;
+            transform: rotate(0deg);
+            transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: inline-block;
+            transform-origin: 50% 50%;
+        }
+
+        /* In-car Navigation UI (Waze-like) */
+        .map-wrapper {
+            position: relative;
+        }
+
+        .nav-car {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            top: 12px;
+            z-index: 600;
+            display: none;
+        }
+
+        .nav-car.show {
+            display: block;
+        }
+
+        .nav-car-top {
+            display: grid;
+            grid-template-columns: 1fr 52px;
+            gap: 10px;
+            align-items: start;
+        }
+
+        .nav-instruction-stack {
+            display: grid;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .nav-primary {
+            background: var(--driver-success);
+            color: white;
+            border-radius: 14px;
+            padding: 12px 12px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .nav-primary-row {
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-maneuver {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex: 0 0 auto;
+        }
+
+        .nav-primary-text {
+            min-width: 0;
+        }
+
+        .nav-primary-title {
+            font-weight: 900;
+            font-size: 1.05rem;
+            line-height: 1.1;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-target {
+            font-size: 0.8rem;
+            opacity: 0.92;
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-primary-dist {
+            text-align: right;
+            font-weight: 900;
+            font-size: 1.05rem;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        .nav-secondary {
+            background: rgba(21, 38, 66, 0.92);
+            color: white;
+            border-radius: 14px;
+            padding: 10px 12px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.12);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .nav-secondary-text {
+            font-weight: 800;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-secondary-dist {
+            font-weight: 900;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            opacity: 0.95;
+        }
+
+        .nav-controls {
+            display: grid;
+            gap: 8px;
+            justify-items: end;
+        }
+
+        .nav-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(21, 38, 66, 0.92);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.12);
+            font-weight: 800;
+            font-size: 0.78rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-chip-muted {
+            background: rgba(21, 38, 66, 0.78);
+            opacity: 0.95;
+        }
+
+        .nav-chip-success {
+            background: rgba(40, 167, 69, 0.95);
+            border-color: rgba(255,255,255,0.18);
+        }
+
+        .nav-fab-follow-off {
+            background: rgba(21, 38, 66, 0.92);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: white;
+        }
+
+        .nav-fab {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            transition: var(--transition);
+            color: white;
+        }
+
+        .nav-fab:hover {
+            transform: translateY(-1px);
+        }
+
+        .nav-fab-center {
+            background: var(--driver-accent);
+        }
+
+        .nav-fab-exit {
+            background: var(--driver-danger);
+        }
+
+        .nav-bottom {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            z-index: 600;
+            background: rgba(21, 38, 66, 0.95);
+            color: white;
+            border-radius: 16px;
+            padding: 12px 12px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255,255,255,0.12);
+            display: none;
+        }
+
+        .nav-bottom.show {
+            display: block;
+        }
+
+        .nav-bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 76px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-metric {
+            text-align: center;
+        }
+
+        .nav-metric .value {
+            font-weight: 900;
+            font-size: 1.05rem;
+            line-height: 1.1;
+        }
+
+        .nav-metric .label {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .nav-speed {
+            background: rgba(255,255,255,0.12);
+            border-radius: 14px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .nav-speed .value {
+            font-weight: 900;
+            font-size: 1.1rem;
+        }
+
+        .nav-speed .label {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .nav-exit-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 10px;
+            font-weight: 900;
+            background: var(--driver-danger);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-exit-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .nav-steps-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.06);
+            padding: 10px;
+            margin-top: 12px;
+        }
+
+        .nav-steps-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .nav-steps-title {
+            font-weight: 800;
+            color: var(--driver-primary);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .nav-steps {
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .nav-step {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+        }
+
+        .nav-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .nav-step-text {
+            font-weight: 700;
+            color: #333;
+            font-size: 0.9rem;
+            line-height: 1.2;
+        }
+
+        .nav-step-meta {
+            font-size: 0.8rem;
+            color: #6c757d;
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+
+        /* Enhanced Notification Badge */
+        .notification-badge {
+            position: relative;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            z-index: 1001;
+        }
+
+        .notification-badge:hover {
+            background: #f0f6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .notification-badge i {
+            font-size: 1.15rem;
+            color: #2c5aa0;
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, #e74c3c 0%, #ff6b6b 100%);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border: 3px solid white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Enhanced Notification Dropdown */
+        .notification-dropdown {
+            position: absolute;
+            right: 0;
+            top: 110%;
+            background: white;
+            min-width: 420px;
+            max-width: 460px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+            border-radius: 18px;
+            padding: 0;
+            z-index: 1002;
+            display: none;
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.2s, transform 0.2s;
+            max-height: 400px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            flex-direction: column;
+        }
+
+        .notification-list {
+            max-height: 340px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .notification-dropdown.show {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .notification-header {
+            padding: 1.1rem 1.6rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            color: #263238;
+            background: linear-gradient(to right, #f8fafc, white);
+            font-size: 1rem;
+        }
+
+        .notification-item {
+            padding: 1rem 1.6rem;
+            border-bottom: 1px solid #f8fafc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+
+        .notification-item.notification-read {
+            opacity: 0.68;
+        }
+
+        .notification-item.notification-read .notification-title {
+            font-weight: 500;
+        }
+
+        .notification-item.notification-read .notification-text,
+        .notification-item.notification-read .notification-time {
+            color: #94a3b8;
+        }
+
+        .notification-item.notification-unread {
+            background: rgba(44, 90, 160, 0.035);
+        }
+
+        .notification-item.notification-unread:hover {
+            background: rgba(44, 90, 160, 0.06);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: #263238;
+            margin-bottom: 0.25rem;
+            word-break: break-word;
+        }
+
+        .notification-text {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 0.4rem;
+            word-break: break-word;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .notification-footer {
+            padding: 0.75rem 1.6rem;
+            border-top: 1px solid #f1f5f9;
+            text-align: center;
+            background: linear-gradient(to right, #f8fafc, white);
+        }
+
+        .notification-footer a {
+            color: #2c5aa0;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .notification-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Completed History Styles */
+        .completed-history-card {
+            padding: 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .completed-history-card:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(44, 90, 160, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .completed-history-header {
+            padding: 1.1rem 1.6rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #2c5aa0 0%, #1a3a5c 100%);
+            font-size: 1rem;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .completed-history-search {
+            margin-bottom: 1.5rem;
+            padding: 0 1.6rem;
+            padding-top: 1.5rem;
+        }
+
+        .completed-history-search input {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .completed-history-search input:focus {
+            border-color: #2c5aa0;
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+        }
+
+        .completed-history-list {
+            padding: 1.6rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .completed-history-empty {
+            text-align: center;
+            padding: 3rem 1.6rem;
+            color: #64748b;
+        }
+
+        .completed-history-empty i {
+            font-size: 2.5rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .history-item-patient {
+            font-weight: 600;
+            color: #2c5aa0;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-item-route {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .history-item-route i {
+            color: #2c5aa0;
+            font-size: 0.85rem;
+        }
+
+        .history-item-times {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .history-time-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-time-label {
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .completed-history-loading {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+        }
+
+        .completed-history-loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* RHU List Styles */
+        .rhu-list-card {
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .rhu-list-card:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(44, 90, 160, 0.1);
+            transform: translateY(-2px);
+            border-color: #2c5aa0;
+        }
+
+        .rhu-list-header {
+            padding: 1.1rem 1.6rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #2c5aa0 0%, #1a3a5c 100%);
+            font-size: 1rem;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .rhu-list-search {
+            margin-bottom: 1.5rem;
+            padding: 0 1.6rem;
+            padding-top: 1.5rem;
+        }
+
+        .rhu-list-search input {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .rhu-list-search input:focus {
+            border-color: #2c5aa0;
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+        }
+
+        .rhu-list-container {
+            padding: 1.6rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .rhu-list-empty {
+            text-align: center;
+            padding: 3rem 1.6rem;
+            color: #64748b;
+        }
+
+        .rhu-list-empty i {
+            font-size: 2.5rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .rhu-card-name {
+            font-weight: 600;
+            color: #2c5aa0;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rhu-card-name i {
+            color: #2c5aa0;
+            font-size: 1.1rem;
+        }
+
+        .rhu-card-location {
+            font-size: 0.9rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rhu-card-location i {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        /* Toast Styles */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .main {
+                padding: 2rem;
+            }
+            
+            .topbar h2 {
+                font-size: 1.8rem;
+            }
+
+            .driver-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .status-buttons-small {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .location-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.2rem;
+            }
+            
+            .main {
+                padding: 1.5rem;
+            }
+            
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .driver-tabs {
+                gap: 0.5rem;
+            }
+
+            .driver-tab-link {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .driver-profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .driver-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .status-buttons-small {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .driver-settings-body {
+                padding: 1rem;
+            }
+
+            .driver-settings-actions {
+                flex-direction: column;
+            }
+
+            .driver-settings-actions .driver-settings-btn,
+            .driver-settings-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .status-btn-small {
+                font-size: 0.7rem;
+                padding: 0.3rem 0.6rem;
+            }
+            
+            .status-btn-small span {
+                display: none;
+            }
+            
+            .status-btn-small i {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <h2>Driver Portal</h2>
+      <p class="topbar-subtitle">Manage your status and assignments</p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Small Status Buttons - Dynamic -->
+      <div class="status-buttons-small" id="statusButtonsContainer">
+        <!-- Dynamic buttons will be inserted here -->
+      </div>
+
+            <div class="d-inline-flex align-items-center gap-2">
+                <div class="driver-status-badge status-on-duty" id="driverStatusBadge">
+                    <i class="bi bi-circle-fill me-1"></i>
+                    <span>On Duty</span>
+                </div>
+
+                <!-- Modern Notification Dropdown -->
+                <div class="notification-badge" onclick="toggleDriverNotificationDropdown(event)" id="driverNotifBell">
+                    <i class="bi bi-bell"></i>
+                    <span class="badge-count" id="driverNotifBadge" style="display:none;">0</span>
+                    
+                    <!-- Notification Dropdown -->
+                    <div class="notification-dropdown" id="driverNotificationDropdown">
+                        <div class="notification-header">
+                            <i class="bi bi-bell me-2"></i>
+                            Notifications (<span id="notificationCount">0</span>)
+                        </div>
+                        <div class="notification-list" id="driverNotificationList">
+                            <div class="notification-item">
+                                <div class="notification-icon" style="background: #2c5aa0;">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">All Caught Up!</div>
+                                    <div class="notification-text">No new assignments or updates</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+      
+      <!-- Enhanced Profile Dropdown - Simplified -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown()">
+          <img src="{{ current_user.profile_picture if current_user and current_user.profile_picture else 'https://ui-avatars.com/api/?name=' ~ (current_user.first_name if current_user and current_user.first_name else 'User') ~ '+' ~ (current_user.last_name if current_user and current_user.last_name else '') ~ '&background=2c5aa0&color=ffffff&bold=true' }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" style="width: 56px; height: 56px; object-fit: cover;">
+          <span class="d-none d-md-inline" id="userDisplayName">{{ current_user.full_name }}</span>
+          <i class="bi bi-caret-down-fill" style="font-size: 0.8rem;"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header">Signed in as</div>
+          <div class="px-3 mb-2"><strong id="dropdownUserName">{{ current_user.full_name }} (Driver)</strong></div>
+          <div class="profile-dropdown-divider"></div>
+                    <button type="button" class="profile-dropdown-item" id="driverOpenSettingsBtn" style="border: none; background: none; width: 100%; text-align: left;">
+            <i class="bi bi-gear"></i> Settings
+          </button>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item">
+            <i class="bi bi-box-arrow-left"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <div class="driver-tabs" id="driverTabsNav">
+        <a href="#" class="driver-tab-link active" id="currentAssignmentToggle">
+            <i class="bi bi-clock-history"></i>
+            <span>Current Assignment</span>
+        </a>
+        <a href="#" class="driver-tab-link" id="hospitalListToggle">
+            <i class="bi bi-hospital"></i>
+            <span>Hospital List</span>
+        </a>
+        <a href="#" class="driver-tab-link" id="rhuListToggle">
+            <i class="fas fa-clinic-medical"></i>
+            <span>RHU List</span>
+        </a>
+        <a href="#" class="driver-tab-link" id="completedHistoryToggle">
+            <i class="bi bi-check2-circle"></i>
+            <span>Completed History</span>
+        </a>
+    </div>
+
+  <!-- Driver Profile and Stats -->
+  <div class="driver-profile-card">
+    <div class="driver-profile-header">
+      <div class="driver-avatar-large" id="driverAvatar">
+        {{ current_user.first_name[0] }}{{ current_user.last_name[0] if current_user.last_name else '' }}
+      </div>
+      <div class="driver-profile-info">
+        <h3 id="driverName">{{ current_user.full_name }}</h3>
+        <p id="driverInfo">{{ driver_position or 'Ambulance Driver' }}</p>
+        <p><i class="bi bi-telephone me-1"></i> <span id="driverPhone">{{ driver_phone or 'N/A' }}</span></p>
+      </div>
+    </div>
+    
+    <div class="driver-stats">
+      <div class="driver-stat">
+        <div class="driver-stat-value" id="activeAssignments">{{ active_assignments_count or 0 }}</div>
+        <div class="driver-stat-label">Active Assignments</div>
+      </div>
+      <div class="driver-stat">
+        <div class="driver-stat-value" id="totalCompleted">{{ total_completed or 0 }}</div>
+        <div class="driver-stat-label">Total Completed</div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Location Info removed per request -->
+
+  <!-- GPS Status -->
+  <div class="gps-status" id="gpsStatus">
+    <i class="fas fa-satellite me-2"></i>
+    <span id="gpsStatusText">Click "My Live Location" to start GPS tracking</span>
+  </div>
+
+  <!-- Assignment Status -->
+  <div class="assignment-status" id="assignmentStatus" style="display: none;">
+    <h6><i class="fas fa-tasks me-2"></i>Assignment Status</h6>
+    <p class="mb-1" id="assignmentStatusText">Waiting for assignment...</p>
+    <small class="text-muted" id="assignmentDetails">You will be automatically assigned to incoming referrals</small>
+  </div>
+
+  <!-- Laguna Map -->
+  <div class="driver-profile-card p-0 overflow-hidden">
+                <div class="map-wrapper">
+                    <div class="nav-car" id="navCar">
+                        <div class="nav-car-top">
+                            <div class="nav-instruction-stack">
+                                <div class="nav-primary">
+                                    <div class="nav-primary-row">
+                                        <div class="nav-maneuver" id="navManeuverIcon"><i class="bi bi-arrow-up"></i></div>
+                                        <div class="nav-primary-text">
+                                            <div class="nav-primary-title" id="navPrimaryInstruction">Start navigation</div>
+                                            <div class="nav-target" id="navTargetLabel">Start a route to see directions</div>
+                                        </div>
+                                        <div class="nav-primary-dist" id="navPrimaryDistance">-</div>
+                                    </div>
+                                </div>
+                                <div class="nav-secondary">
+                                    <div class="nav-secondary-text" id="navSecondaryInstruction">-</div>
+                                    <div class="nav-secondary-dist" style="display:flex; gap:8px; align-items:center; justify-content:flex-end;">
+                                        <span class="nav-chip nav-chip-muted" id="navFollowPaused" style="display:none;"><i class="bi bi-hand"></i>Follow paused</span>
+                                        <span class="nav-chip nav-chip-success" id="navRerouting" style="display:none;"><i class="bi bi-arrow-repeat"></i>Rerouting…</span>
+                                        <span id="navSecondaryDistance">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nav-controls">
+                                <button class="nav-fab nav-fab-center" type="button" onclick="centerOnDriver()" title="Center">
+                                    <i class="bi bi-crosshair"></i>
+                                </button>
+                                <button class="nav-fab nav-fab-follow-off" id="navFollowBtn" type="button" onclick="toggleFollow()" title="Follow">
+                                    <i class="bi bi-pin-map-fill"></i>
+                                </button>
+                                <button class="nav-fab nav-fab-exit" type="button" onclick="stopNavigation()" title="Exit">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-bottom" id="navBottom">
+                        <div class="nav-bottom-grid">
+                            <div class="nav-metric">
+                                <div class="value" id="navEta">-</div>
+                                <div class="label">ETA</div>
+                            </div>
+                            <div class="nav-metric">
+                                <div class="value" id="navTimeLeft">-</div>
+                                <div class="label">Time</div>
+                            </div>
+                            <div class="nav-metric">
+                                <div class="value" id="navDistanceLeft">-</div>
+                                <div class="label">Distance</div>
+                            </div>
+                            <div class="nav-speed">
+                                <div class="value" id="navSpeed">--</div>
+                                <div class="label">km/h</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="map"></div>
+                </div>
+
+        <div class="p-3">
+      <div class="row text-center">
+        <div class="col-4">
+          <small class="text-muted">From</small>
+          <p class="mb-0 fw-bold" id="fromLocation">Your Location</p>
+        </div>
+        <div class="col-4">
+          <small class="text-muted">To</small>
+          <p class="mb-0 fw-bold" id="toLocation">Select Destination</p>
+        </div>
+        <div class="col-4">
+          <small class="text-muted">Road Distance</small>
+          <p class="mb-0 fw-bold text-warning" id="roadDistance">-</p>
+        </div>
+      </div>
+      <div class="route-info">
+        <div class="row text-center">
+          <div class="col-6">
+            <small class="text-muted">Travel Time</small>
+            <p class="mb-0 fw-bold" id="travelTime">-</p>
+          </div>
+          <div class="col-6">
+            <small class="text-muted">ETA</small>
+            <p class="mb-0 fw-bold text-success" id="etaTime">-</p>
+          </div>
+        </div>
+      </div>
+
+            <div class="nav-steps-card" id="navStepsCard" style="display: none;">
+                <div class="nav-steps-header">
+                    <p class="nav-steps-title mb-0"><i class="bi bi-list-task me-2"></i>Turn-by-turn</p>
+                    <span class="text-muted small" id="navStepsSummary">-</span>
+                </div>
+                <div class="nav-steps" id="navSteps"></div>
+            </div>  
+    </div>
+  </div>
+
+  <!-- Current Assignment -->
+  <div class="driver-profile-card patient-card">
+    <h5 class="mb-3">
+      <i class="fas fa-user-injured me-2"></i>
+      Current Assignment
+    </h5>
+    
+        <div class="alert alert-info" id="noAssignment" style="{% if current_assignment %}display: none;{% else %}display: block;{% endif %}">
+            <i class="fas fa-info-circle me-2"></i>
+            No active assignments. You will be automatically assigned to incoming referrals.
+        </div>  
+
+        <!-- Active Assignment Display -->
+        <div id="activeAssignment" style="{% if current_assignment %}display: block;{% else %}display: none;{% endif %}">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="d-flex align-items-center">
+          <div class="patient-avatar me-3" id="patientAvatar">
+                        {% if current_assignment and current_assignment.patient and current_assignment.patient.name %}
+              {{ current_assignment.patient.name[0] }}{{ current_assignment.patient.name.split()[-1][0] if ' ' in current_assignment.patient.name else '' }}
+            {% else %}
+              P
+            {% endif %}
+          </div>
+          <div>
+            <h6 class="mb-1" id="patientName">
+                            {% if current_assignment and current_assignment.patient and current_assignment.patient.name %}
+                {{ current_assignment.patient.name }}
+              {% else %}
+                Unknown Patient
+              {% endif %}
+            </h6>
+            <p class="mb-0 text-muted" id="patientDetails">Priority Patient Transport</p>
+          </div>
+        </div>
+                <span class="priority-badge priority-{{ current_assignment.patient.priority if current_assignment and current_assignment.patient and current_assignment.patient.priority else 'good' }}" id="patientPriority">
+                    {{ (current_assignment.patient.priority|upper) if current_assignment and current_assignment.patient and current_assignment.patient.priority else 'GOOD' }}
+        </span>
+      </div>
+      
+      <div class="patient-details">
+        <div class="info-item">
+          <span class="info-label">Pickup From</span>
+          <span class="info-value" id="pickupLocation">
+                        {% if current_assignment and current_assignment.pickupFacility and current_assignment.pickupFacility.name %}
+              {{ current_assignment.pickupFacility.name }}
+            {% else %}
+              Unknown Location
+            {% endif %}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Destination</span>
+          <span class="info-value" id="destinationHospital">
+                        {% if current_assignment and current_assignment.destinationFacility and current_assignment.destinationFacility.name %}
+              {{ current_assignment.destinationFacility.name }}
+            {% else %}
+              Unknown Hospital
+            {% endif %}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Status</span>
+                                        <span class="info-value" id="assignmentStatusValue">{{ current_assignment.status|upper if current_assignment and current_assignment.status else 'ASSIGNED' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Assigned At</span>
+                    <span class="info-value" id="assignedAt">{{ current_assignment.assigned_at if current_assignment and current_assignment.assigned_at else 'N/A' }}</span>
+        </div>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn-driver btn-primary" id="btnRouteToPickup" onclick="startRouteToPickup()">
+          <i class="fas fa-route me-1"></i> Route to Pickup
+        </button>
+        <button class="btn-driver btn-success" id="btnArrived" onclick="updateStatus('arrived')">
+          <i class="fas fa-map-marker-alt me-1"></i> Mark Arrived
+        </button>
+        <button class="btn-driver btn-warning" id="btnStartTransport" onclick="startTransport()">
+          <i class="fas fa-user-injured me-1"></i> Start Transport
+        </button>
+        <button class="btn-driver btn-danger" id="btnComplete" onclick="updateStatus('completed')">
+          <i class="fas fa-check-circle me-1"></i> Complete
+        </button>
+      </div>
+      
+      <!-- Assignment Metadata -->
+      <div class="mt-3 pt-3 border-top">
+        <div class="row text-center">
+          <div class="col-4">
+            <small class="text-muted">Assigned</small>
+                        <p class="mb-0 small fw-bold">{{ current_assignment.assigned_at if current_assignment and current_assignment.assigned_at else 'N/A' }}</p>
+          </div>
+          <div class="col-4">
+            <small class="text-muted">Status</small>
+                        <p class="mb-0 small fw-bold text-primary">{{ current_assignment.status|upper if current_assignment and current_assignment.status else 'ASSIGNED' }}</p>
+          </div>
+          <div class="col-4">
+            <small class="text-muted">Priority</small>
+                        <p class="mb-0 small fw-bold text-warning">{{ (current_assignment.patient.priority|upper) if current_assignment and current_assignment.patient and current_assignment.patient.priority else 'GOOD' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Hospital List Modal -->
+<div class="modal fade" id="hospitalListModal" tabindex="-1" aria-labelledby="hospitalListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content" style="border: none; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.12);">
+            <div class="hospital-list-header">
+                <i class="fas fa-hospital me-2"></i>Laguna Hospitals
+            </div>
+
+            <div class="hospital-list-search">
+                <input type="text" class="form-control" id="hospitalListSearch" placeholder="Search by hospital name or location..." autocomplete="off">
+            </div>
+
+            <div id="hospitalListEmpty" class="hospital-list-empty">
+                <i class="bi bi-inbox"></i>
+                <div><strong>No Hospitals Found</strong></div>
+                <div style="font-size: 0.9rem; margin-top: 0.5rem;">Try adjusting your search terms</div>
+            </div>
+
+            <div class="hospital-list-container" id="hospitalList">
+                <!-- Hospital cards will be populated here -->
+            </div>
+
+            <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 1rem 1.6rem;">
+                <small class="text-muted me-auto">Click a hospital to view it on the map</small>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RHU List Modal -->
+<div class="modal fade" id="rhuListModal" tabindex="-1" aria-labelledby="rhuListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content" style="border: none; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.12);">
+            <div class="rhu-list-header">
+                <i class="fas fa-clinic-medical me-2"></i>Laguna Rural Health Units (RHUs)
+            </div>
+            
+            <div class="rhu-list-search">
+                <input type="text" class="form-control" id="rhuListSearch" placeholder="Search by RHU name or location..." autocomplete="off">
+            </div>
+
+            <div id="rhuListEmpty" class="rhu-list-empty" style="display:none;">
+                <i class="bi bi-inbox"></i>
+                <div><strong>No RHUs Found</strong></div>
+                <div style="font-size: 0.9rem; margin-top: 0.5rem;">Try adjusting your search terms</div>
+            </div>
+
+            <div id="rhuList" class="rhu-list-container">
+                <!-- RHU list will be populated here -->
+            </div>
+
+            <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 1rem 1.6rem;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Completed Patients History Modal -->
+<div class="modal fade" id="completedHistoryModal" tabindex="-1" aria-labelledby="completedHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content" style="border: none; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.12);">
+            <div class="completed-history-header">
+                <i class="bi bi-check2-circle me-2"></i>Completed Assignments
+            </div>
+            
+            <div class="completed-history-search">
+                <input type="text" class="form-control" id="completedHistorySearch" placeholder="Search by patient name, location..." autocomplete="off">
+            </div>
+
+            <div id="completedHistoryLoading" class="completed-history-loading">
+                <i class="bi bi-hourglass-split"></i>
+                <span>Loading completed history...</span>
+            </div>
+
+            <div id="completedHistoryEmpty" class="completed-history-empty" style="display:none;">
+                <i class="bi bi-inbox"></i>
+                <div><strong>No Completed Assignments Yet</strong></div>
+                <div style="font-size: 0.9rem; margin-top: 0.5rem;">Your completed assignments will appear here</div>
+            </div>
+
+            <div id="completedHistoryList" class="completed-history-list" style="display:none;">
+                <!-- Cards will be inserted here dynamically -->
+            </div>
+
+            <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 1rem 1.6rem;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Driver Settings Modal -->
+<div class="modal fade driver-settings-modal" id="driverSettingsModal" tabindex="-1" aria-labelledby="driverSettingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header driver-settings-header">
+                <h5 class="modal-title driver-settings-title" id="driverSettingsModalLabel"><i class="bi bi-sliders2"></i>Driver Settings</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body driver-settings-body">
+                <ul class="nav nav-tabs driver-settings-tabs mb-3" id="driverSettingsTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="driver-general-tab" data-bs-toggle="tab" data-bs-target="#driver-general-pane" type="button" role="tab" aria-controls="driver-general-pane" aria-selected="true"><i class="bi bi-person-vcard me-1"></i>General</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="driver-security-tab" data-bs-toggle="tab" data-bs-target="#driver-security-pane" type="button" role="tab" aria-controls="driver-security-pane" aria-selected="false"><i class="bi bi-shield-lock me-1"></i>Security</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="driverSettingsTabContent">
+                    <div class="tab-pane fade show active" id="driver-general-pane" role="tabpanel" aria-labelledby="driver-general-tab">
+                        <div class="driver-settings-panel">
+                            <div class="driver-settings-photo">
+                                <img id="driverProfilePreview" src="{{ current_user.profile_picture if current_user and current_user.profile_picture else 'https://ui-avatars.com/api/?name=' ~ (current_user.first_name if current_user and current_user.first_name else 'D') ~ '+' ~ (current_user.last_name if current_user and current_user.last_name else '') ~ '&background=2c5aa0&color=ffffff&bold=true' }}" alt="Profile Picture">
+                                <div class="driver-settings-photo-actions">
+                                    <label class="driver-settings-btn driver-settings-btn-primary">
+                                        <i class="bi bi-upload"></i>Change Photo
+                                        <input type="file" id="driverProfilePictureInput" accept="image/*" style="display: none;">
+                                    </label>
+                                    <button type="button" id="driverRemoveProfileBtn" class="driver-settings-btn driver-settings-btn-danger">
+                                        <i class="bi bi-trash"></i>Remove Photo
+                                    </button>
+                                </div>
+                            </div>
+
+                            <h6 class="driver-settings-section-title"><i class="bi bi-person-badge"></i>Personal Information</h6>
+
+                            <form id="driverSettingsForm">
+                                <div class="driver-settings-field">
+                                    <label for="driverFirstName">First Name *</label>
+                                    <input type="text" id="driverFirstName" class="driver-settings-input" value="{{ current_user.first_name if current_user and current_user.first_name else '' }}" required>
+                                </div>
+
+                                <div class="driver-settings-field">
+                                    <label for="driverLastName">Last Name *</label>
+                                    <input type="text" id="driverLastName" class="driver-settings-input" value="{{ current_user.last_name if current_user and current_user.last_name else '' }}" required>
+                                </div>
+
+                                <div class="driver-settings-field">
+                                    <label for="driverEmail">Email Address *</label>
+                                    <input type="email" id="driverEmail" class="driver-settings-input" value="{{ current_user.email if current_user and current_user.email else '' }}" required>
+                                </div>
+
+                                <div class="driver-settings-actions">
+                                    <button type="submit" class="driver-settings-btn driver-settings-btn-primary">
+                                        <i class="bi bi-check-circle"></i>Save Changes
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="driver-security-pane" role="tabpanel" aria-labelledby="driver-security-tab">
+                        <div class="driver-settings-panel">
+                            <h6 class="driver-settings-section-title"><i class="bi bi-shield-lock"></i>Security Settings</h6>
+                            <p class="driver-settings-hint">For your safety, choose a strong password with at least 8 characters.</p>
+
+                            <form id="driverSecurityForm">
+                                <div class="driver-settings-field">
+                                    <label for="driverCurrentPassword">Current Password *</label>
+                                    <input type="password" id="driverCurrentPassword" class="driver-settings-input" required>
+                                </div>
+
+                                <div class="driver-settings-field">
+                                    <label for="driverNewPassword">New Password *</label>
+                                    <input type="password" id="driverNewPassword" class="driver-settings-input" required>
+                                </div>
+
+                                <div class="driver-settings-field">
+                                    <label for="driverConfirmPassword">Confirm New Password *</label>
+                                    <input type="password" id="driverConfirmPassword" class="driver-settings-input" required>
+                                </div>
+
+                                <div class="driver-settings-actions">
+                                    <button type="submit" class="driver-settings-btn driver-settings-btn-primary">
+                                        <i class="bi bi-shield-check"></i>Save Security Settings
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet Routing Machine -->
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+<script>
+    // Hospital data passed from Flask backend
+    let hospitals = {{ hospitals_json | safe }} || [];
+    
+    // RHU data
+    let rhus = [
+        { name: "Alaminos Rural Health Unit", lat: 14.065756758285612, lng: 121.24683483611118, location: "Alaminos" },
+        { name: "Bay Rural Health Unit", lat: 14.183708293012304, lng: 121.28457552380912, location: "Bay" },
+        { name: "Binan Rural Health Unit", lat: 14.336594972962137, lng: 121.08004034645158, location: "Binan" },
+        { name: "Cabuyao Rural Health Unit", lat: 14.242913957794116, lng: 121.13164508029645, location: "Cabuyao" },
+        { name: "Calauan Rural Health Unit", lat: 14.147312206910607, lng: 121.31261233982156, location: "Calauan" },
+        { name: "Cavinti Rural Health Unit", lat: 14.24694232339741, lng: 121.50005959899082, location: "Cavinti" },
+        { name: "Famy Rural Health Unit", lat: 14.437653154633352, lng: 121.45007220363914, location: "Famy" },
+        { name: "Kalayaan Rural Health Unit", lat: 14.328274872330319, lng: 121.47955664249935, location: "Kalayaan" },
+        { name: "Liliw Rural Health Unit", lat: 14.130683070335667, lng: 121.43525762421758, location: "Liliw" },
+        { name: "Los Banos Rural Health Unit", lat: 14.182730912280537, lng: 121.22635611642822, location: "Los Banos" },
+        { name: "Luisiana Rural Health Unit", lat: 14.185225813497043, lng: 121.51048996839687, location: "Luisiana" },
+        { name: "Lumban Rural Health Unit", lat: 14.297466968808374, lng: 121.46008917607014, location: "Lumban" },
+        { name: "Mabitac Rural Health Unit", lat: 14.425755688111785, lng: 121.42955575120794, location: "Mabitac" },
+        { name: "Magdalena Rural Health Unit", lat: 14.198705305759038, lng: 121.4297628493543, location: "Magdalena" },
+        { name: "Majayjay Rural Health Unit", lat: 14.148123337523636, lng: 121.47079809657956, location: "Majayjay" },
+        { name: "Nagcarlan Rural Health Unit", lat: 14.13337238012543, lng: 121.41551948003894, location: "Nagcarlan" },
+        { name: "Paete Rural Health Unit", lat: 14.363831481397655, lng: 121.48194822422114, location: "Paete" },
+        { name: "Pagsajan Rural Health Unit", lat: 14.264824733330016, lng: 121.44023330887677, location: "Pagsajan" },
+        { name: "Pakil Rural Health Unit", lat: 14.38675365653135, lng: 121.4748150848439, location: "Pakil" },
+        { name: "Pangil Rural Health Unit", lat: 14.402695327397435, lng: 121.46783886470051, location: "Pangil" },
+        { name: "Pila Rural Health Unit", lat: 14.22814628216664, lng: 121.36598949538337, location: "Pila" },
+        { name: "Santa Cruz Rural Health Unit", lat: 14.282894136848908, lng: 121.41457442678825, location: "Santa Cruz" },
+        { name: "Santa Maria Rural Health Unit", lat: 14.472653476891832, lng: 121.42709811073, location: "Santa Maria" },
+        { name: "Siniloan Rural Health Unit", lat: 14.42145220937235, lng: 121.44605889353645, location: "Siniloan" },
+        { name: "Victoria Rural Health Unit", lat: 14.227914180292428, lng: 121.32846418983335, location: "Victoria" },
+        { name: "San Pedro Rural Health Unit", lat: 14.365494432423244, lng: 121.05758152136119, location: "San Pedro" },
+        { name: "Santa Rosa Rural Health Unit", lat: 15.42726329900902, lng: 120.94036576901782, location: "Santa Rosa" },
+        { name: "Calamba Rural Health Unit", lat: 14.238266284750091, lng: 121.16964046999125, location: "Calamba" },
+        { name: "Rizal Rural Health Unit", lat: 14.119591583003062, lng: 121.3946242255805, location: "Rizal" },
+        { name: "San Pablo Rural Health Unit", lat: 14.098216447779588, lng: 121.32534918336137, location: "San Pablo" }
+    ];
+
+    // Prefer RHUs from backend (includes newly added RHUs from admin),
+    // and keep the static list only as a fallback.
+    let rhusFromBackend = {{ rhus_json | safe }} || [];
+    if (typeof rhusFromBackend === 'string') {
+        try {
+            rhusFromBackend = JSON.parse(rhusFromBackend);
+        } catch (e) {
+            console.error('Failed to parse RHUs JSON:', e);
+            rhusFromBackend = [];
+        }
+    }
+    if (Array.isArray(rhusFromBackend) && rhusFromBackend.length > 0) {
+        rhus = rhusFromBackend;
+    }
+    
+    // Ensure hospitals is an array
+    if (typeof hospitals === 'string') {
+        try {
+            hospitals = JSON.parse(hospitals);
+        } catch (e) {
+            console.error('Failed to parse hospitals JSON:', e);
+            hospitals = [];
+        }
+    }
+    
+    // Use fallback data if hospitals is empty
+    if (!hospitals || hospitals.length === 0) {
+        console.log("Using fallback hospital data");
+        hospitals = [
+        { name: "Balibago Polyclinic and Hospital, Inc.", lat: 14.297609206270675, lng: 121.10671866680653, location: "Provincial Road, Balibago, Santa Rosa City" },
+        { name: "Biñan Doctors' Hospital, Inc.", lat: 14.32622618536391, lng: 121.09198605146165, location: "Platero, Biñan" },
+        { name: "Calamba Doctors Hospital", lat: 14.217527490608928, lng: 121.14181553611414, location: "Parian, Calamba City" },
+        { name: "Calamba Medical Center", lat: 14.206259900237082, lng: 121.15172370913193, location: "Real, Calamba City" },
+        { name: "Christian General Hospital", lat: 14.273816131577489, lng: 121.45538309749685, location: "A. Mabini Street corner Crisostomo F. de San Juan Street, Pagsanjan" },
+        { name: "Community General Hospital of San Pablo City, Inc.", lat: 14.073242629617285, lng: 121.3128275937841, location: "C. Colago Avenue, San Pablo City" },
+        { name: "Divine Mercy Hospital", lat: 14.369984550500567, lng: 121.05486978073337, location: "Amante Subdivision, San Pedro" },
+        { name: "Dr. Jose G. Tamayo Medical Center (UPHSL Hospital)", lat: 14.330832850907465, lng: 121.08533761098887, location: "Sto. Niño, Biñan" },
+        { name: "Dr. Jose P. Rizal Memorial District Hospital", lat: 14.358757915406938, lng: 121.05831482140137, location: "Bucal, Calamba City" },
+        { name: "Evangelista Medical and Specialty Hospital", lat: 14.342195158737018, lng: 121.0581775496075, location: "Pacita Complex, San Pedro" },
+        { name: "Family Care Hospital", lat: 14.342602058302653, lng: 121.05804424960752, location: "Pacita Complex, San Pedro" },
+        { name: "Gamez Hospital", lat: 14.194832102117845, lng: 121.14791416983209, location: "J. P. Rizal Street, Calamba City" },
+        { name: "General Juan Cailles Memorial District Hospital", lat: 14.385707289549293, lng: 121.47818836680837, location: "Tavera Street, Pakil" },
+        { name: "Global Medical Center of Laguna", lat: 14.233631374225208, lng: 121.13477923982339, location: "National Highway, Banlic, Cabuyao" },
+        { name: "Healthserv Los Baños Medical Center", lat: 14.179039535961719, lng: 121.2413791956406, location: "Batong Malake, Los Baños" },
+        { name: "Holy Family Clinic", lat: 14.275421439644727, lng: 121.41963048029722, location: "J. de Leon Street, Santa Cruz" },
+        { name: "Holy Rosary of Cabuyao Hospital", lat: 14.272431530744678, lng: 121.12384999564226, location: "F.B. Bailon Road, Sala, Cabuyao" },
+        { name: "Hospital of St. Gerard, Inc.", lat: 14.101616675900988, lng: 121.32687126579708, location: "Gomburza Street, San Pablo City" },
+        { name: "Immaculate Concepcion Hospital, Inc.", lat: 14.095838076486038, lng: 121.31725429167702, location: "P. Alcantara Street, San Pablo City" },
+        { name: "Jesus the Savior Hospital", lat: 14.280213085737568, lng: 121.41356038361954, location: "Sto. Angel Central, Santa Cruz" },
+        { name: "Jose Yulo Foundation Canlubang Industrial Hospital", lat: 14.212258398734846, lng: 121.11421453982297, location: "Canlubang, Calamba City" },
+        { name: "Laguna Doctors' Hospital", lat: 14.272946151142259, lng: 121.41935708029702, location: "P. Guevarra Street, Santa Cruz" },
+        { name: "Laguna Holy Family Hospital", lat: 14.275421439644727, lng: 121.41963048029722, location: "J. de Leon Street, Santa Cruz" },
+        { name: "Laguna Provincial Hospital", lat: 14.275438201861427, lng: 121.41911457633334, location: "J. de Leon Street, Santa Cruz" },
+        { name: "Los Baños Doctors' Hospital", lat: 14.17109163564983, lng: 121.24309019378595, location: "Grove, College, Los Baños" },
+        { name: "Luisiana District Hospital", lat: 14.185545325103833, lng: 121.5089549207681, location: "Fabricante Street, Luisiana" },
+        { name: "Majayjay Medicare and Community Hospital", lat: 14.151871447684576, lng: 121.45976898214919, location: "Talortor, Majayjay" },
+        { name: "Marian Hospital Inc.", lat: 14.320386182005983, lng: 121.10018601098885, location: "Tagapo Sta. Rosa" },
+        { name: "Nagcarlan District Hospital", lat: 14.135117486289651, lng: 121.41617872262168, location: "F. Baltazar Street, Nagcarlan" },
+        { name: "New Sinai Hospital and Medical Center", lat: 14.31799440220346, lng: 121.09839979564325, location: "Tagapo, Santa Rosa City" },
+        { name: "Ospital ng Biñan", lat: 14.33736971114722, lng: 121.07445171517998, location: "Biñan" },
+        { name: "Ospital ng Cabuyao", lat: 14.275774031955425, lng: 121.12624392447879, location: "Limcaoco Subd. Barangay III Poblacion, Cabuyao" },
+        { name: "Paete General Hospital", lat: 14.355931568747376, lng: 121.48439598215313, location: "J. Rizal Street, Paete" },
+        { name: "Pagamutang Pangmasa ng Laguna", lat: 14.178977624059875, lng: 121.27415163982238, location: "Maitim, Bay" },
+        { name: "Pagsanjan Medical Clinic, Inc.", lat: 14.272512497620895, lng: 121.45583671036532, location: "Sampalocan, Pagsanjan" },
+        { name: "Pamana Medical Center", lat: 14.198541693862332, lng: 121.16158243796812, location: "Halang, Calamba City" },
+        { name: "Panlalawigang Pagamutan ng Laguna", lat: 14.271321647755633, lng: 121.45363993611511, location: "Gen. Luna Street, San Pablo City" },
+        { name: "St. James Hospital, Inc.", lat: 14.281083734671196, lng: 121.12016978215158, location: "Dita, Santa Rosa City" },
+        { name: "Saint John the Baptist Medical Center, Inc.", lat: 14.212173598366874, lng: 121.15693053796855, location: "Parian, Calamba City" },
+        { name: "Saint Joseph Family Hospital of Cabuyao", lat: 14.2710195054338, lng: 121.12607570209164, location: "Barangay I Poblacion, Cabuyao" },
+        { name: "Saint Jude Family Hospital", lat: 14.173630646652972, lng: 121.24357386494965, location: "Lopez Avenue, Batong Malake, Los Baños" },
+        { name: "Saints Francis and Paul General Hospital", lat: 14.057473952245717, lng: 121.32976682632905, location: "Farconville Subdivision, San Pablo City" },
+        { name: "San Antonio Medical Clinic", lat: 14.15964520626404, lng: 121.23102801810217, location: "Batong Malake, Los Baños" },
+        { name: "San Jose Hospital and Trauma Center", lat: 14.234309771639317, lng: 121.09714542379581, location: "Mapayapa, Calamba City" },
+        { name: "San Pablo Colleges Medical Center", lat: 14.071214415420982, lng: 121.30684270052289, location: "San Rafael, San Pablo City" },
+        { name: "San Pablo Doctors Hospital", lat: 14.073276181817903, lng: 121.32437001098386, location: "55 A. Mabini Street, San Pablo City" },
+        { name: "San Pedro Doctors Hospital", lat: 14.349226480956727, lng: 121.06483316495316, location: "Pacita Complex, San Pedro" },
+        { name: "San Pedro Municipal Hospital", lat: 14.364555405165373, lng: 121.04238273173665, location: "San Antonio, San Pedro" },
+        { name: "Santa Cruz District Center", lat: 14.2814, lng: 121.4167, location: "Santa Cruz" },
+        { name: "Santa Cruz Laguna Polymedic, Inc.", lat: 14.268012254562683, lng: 121.4198429956423, location: "Patimbao, Santa Cruz" },
+        { name: "Santa Rosa Community Hospital", lat: 14.318694101587248, lng: 121.11061593797062, location: "Poblacion, Santa Rosa City" },
+        { name: "Santa Rosa Hospital and Medical Center", lat: 14.287585421927085, lng: 121.09539887844274, location: "Balibago, Santa Rosa City" },
+        { name: "Southern Luzon Hospital and Medical Center", lat: 14.248672161903752, lng: 121.06715069378748, location: "Santa Rosa City" },
+        { name: "Sy Medical Clinic", lat: 14.282186028190345, lng: 121.11456143982444, location: "Dita, Santa Rosa City" },
+        { name: "University Health Service", lat: 14.162370741247688, lng: 121.2386087694399, location: "UPLB College, Los Baños" }
+        ];
+    }
+    
+    console.log("Hospitals loaded:", hospitals.length, "hospitals");
+    console.log("RHUs loaded:", rhus.length, "RHUs");
+
+    // Status configurations
+    const statusConfig = {
+        active: {
+            text: 'Active',
+            icon: 'bi-check-circle',
+            class: 'btn-active',
+            badgeClass: 'status-on-duty',
+            badgeText: 'On Duty',
+            message: 'Status updated: Active - Available for assignments'
+        },
+        maintenance: {
+            text: 'Maintenance',
+            icon: 'bi-tools',
+            class: 'btn-maintenance',
+            badgeClass: 'status-maintenance',
+            badgeText: 'Maintenance',
+            message: 'Status updated: Vehicle Maintenance'
+        },
+        break: {
+            text: 'Break',
+            icon: 'bi-cup-hot',
+            class: 'btn-break',
+            badgeClass: 'status-break',
+            badgeText: 'Break Time',
+            message: 'Status updated: Taking a break'
+        },
+        offline: {
+            text: 'Offline',
+            icon: 'bi-power',
+            class: 'btn-offline',
+            badgeClass: 'status-offline',
+            badgeText: 'Offline',
+            message: 'Status updated: Offline - Not available'
+        }
+    };
+
+    // Current assignment passed from Flask backend
+    let currentAssignment = {{ current_assignment_json | safe }};
+
+    // Availability status state (so we can re-render buttons without losing selection)
+    let currentAvailabilityStatus = '{{ driver_current_status or "offline" }}';
+
+    // When an assignment is created while this page is open, the page may not have
+    // full assignment details but we still need to lock the availability buttons.
+    let statusButtonsLocked = false;
+    let assignmentPollId = null;
+
+    // Normalize empty object to null (Flask passes '{}' when no assignment)
+    try {
+        if (currentAssignment && typeof currentAssignment === 'object' && Object.keys(currentAssignment).length === 0) {
+            currentAssignment = null;
+        }
+    } catch (e) {
+        // ignore
+    }
+
+    function hasActiveReferral() {
+        // Lock when there's an assignment and it's not completed
+        if (currentAssignment && typeof currentAssignment === 'object') {
+            const st = (currentAssignment.status || '').toString().toLowerCase();
+            if (st && st !== 'completed') return true;
+        }
+        // Also lock when server indicates an active assignment exists
+        return !!statusButtonsLocked;
+    }
+
+    // Map and Assignment Variables
+    let map = null;
+    let driverMarker = null;
+    let routingControl = null;
+    let watchId = null;
+    let hospitalMarkers = [];
+    let rhuMarkers = [];
+    
+    let isTransporting = false;
+    let transportWatchId = null;
+    let pickupRouteWatchId = null;
+    let isRoutingToPickup = false;
+    let currentRouteType = null;
+    let facilities = {};
+    let driverData = {};
+
+    // Map follow mode (prevents snapping while user pans)
+    let followDriver = true;
+    let lastWaypointUpdateAt = 0;
+    let lastWaypointLatLng = null;
+    let programmaticMoveUntil = 0;
+
+    // Off-route detection
+    let activeRouteCoords = null; // array of {lat,lng}
+    let lastOffRouteCheckAt = 0;
+    let lastOffRouteRerouteAt = 0;
+    let reroutingTimerId = null;
+    const OFF_ROUTE_CHECK_MS = 1200;
+    const OFF_ROUTE_METERS = 60;
+    const OFF_ROUTE_REROUTE_MS = 8000;
+
+    // Driver GPS push (for hospital to see live location)
+    let lastLocationSentAt = 0;
+    let lastLocationSentLatLng = null;
+    let lastLocationSyncOkAt = null;
+    let lastLocationSyncError = null;
+    const LOCATION_PUSH_MS = 2000;
+    const LOCATION_PUSH_METERS = 10;
+
+    function maybePushDriverLocation(lat, lng, accuracy, speedKph, headingDeg) {
+        const now = Date.now();
+        if (now - lastLocationSentAt < LOCATION_PUSH_MS) return;
+
+        // Always push on the time interval so hospital can see updates
+        // even when the vehicle is stationary.
+
+        lastLocationSentAt = now;
+        lastLocationSentLatLng = { lat, lng };
+
+        fetch('/api/driver/location', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                lat,
+                lng,
+                accuracy: accuracy,
+                speed_kph: speedKph,
+                heading: headingDeg
+            })
+        })
+        .then(async (resp) => {
+            const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+            if (!contentType.includes('application/json')) {
+                throw new Error('Unexpected response (not JSON). Are you still logged in?');
+            }
+
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                const msg = data && data.error ? data.error : `HTTP ${resp.status}`;
+                throw new Error(msg);
+            }
+
+            if (!data || data.success !== true) {
+                throw new Error('Location not saved (missing success flag)');
+            }
+
+            lastLocationSyncOkAt = new Date();
+            lastLocationSyncError = null;
+        })
+        .catch((e) => {
+            lastLocationSyncError = e && e.message ? e.message : 'Location sync failed';
+            console.warn('Driver location sync error:', lastLocationSyncError);
+        });
+    }
+
+    // Waze-like navigation state
+    let navigationActive = false;
+    let navigationTarget = null; // {type, name, lat, lng}
+    let lastNavRouteAt = 0;
+    let latestSpeedKph = null;
+    let lastNavPoint = null; // {lat, lng}
+    let lastBearingDeg = null;
+    let smoothedBearingDeg = null;
+    const NAV_REROUTE_MS = 15000; // throttle to protect OSRM public service
+    const NAV_MAX_STEPS = 6;
+
+
+    function openDriverSettingsModal(tabName = 'general') {
+        const modalEl = document.getElementById('driverSettingsModal');
+        if (!modalEl) return;
+
+        const tabButtonId = tabName === 'security' ? 'driver-security-tab' : 'driver-general-tab';
+        const tabBtn = document.getElementById(tabButtonId);
+        if (tabBtn) {
+            bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+        }
+
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentUser = getCurrentUser();
+        updateDriverUI(currentUser);
+        initializeDriverTabs();
+        currentAvailabilityStatus = (currentUser.current_status || currentAvailabilityStatus || 'offline').toString().toLowerCase();
+        initializeStatusButtons(currentAvailabilityStatus);
+        initializeMap();
+        loadDriverData();
+        loadHospitalList();
+        loadRHUList();
+        refreshRHUsFromServer();
+        setInterval(refreshRHUsFromServer, 30000);
+        setupRealTimeConnection();
+
+    initDriverNotifBell();
+        const hospitalSearch = document.getElementById('hospitalListSearch');
+        if (hospitalSearch) {
+            hospitalSearch.addEventListener('input', applyHospitalListFilter);
+        }
+
+        const rhuSearch = document.getElementById('rhuListSearch');
+        if (rhuSearch) {
+            rhuSearch.addEventListener('input', applyRHUListFilter);
+        }
+
+        const completedSearch = document.getElementById('completedHistorySearch');
+        if (completedSearch) {
+            completedSearch.addEventListener('input', applyCompletedHistoryFilter);
+        }
+
+        const openSettingsBtn = document.getElementById('driverOpenSettingsBtn');
+        if (openSettingsBtn) {
+            openSettingsBtn.addEventListener('click', function() {
+                const profileDropdown = document.getElementById('profileDropdown');
+                if (profileDropdown) profileDropdown.classList.remove('show');
+                openDriverSettingsModal('general');
+            });
+        }
+
+
+
+        // Auto-start live GPS so location is detected without pressing "My Live Location"
+        // Note: Browser will still ask for permission; this works best on HTTPS/localhost.
+        setTimeout(() => {
+            try {
+                if (!watchId) {
+                    getMyLocation();
+                }
+            } catch (e) {
+                console.warn('Auto-start GPS failed:', e);
+            }
+        }, 250);
+        
+        // Set up the UI for the current assignment
+        if (currentAssignment) {
+            sanitizeAssignmentCoords(currentAssignment);
+            updateAssignmentDisplay();
+            document.getElementById('assignmentStatus').style.display = 'block';
+            document.getElementById('assignmentStatusText').textContent = `Active Assignment: ${currentAssignment.patient.name}`;
+            const locationAssignmentStatus = document.getElementById('locationAssignmentStatusText');
+            if (locationAssignmentStatus) {
+                locationAssignmentStatus.textContent = `Active: ${currentAssignment.patient.name}`;
+            }
+            document.getElementById('assignmentDetails').textContent = `Pickup: ${currentAssignment.pickupFacility.name} → Destination: ${currentAssignment.destinationFacility.name}`;
+            addAssignmentMarkers();
+            updateAssignmentActionButtons();
+        }
+        
+        // Open Hospital List modal
+        document.getElementById('hospitalListToggle').addEventListener('click', function(e) {
+            e.preventDefault();
+            const modalEl = document.getElementById('hospitalListModal');
+            if (!modalEl) return;
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        });
+        
+        // Open RHU List modal
+        document.getElementById('rhuListToggle').addEventListener('click', function(e) {
+            e.preventDefault();
+            const modalEl = document.getElementById('rhuListModal');
+            if (!modalEl) return;
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        });
+
+        // Open Completed History modal
+        const completedToggle = document.getElementById('completedHistoryToggle');
+        if (completedToggle) {
+            completedToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const modalEl = document.getElementById('completedHistoryModal');
+                if (!modalEl) return;
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                loadCompletedHistory();
+            });
+        }
+    });
+
+    let driverNotifCount = 0;
+
+    function toggleDriverNotificationDropdown(event) {
+        event.stopPropagation();
+        const dropdown = document.getElementById('driverNotificationDropdown');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        if (profileDropdown) {
+            profileDropdown.classList.remove('show');
+        }
+        if (dropdown) {
+            dropdown.classList.toggle('show');
+        }
+    }
+
+    function updateDriverNotificationBadgeCount(nextCount) {
+        const badgeCount = document.getElementById('driverNotifBadge');
+        const notifCount = document.getElementById('notif   icationCount');
+
+        if (badgeCount) {
+            if (nextCount > 0) {
+                badgeCount.textContent = String(Math.max(0, nextCount));
+                badgeCount.style.display = '';
+            } else {
+                badgeCount.style.display = 'none';
+            }
+        }
+
+        if (notifCount) {
+            notifCount.textContent = String(Math.max(0, nextCount));
+        }
+    }
+
+    function setDriverNotifCount(count) {
+        driverNotifCount = count;
+        updateDriverNotificationBadgeCount(count);
+    }
+
+    function bumpDriverNotif() {
+        setDriverNotifCount(driverNotifCount + 1);
+    }
+
+    function clearDriverNotifs() {
+        setDriverNotifCount(0);
+    }
+
+    function initDriverNotifBell() {
+        // Close notification dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const notificationBell = document.getElementById('driverNotifBell');
+            const notificationDropdown = document.getElementById('driverNotificationDropdown');
+            
+            if (notificationBell && notificationDropdown) {
+                if (!notificationBell.contains(event.target) && !notificationDropdown.contains(event.target)) {
+                    notificationDropdown.classList.remove('show');
+                }
+            }
+        });
+    }
+
+
+
+    function addDriverNotification(title, message, icon = 'arrow-right-circle', iconColor = '#2c5aa0') {
+        const notificationList = document.getElementById('driverNotificationList');
+        if (!notificationList) return;
+
+        // Remove the "All Caught Up!" message if it exists
+        const items = notificationList.querySelectorAll('.notification-item');
+        const catchUpItem = Array.from(items).find(item => item.textContent.includes('All Caught Up'));
+        if (catchUpItem) {
+            catchUpItem.remove();
+        }
+
+        // Create notification item
+        const notificationItem = document.createElement('div');
+        notificationItem.className = 'notification-item notification-unread';
+        notificationItem.innerHTML = `
+            <div class="notification-icon" style="background: ${iconColor};">
+                <i class="bi bi-${icon}"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">${title}</div>
+                <div class="notification-text">${message}</div>
+                <div class="notification-time">
+                    <i class="bi bi-clock"></i>
+                    Just now
+                </div>
+            </div>
+        `;
+
+        // Add to the beginning of the list
+        notificationList.insertBefore(notificationItem, notificationList.firstChild);
+
+        // Keep only the last 10 notifications
+        const allItems = notificationList.querySelectorAll('.notification-item');
+        if (allItems.length > 10) {
+            allItems[allItems.length - 1].remove();
+        }
+    }
+
+    function normalizeSearchValue(value) {
+        return (value || '').toString().trim().toLowerCase();
+    }
+
+    function applyListFilter(containerEl, query) {
+        if (!containerEl) return;
+        const needle = normalizeSearchValue(query);
+        Array.from(containerEl.children).forEach(child => {
+            const hay = normalizeSearchValue(child.textContent);
+            child.style.display = (!needle || hay.includes(needle)) ? '' : 'none';
+        });
+    }
+
+    function applyHospitalListFilter() {
+        const input = document.getElementById('hospitalListSearch');
+        const container = document.getElementById('hospitalList');
+        if (!input || !container) return;
+        applyListFilter(container, input.value);
+    }
+
+    function applyRHUListFilter() {
+        const input = document.getElementById('rhuListSearch');
+        const container = document.getElementById('rhuList');
+        const emptyEl = document.getElementById('rhuListEmpty');
+        if (!input || !container) return;
+        
+        applyListFilter(container, input.value);
+        
+        // Show empty state if all cards are hidden or no cards exist
+        const visibleCards = Array.from(container.children).filter(child => child.style.display !== 'none');
+        if (visibleCards.length === 0) {
+            emptyEl.style.display = 'block';
+        } else {
+            emptyEl.style.display = 'none';
+        }
+    }
+
+    function applyCompletedHistoryFilter() {
+        const input = document.getElementById('completedHistorySearch');
+        const listEl = document.getElementById('completedHistoryList');
+        if (!input || !listEl) return;
+
+        const needle = normalizeSearchValue(input.value);
+        Array.from(listEl.querySelectorAll('.completed-history-card')).forEach(card => {
+            const hay = normalizeSearchValue(card.textContent);
+            card.style.display = (!needle || hay.includes(needle)) ? '' : 'none';
+        });
+    }
+
+    async function loadCompletedHistory() {
+        const loadingEl = document.getElementById('completedHistoryLoading');
+        const emptyEl = document.getElementById('completedHistoryEmpty');
+        const listEl = document.getElementById('completedHistoryList');
+
+        if (!loadingEl || !emptyEl || !listEl) return;
+
+        loadingEl.style.display = 'block';
+        emptyEl.style.display = 'none';
+        listEl.style.display = 'none';
+        listEl.innerHTML = '';
+
+        try {
+            const resp = await fetch('/api/driver/completed-assignments', { cache: 'no-store' });
+            const data = await resp.json().catch(() => null);
+
+            if (!resp.ok) {
+                const msg = (data && data.error) ? data.error : 'Failed to load completed history.';
+                if (typeof showToast === 'function') showToast(msg, 'danger');
+                loadingEl.style.display = 'none';
+                emptyEl.style.display = 'block';
+                return;
+            }
+
+            const items = (data && Array.isArray(data.items)) ? data.items : [];
+            loadingEl.style.display = 'none';
+
+            if (items.length === 0) {
+                emptyEl.style.display = 'block';
+                return;
+            }
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'completed-history-card';
+                const patient = item.patient_name || 'Unknown';
+                const pickup = item.pickup_location || 'Unknown';
+                const destination = item.destination_location || 'Unknown';
+                const assignedAt = item.assigned_at || 'N/A';
+                const completedAt = item.completed_at || 'N/A';
+
+                card.innerHTML = `
+                    <div class="history-item-patient">${escapeHtml(patient)}</div>
+                    <div class="history-item-route">
+                        <i class="bi bi-geo-alt"></i>
+                        ${escapeHtml(pickup)} <i class="bi bi-arrow-right" style="margin: 0 0.5rem;"></i> ${escapeHtml(destination)}
+                    </div>
+                    <div class="history-item-times">
+                        <div class="history-time-block">
+                            <div class="history-time-label"><i class="bi bi-clock me-1"></i>Assigned</div>
+                            <div>${escapeHtml(assignedAt)}</div>
+                        </div>
+                        <div class="history-time-block">
+                            <div class="history-time-label"><i class="bi bi-check-circle me-1"></i>Completed</div>
+                            <div>${escapeHtml(completedAt)}</div>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+
+            listEl.style.display = 'block';
+            applyCompletedHistoryFilter();
+        } catch (e) {
+            loadingEl.style.display = 'none';
+            emptyEl.style.display = 'block';
+            if (typeof showToast === 'function') showToast('Network error loading completed history.', 'danger');
+        }
+    }
+
+    // Initialize Map
+    function initializeMap() {
+        console.log("Initializing Laguna map...");
+        console.log("Hospitals available:", hospitals.length);
+        console.log("RHUs available:", rhus.length);
+        
+        try {
+            // Initialize map centered on Laguna
+            map = L.map('map').setView([14.1667, 121.2000], 11);
+            console.log("Map object created");
+
+            // If the user pans/zooms the map, pause auto-follow until re-centered.
+            // Leaflet events also fire for programmatic pans; guard with a small time window.
+            function maybePauseFollow() {
+                if (Date.now() > programmaticMoveUntil) {
+                    followDriver = false;
+                    updateFollowUI();
+                }
+            }
+            map.on('dragstart', maybePauseFollow);
+            map.on('zoomstart', maybePauseFollow);
+            map.on('movestart', maybePauseFollow);
+            
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18,
+                minZoom: 2
+            }).addTo(map);
+            console.log("Tiles added to map");
+            
+            // Add hospital markers
+            addHospitalMarkers();
+            
+            // Add RHU markers
+            addRHUMarkers();
+            
+            console.log("Map initialized successfully!");
+            
+        } catch (error) {
+            console.error("Error initializing map:", error);
+        }
+    }
+
+    // Add hospital markers to the map
+    function addHospitalMarkers() {
+        console.log("Adding hospital markers... Total hospitals:", hospitals.length);
+        console.log("First hospital:", hospitals[0]);
+        
+        // Clear existing hospital markers
+        hospitalMarkers.forEach(marker => {
+            if (map && map.hasLayer(marker)) {
+                map.removeLayer(marker);
+            }
+        });
+        hospitalMarkers = [];
+        
+        if (!hospitals || hospitals.length === 0) {
+            console.warn("No hospitals data available!");
+            return;
+        }
+        
+        hospitals.forEach((hospital, index) => {
+            try {
+                if (!hospital.lat || !hospital.lng) {
+                    console.warn(`Hospital ${index} missing coordinates:`, hospital);
+                    return;
+                }
+                
+                // Create custom hospital icon
+                const hospitalIcon = L.divIcon({
+                    className: 'hospital-marker',
+                    html: `<div style="background-color: #e74c3c; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+                
+                const marker = L.marker([hospital.lat, hospital.lng], { icon: hospitalIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div>
+                            <strong>${hospital.name}</strong><br>
+                            <small>${hospital.location || 'Location not available'}</small>
+                        </div>
+                    `);
+                
+                hospitalMarkers.push(marker);
+            } catch (error) {
+                console.error(`Error adding marker for hospital ${index}:`, error, hospital);
+            }
+        });
+        
+        console.log(`Successfully added ${hospitalMarkers.length} hospital markers`);
+    }
+
+    // Add RHU markers to the map
+    function addRHUMarkers() {
+        console.log("Adding RHU markers... Total RHUs:", rhus.length);
+        
+        // Clear existing RHU markers
+        rhuMarkers.forEach(marker => {
+            if (map && map.hasLayer(marker)) {
+                map.removeLayer(marker);
+            }
+        });
+        rhuMarkers = [];
+        
+        if (!rhus || rhus.length === 0) {
+            console.warn("No RHU data available!");
+            return;
+        }
+        
+        rhus.forEach((rhu, index) => {
+            try {
+                if (!rhu.lat || !rhu.lng) {
+                    console.warn(`RHU ${index} missing coordinates:`, rhu);
+                    return;
+                }
+                
+                // Create custom RHU icon (different color from hospitals)
+                const rhuIcon = L.divIcon({
+                    className: 'rhu-marker',
+                    html: `<div style="background-color: #27ae60; width: 10px; height: 10px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
+                    iconSize: [14, 14],
+                    iconAnchor: [7, 7]
+                });
+                
+                const marker = L.marker([rhu.lat, rhu.lng], { icon: rhuIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div>
+                            <strong><i class="fas fa-clinic-medical"></i> ${rhu.name}</strong><br>
+                            <small>${rhu.location || 'Location not available'}</small>
+                        </div>
+                    `);
+                
+                rhuMarkers.push(marker);
+            } catch (error) {
+                console.error(`Error adding marker for RHU ${index}:`, error, rhu);
+            }
+        });
+        
+        console.log(`Successfully added ${rhuMarkers.length} RHU markers`);
+    }
+
+    // Load hospital list for the sidebar
+    function loadHospitalList() {
+        const hospitalList = document.getElementById('hospitalList');
+        const emptyEl = document.getElementById('hospitalListEmpty');
+        if (!hospitalList) return;
+        hospitalList.innerHTML = '';
+        if (emptyEl) emptyEl.style.display = 'none';
+
+        if (!hospitals || hospitals.length === 0) {
+            if (emptyEl) emptyEl.style.display = 'block';
+            return;
+        }
+
+        hospitals.forEach(hospital => {
+            const card = document.createElement('div');
+            card.className = 'hospital-list-card';
+            card.innerHTML = `
+                <div class="hospital-card-name">
+                    <i class="fas fa-hospital"></i>
+                    ${hospital.name}
+                </div>
+                <div class="hospital-card-location">
+                    <i class="bi bi-geo-alt"></i>
+                    ${hospital.location || ''}
+                </div>
+            `;
+
+            card.addEventListener('click', function() {
+                // Center map on the selected hospital
+                if (map && hospital.lat && hospital.lng) map.setView([hospital.lat, hospital.lng], 14);
+
+                // Open the popup for this hospital if marker exists
+                hospitalMarkers.forEach(marker => {
+                    try {
+                        const latlng = marker.getLatLng();
+                        if (latlng && latlng.lat === hospital.lat && latlng.lng === hospital.lng) {
+                            marker.openPopup();
+                        }
+                    } catch (e) {
+                        // ignore
+                    }
+                });
+
+                // Update destination in route info
+                const toEl = document.getElementById('toLocation');
+                if (toEl) toEl.textContent = hospital.name;
+
+                // If driver location is available, calculate route
+                if (driverMarker && hospital.lat && hospital.lng) {
+                    const driverLatLng = driverMarker.getLatLng();
+                    calculateRoadRoute(driverLatLng.lat, driverLatLng.lng, hospital.lat, hospital.lng);
+                }
+            });
+
+            hospitalList.appendChild(card);
+        });
+
+        // Apply search filter and toggle empty state
+        applyHospitalListFilter();
+        const visible = Array.from(hospitalList.children).filter(c => c.style.display !== 'none');
+        if (visible.length === 0 && emptyEl) {
+            emptyEl.style.display = 'block';
+        } else if (emptyEl) {
+            emptyEl.style.display = 'none';
+        }
+    }
+
+    // Load RHU list for the sidebar
+    function loadRHUList() {
+        const rhuList = document.getElementById('rhuList');
+        const emptyEl = document.getElementById('rhuListEmpty');
+        rhuList.innerHTML = '';
+        emptyEl.style.display = 'none';
+        
+        if (rhus.length === 0) {
+            emptyEl.style.display = 'block';
+            return;
+        }
+        
+        rhus.forEach(rhu => {
+            const rhuCard = document.createElement('div');
+            rhuCard.className = 'rhu-list-card';
+            rhuCard.innerHTML = `
+                <div class="rhu-card-name">
+                    <i class="fas fa-clinic-medical"></i>
+                    ${rhu.name}
+                </div>
+                <div class="rhu-card-location">
+                    <i class="bi bi-geo-alt"></i>
+                    ${rhu.location}
+                </div>
+            `;
+            
+            rhuCard.addEventListener('click', function() {
+                // Center map on the selected RHU
+                map.setView([rhu.lat, rhu.lng], 14);
+                
+                // Open the popup for this RHU
+                rhuMarkers.forEach(marker => {
+                    if (marker.getLatLng().lat === rhu.lat && marker.getLatLng().lng === rhu.lng) {
+                        marker.openPopup();
+                    }
+                });
+                
+                // Update destination in route info
+                document.getElementById('toLocation').textContent = rhu.name;
+                
+                // If driver location is available, calculate route
+                if (driverMarker) {
+                    const driverLatLng = driverMarker.getLatLng();
+                    calculateRoadRoute(driverLatLng.lat, driverLatLng.lng, rhu.lat, rhu.lng);
+                }
+            });
+            
+            rhuList.appendChild(rhuCard);
+        });
+
+        applyRHUListFilter();
+    }
+
+    async function refreshRHUsFromServer() {
+        try {
+            const response = await fetch('/api/rhus/map', {
+                method: 'GET',
+                cache: 'no-store'
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+            if (!data || data.success !== true || !Array.isArray(data.rhus)) return;
+
+            rhus = data.rhus;
+            loadRHUList();
+            if (map) {
+                addRHUMarkers();
+            }
+        } catch (error) {
+            console.warn('RHU refresh failed:', error);
+        }
+    }
+
+    // Initialize dynamic status buttons
+    function initializeStatusButtons(currentStatus) {
+        const container = document.getElementById('statusButtonsContainer');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        const isLocked = hasActiveReferral();
+
+        Object.keys(statusConfig).forEach(status => {
+            const config = statusConfig[status];
+            const button = document.createElement('button');
+            
+            button.className = `status-btn-small ${config.class} ${status === currentStatus ? 'active' : ''}`;
+            if (isLocked) {
+                button.disabled = true;
+                button.title = 'Status buttons are locked while you have an active referral.';
+            } else {
+                button.onclick = (e) => setDriverStatus(status, e.currentTarget);
+                button.title = config.text;
+            }
+            
+            button.innerHTML = `
+                <i class="bi ${config.icon}"></i>
+                <span>${config.text}</span>
+            `;
+
+            container.appendChild(button);
+        });
+
+        // Update status badge based on current status
+        updateStatusBadge(currentStatus);
+    }
+
+    // Update status badge
+    function updateStatusBadge(status) {
+        const config = statusConfig[status];
+        const badge = document.getElementById('driverStatusBadge');
+        
+        if (config && badge) {
+            badge.innerHTML = `<i class="bi bi-circle-fill me-1"></i> ${escapeHtml(config.badgeText)}`;
+            badge.className = `driver-status-badge ${config.badgeClass}`;
+        }
+    }
+
+    // Update driver UI with dynamic data
+    function updateDriverUI(user) {
+        if (user) {
+            // Update name and info
+            document.getElementById('driverName').textContent = user.full_name;
+            document.getElementById('driverInfo').textContent = user.position || 'Ambulance Driver';
+            document.getElementById('driverPhone').textContent = user.phone_number || 'N/A';
+            
+            // Update dropdown and display names
+            document.getElementById('userDisplayName').textContent = user.full_name;
+            document.getElementById('dropdownUserName').textContent = `${user.full_name} (Driver)`;
+        }
+    }
+
+    // Set Driver Status
+    function setDriverStatus(status, clickedButton) {
+        if (hasActiveReferral()) {
+            showToast('Status buttons are locked while you have an active referral.', 'warning');
+            return;
+        }
+
+        const config = statusConfig[status];
+        if (!config) return;
+
+        currentAvailabilityStatus = status;
+
+        // Remove active class from all buttons
+        document.querySelectorAll('.status-btn-small').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Add active class to clicked button
+        if (clickedButton) {
+            clickedButton.classList.add('active');
+        }
+        
+        // Update status badge
+        updateStatusBadge(status);
+        
+        // Show toast notification
+        showToast(config.message, getToastType(status));
+        
+        // Send status update to server
+        updateDriverStatusOnServer(status);
+    }
+
+    // Get toast type based on status
+    function getToastType(status) {
+        switch(status) {
+            case 'active': return 'success';
+            case 'maintenance': return 'warning';
+            case 'break': return 'info';
+            case 'offline': return 'secondary';
+            default: return 'info';
+        }
+    }
+
+    // Update driver status on server
+    function updateDriverStatusOnServer(status) {
+        const currentUser = getCurrentUser();
+        console.log(`Updating driver status to: ${status}`);
+        
+        // Send API call to update status
+        fetch('{{ url_for("api_update_driver_status") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                status: status
+            })
+        })
+        .then(async (response) => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const msg = data && data.error ? data.error : `HTTP ${response.status}`;
+                throw new Error(msg);
+            }
+            return data;
+        })
+        .then(data => {
+            console.log('Status updated:', data);
+            showToast('Status updated successfully', 'success');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error && error.message ? error.message : 'Error updating status', 'danger');
+        });
+    }
+
+    // Load driver data from API
+    function loadDriverData() {
+        const currentUser = getCurrentUser();
+        console.log('Driver data loaded:', currentUser);
+    }
+
+    // Set up real-time connection for assignments
+    function setupRealTimeConnection() {
+        console.log('Assignment polling enabled. Waiting for assignments...');
+
+        // Avoid duplicate intervals
+        if (assignmentPollId) {
+            clearInterval(assignmentPollId);
+            assignmentPollId = null;
+        }
+
+        let lastLocked = hasActiveReferral();
+        let lastAssignmentId = (currentAssignment && typeof currentAssignment === 'object') ? currentAssignment.id : null;
+        let lastAssignmentStatus = (currentAssignment && typeof currentAssignment === 'object') ? currentAssignment.status : null;
+
+        async function poll() {
+            try {
+                const resp = await fetch('/api/driver/current-assignment', { cache: 'no-store' });
+
+                if (resp.ok) {
+                    statusButtonsLocked = true;
+                    const data = await resp.json().catch(() => null);
+
+                    if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+                        const nextId = data.id;
+                        const nextStatus = data.status;
+                        const changed = (nextId !== lastAssignmentId) || (nextStatus !== lastAssignmentStatus) || (!currentAssignment);
+
+                        const prevIdForNotify = lastAssignmentId;
+                        const prevStatusForNotify = lastAssignmentStatus;
+                        const hasPrev = prevIdForNotify !== null && prevIdForNotify !== undefined && String(prevIdForNotify) !== '';
+                        const hasNext = nextId !== null && nextId !== undefined && String(nextId) !== '';
+                        const isNewAssignment = hasNext && (!hasPrev || String(prevIdForNotify) !== String(nextId));
+                        const isStatusUpdate = hasPrev && hasNext && (String(prevIdForNotify) === String(nextId)) && (String(prevStatusForNotify || '').toLowerCase() !== String(nextStatus || '').toLowerCase());
+
+                        const prevAssignment = currentAssignment;
+                        const prevAssignmentId = prevAssignment ? (prevAssignment.id || prevAssignment.referral_id) : null;
+
+                        // If a different assignment arrives, clear the step-1 gating for the previous one.
+                        if (prevAssignmentId && String(prevAssignmentId) !== String(nextId)) {
+                            clearRouteInitiatedForAssignment(prevAssignmentId);
+                        }
+
+                        // Remove previous assignment markers (if any) before swapping state
+                        try {
+                            if (prevAssignment && prevAssignment.pickupMarker && map) {
+                                map.removeLayer(prevAssignment.pickupMarker);
+                            }
+                            if (prevAssignment && prevAssignment.destinationMarker && map) {
+                                map.removeLayer(prevAssignment.destinationMarker);
+                            }
+                        } catch (e) {
+                            // ignore
+                        }
+
+                        currentAssignment = data;
+                        sanitizeAssignmentCoords(currentAssignment);
+                        lastAssignmentId = nextId;
+                        lastAssignmentStatus = nextStatus;
+
+                        // Update UI and map when assignment arrives/changes
+                        if (changed) {
+                            if (isNewAssignment || isStatusUpdate) {
+                                bumpDriverNotif();
+                                
+                                // Add notification to dropdown
+                                if (isNewAssignment) {
+                                    try {
+                                        const pname = (data && data.patient && data.patient.name) ? data.patient.name : 'Patient';
+                                        const pickupName = (data && data.pickupFacility && data.pickupFacility.name) ? data.pickupFacility.name : '';
+                                        const destName = (data && data.destinationFacility && data.destinationFacility.name) ? data.destinationFacility.name : '';
+                                        const notifMsg = pickupName && destName
+                                            ? `${pickupName} → ${destName}`
+                                            : 'New assignment';
+                                        addDriverNotification(`New Assignment: ${pname}`, notifMsg, 'arrow-right-circle', '#2c5aa0');
+                                    } catch (e) {
+                                        // ignore
+                                    }
+                                } else if (isStatusUpdate) {
+                                    try {
+                                        const pname = (data && data.patient && data.patient.name) ? data.patient.name : 'Patient';
+                                        addDriverNotification(`Assignment Update`, `Status: ${nextStatus}`, 'info-circle', '#0066cc');
+                                    } catch (e) {
+                                        // ignore
+                                    }
+                                }
+                            }
+
+                            if (isNewAssignment) {
+                                try {
+                                    const pname = (data && data.patient && data.patient.name) ? data.patient.name : 'patient';
+                                    const pickupName = (data && data.pickupFacility && data.pickupFacility.name) ? data.pickupFacility.name : '';
+                                    const destName = (data && data.destinationFacility && data.destinationFacility.name) ? data.destinationFacility.name : '';
+                                    const msg = pickupName && destName
+                                        ? `New assignment: ${pname} (${pickupName} → ${destName})`
+                                        : `New assignment received: ${pname}`;
+                                    if (typeof showToast === 'function') showToast(msg, 'info');
+                                } catch (e) {
+                                    // ignore
+                                }
+                            }
+
+                            updateAssignmentDisplay();
+
+                            const statusBox = document.getElementById('assignmentStatus');
+                            if (statusBox) statusBox.style.display = 'block';
+
+                            const statusText = document.getElementById('assignmentStatusText');
+                            if (statusText && currentAssignment.patient && currentAssignment.patient.name) {
+                                statusText.textContent = `Active Assignment: ${currentAssignment.patient.name}`;
+                            }
+
+                            const details = document.getElementById('assignmentDetails');
+                            if (details && currentAssignment.pickupFacility && currentAssignment.destinationFacility) {
+                                details.textContent = `Pickup: ${currentAssignment.pickupFacility.name} → Destination: ${currentAssignment.destinationFacility.name}`;
+                            }
+
+                            const locationAssignmentStatus = document.getElementById('locationAssignmentStatusText');
+                            if (locationAssignmentStatus && currentAssignment.patient && currentAssignment.patient.name) {
+                                locationAssignmentStatus.textContent = `Active: ${currentAssignment.patient.name}`;
+                            }
+
+                            if (typeof addAssignmentMarkers === 'function' && map && currentAssignment) {
+                                addAssignmentMarkers();
+                            }
+
+                            updateAssignmentActionButtons();
+                        }
+                    }
+                } else if (resp.status === 404) {
+                    statusButtonsLocked = false;
+
+                    if (currentAssignment) {
+                        const endedAssignmentId = currentAssignment.id || currentAssignment.referral_id;
+
+                        // Assignment ended or none available
+                        try {
+                            if (currentAssignment.pickupMarker && map) map.removeLayer(currentAssignment.pickupMarker);
+                            if (currentAssignment.destinationMarker && map) map.removeLayer(currentAssignment.destinationMarker);
+                        } catch (e) {
+                            // ignore
+                        }
+
+                        currentAssignment = null;
+                        lastAssignmentId = null;
+                        lastAssignmentStatus = null;
+                        clearRouteInitiatedForAssignment(endedAssignmentId);
+                        updateAssignmentDisplay();
+                    }
+                } else {
+                    // Don't change lock state on unexpected errors
+                    return;
+                }
+
+                const nowLocked = hasActiveReferral();
+                if (nowLocked !== lastLocked) {
+                    lastLocked = nowLocked;
+                    initializeStatusButtons(currentAvailabilityStatus);
+                }
+            } catch (e) {
+                // Ignore transient network errors
+            }
+        }
+
+        // Start immediately and then every 5 seconds
+        poll();
+        assignmentPollId = setInterval(poll, 5000);
+    }
+
+    // Add special markers for assignment
+    function addAssignmentMarkers() {
+        if (!currentAssignment) return;
+
+        sanitizeAssignmentCoords(currentAssignment);
+
+        // Add pickup marker
+        currentAssignment.pickupMarker = L.marker([
+            currentAssignment.pickupFacility.lat, 
+            currentAssignment.pickupFacility.lng
+        ]).addTo(map).bindPopup(`
+            <strong>PICKUP LOCATION</strong><br>
+            ${currentAssignment.pickupFacility.name}<br>
+            <small>Patient: ${currentAssignment.patient.name}</small>
+        `);
+
+        // Add destination marker (Hospital)
+        currentAssignment.destinationMarker = L.marker([
+            currentAssignment.destinationFacility.lat, 
+            currentAssignment.destinationFacility.lng
+        ]).addTo(map).bindPopup(`
+            <strong>DESTINATION HOSPITAL</strong><br>
+            ${currentAssignment.destinationFacility.name}<br>
+            <small>Patient: ${currentAssignment.patient.name}</small><br>
+            <small>Contact: ${currentAssignment.destinationFacility.contact}</small>
+        `);
+
+        // Fit map to show both pickup and destination
+        // Only auto-fit when not actively navigating/routing, to avoid unexpected map jumps.
+        if (!navigationActive && !routingControl) {
+            const group = new L.featureGroup([currentAssignment.pickupMarker, currentAssignment.destinationMarker]);
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+    }
+
+    // --- Assignment action button gating (Route -> Arrived -> Transport -> Complete) ---
+    function getRouteInitiatedStorageKey(assignmentId) {
+        return `routeToPickupInitiated:${assignmentId}`;
+    }
+
+    function setRouteInitiatedForAssignment(assignmentId) {
+        if (!assignmentId) return;
+        try {
+            localStorage.setItem(getRouteInitiatedStorageKey(assignmentId), '1');
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    function clearRouteInitiatedForAssignment(assignmentId) {
+        if (!assignmentId) return;
+        try {
+            localStorage.removeItem(getRouteInitiatedStorageKey(assignmentId));
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    function isRouteInitiatedForAssignment(assignmentId) {
+        if (!assignmentId) return false;
+        try {
+            return localStorage.getItem(getRouteInitiatedStorageKey(assignmentId)) === '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function updateAssignmentActionButtons() {
+        const btnRoute = document.getElementById('btnRouteToPickup');
+        const btnArrived = document.getElementById('btnArrived');
+        const btnStartTransport = document.getElementById('btnStartTransport');
+        const btnComplete = document.getElementById('btnComplete');
+
+        if (!btnRoute || !btnArrived || !btnStartTransport || !btnComplete) return;
+
+        if (!currentAssignment) {
+            btnRoute.disabled = true;
+            btnArrived.disabled = true;
+            btnStartTransport.disabled = true;
+            btnComplete.disabled = true;
+            return;
+        }
+
+        const status = (currentAssignment.status ? String(currentAssignment.status) : 'assigned').trim().toLowerCase();
+        const assignmentId = currentAssignment.id || currentAssignment.referral_id || null;
+
+        // Route to Pickup is only allowed before arrival.
+        // Once marked ARRIVED (or beyond), prevent re-routing to pickup.
+        btnRoute.disabled = ['arrived', 'transporting', 'completed'].includes(status);
+
+        // Mark Arrived is only allowed after clicking Route to Pickup (for this assignment)
+        // and only if not already arrived/transporting/completed.
+        const routeInitiated = isRouteInitiatedForAssignment(assignmentId);
+        const isBeforeArrived = !['arrived', 'transporting', 'completed'].includes(status);
+        btnArrived.disabled = !(routeInitiated && isBeforeArrived);
+
+        // Start Transport is only allowed after Mark Arrived.
+        btnStartTransport.disabled = (status !== 'arrived');
+
+        // Complete is only allowed after Start Transport.
+        btnComplete.disabled = (status !== 'transporting');
+    }
+
+    // Normalize coordinates and auto-fix common lat/lng swap issues.
+    function normalizeLatLng(lat, lng) {
+        const a = parseFloat(lat);
+        const b = parseFloat(lng);
+        if (![a, b].every(Number.isFinite)) return null;
+
+        const inWorld = (xLat, xLng) => (xLat >= -90 && xLat <= 90 && xLng >= -180 && xLng <= 180);
+        const inPH = (xLat, xLng) => (xLat >= 4 && xLat <= 21 && xLng >= 116 && xLng <= 127);
+
+        // If latitude is impossible but swapping makes it plausible, swap.
+        if (!inWorld(a, b) && inWorld(b, a)) {
+            return { lat: b, lng: a, swapped: true };
+        }
+
+        // PH deployment: if original isn't in PH but swapped is, swap.
+        if (!inPH(a, b) && inPH(b, a)) {
+            return { lat: b, lng: a, swapped: true };
+        }
+
+        return { lat: a, lng: b, swapped: false };
+    }
+
+    function sanitizeAssignmentCoords(assignment) {
+        if (!assignment || typeof assignment !== 'object') return;
+        try {
+            if (assignment.pickupFacility) {
+                const p = normalizeLatLng(assignment.pickupFacility.lat, assignment.pickupFacility.lng);
+                if (p) {
+                    if (p.swapped) console.warn('Swapped pickupFacility coords corrected', assignment.pickupFacility);
+                    assignment.pickupFacility.lat = p.lat;
+                    assignment.pickupFacility.lng = p.lng;
+                }
+            }
+            if (assignment.destinationFacility) {
+                const d = normalizeLatLng(assignment.destinationFacility.lat, assignment.destinationFacility.lng);
+                if (d) {
+                    if (d.swapped) console.warn('Swapped destinationFacility coords corrected', assignment.destinationFacility);
+                    assignment.destinationFacility.lat = d.lat;
+                    assignment.destinationFacility.lng = d.lng;
+                }
+            }
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    // Function to update assignment display
+    function updateAssignmentDisplay() {
+        if (!currentAssignment) {
+            document.getElementById('noAssignment').style.display = 'block';
+            document.getElementById('activeAssignment').style.display = 'none';
+            document.getElementById('assignmentStatusText').textContent = 'No active assignment';
+            const locationAssignmentStatus = document.getElementById('locationAssignmentStatusText');
+            if (locationAssignmentStatus) {
+                locationAssignmentStatus.textContent = 'No active assignment';
+            }
+            document.getElementById('assignmentStatus').style.display = 'none';
+
+            const statusValue = document.getElementById('assignmentStatusValue');
+            if (statusValue) statusValue.textContent = 'N/A';
+            const assignedAtEl = document.getElementById('assignedAt');
+            if (assignedAtEl) assignedAtEl.textContent = 'N/A';
+
+            updateAssignmentActionButtons();
+            return;
+        }
+
+        document.getElementById('noAssignment').style.display = 'none';
+        document.getElementById('activeAssignment').style.display = 'block';
+
+        const patient = currentAssignment.patient;
+        const pickup = currentAssignment.pickupFacility;
+        const destination = currentAssignment.destinationFacility;
+
+        // Update patient info
+        document.getElementById('patientName').textContent = (patient && patient.name) ? patient.name : 'Unknown Patient';
+
+        const avatar = document.getElementById('patientAvatar');
+        if (avatar) {
+            const nameForAvatar = (patient && patient.name) ? patient.name.trim() : '';
+            avatar.textContent = nameForAvatar ? nameForAvatar.charAt(0).toUpperCase() : 'P';
+        }
+        
+        // Update priority badge
+        const priorityBadge = document.getElementById('patientPriority');
+        const priority = (patient && patient.priority) ? String(patient.priority).toLowerCase() : 'good';
+        priorityBadge.textContent = priority.charAt(0).toUpperCase() + priority.slice(1);
+        priorityBadge.className = `priority-badge priority-${priority}`;
+        
+        // Update other details
+        document.getElementById('pickupLocation').textContent = (pickup && pickup.name) ? pickup.name : 'Unknown Location';
+        document.getElementById('destinationHospital').textContent = (destination && destination.name) ? destination.name : 'Unknown Hospital';
+
+        const statusValue = document.getElementById('assignmentStatusValue');
+        if (statusValue) {
+            const status = currentAssignment.status ? String(currentAssignment.status) : 'assigned';
+            statusValue.textContent = status.toUpperCase();
+        }
+
+        const assignedAtEl = document.getElementById('assignedAt');
+        if (assignedAtEl) {
+            assignedAtEl.textContent = currentAssignment.assigned_at ? String(currentAssignment.assigned_at) : 'N/A';
+        }
+
+        // Update route info
+        document.getElementById('fromLocation').textContent = pickup.name;
+        document.getElementById('toLocation').textContent = destination.name;
+
+        updateAssignmentActionButtons();
+    }
+
+    // Function to get user's actual location
+    function getMyLocation() {
+        const gpsStatus = document.getElementById('gpsStatus');
+        const gpsStatusText = document.getElementById('gpsStatusText');
+        
+        if (watchId) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+            gpsStatus.className = 'gps-status';
+            gpsStatusText.innerHTML = '<i class="fas fa-info-circle me-2"></i>GPS stopped';
+            return;
+        }
+        
+        gpsStatus.className = 'gps-status gps-loading';
+        gpsStatusText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Starting live GPS...';
+
+        if (navigator.geolocation) {
+            watchId = navigator.geolocation.watchPosition(
+                function(position) {
+                    showLocation(position);
+                    // Update route only if actively routing
+                    if (routingControl && currentRouteType) {
+                        // When navigation UI is active, routing updates are handled by navigation logic.
+                        if (navigationActive) return;
+
+                        // Throttle waypoint updates to avoid constant rerouting/"refresh" feeling
+                        const now = Date.now();
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const moved = lastWaypointLatLng ? haversineMeters(lastWaypointLatLng.lat, lastWaypointLatLng.lng, lat, lng) : Infinity;
+
+                        if ((now - lastWaypointUpdateAt) >= 5000 && moved >= 10) {
+                            if (currentRouteType === 'pickup' && currentAssignment) {
+                                sanitizeAssignmentCoords(currentAssignment);
+                                routingControl.setWaypoints([
+                                    L.latLng(lat, lng),
+                                    L.latLng(currentAssignment.pickupFacility.lat, currentAssignment.pickupFacility.lng)
+                                ]);
+                            } else if (currentRouteType === 'destination' && currentAssignment) {
+                                sanitizeAssignmentCoords(currentAssignment);
+                                routingControl.setWaypoints([
+                                    L.latLng(lat, lng),
+                                    L.latLng(currentAssignment.destinationFacility.lat, currentAssignment.destinationFacility.lng)
+                                ]);
+                            }
+
+                            lastWaypointUpdateAt = now;
+                            lastWaypointLatLng = { lat, lng };
+                        }
+                    }
+                },
+                showError,
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+            gpsStatusText.innerHTML = '<i class="fas fa-satellite-dish me-2" style="color: #28a745"></i>Live GPS Active';
+        } else {
+            gpsStatus.className = 'gps-status';
+            gpsStatusText.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Geolocation not supported';
+        }
+    }
+
+    // Function to show location on map
+    function showLocation(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+        const speedMs = position.coords && position.coords.speed !== undefined ? position.coords.speed : null;
+
+        const headingDeg = position.coords && position.coords.heading !== undefined ? position.coords.heading : null;
+
+        if (speedMs !== null && Number.isFinite(speedMs)) {
+            latestSpeedKph = Math.max(0, Math.round(speedMs * 3.6));
+        }
+
+        const gpsStatus = document.getElementById('gpsStatus');
+        const gpsStatusText = document.getElementById('gpsStatusText');
+        
+        gpsStatus.className = 'gps-status';
+        let syncSuffix = '';
+        if (lastLocationSyncError) {
+            syncSuffix = ` • Sync: failed (${escapeHtml(lastLocationSyncError)})`;
+        } else if (lastLocationSyncOkAt) {
+            const t = lastLocationSyncOkAt.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            syncSuffix = ` • Synced: ${t}`;
+        }
+        gpsStatusText.innerHTML = `<i class="fas fa-check-circle me-2" style="color: #28a745"></i>Live GPS Active • Accuracy: ${Math.round(accuracy)} meters${syncSuffix}`;
+
+        // Update or create driver marker (navigation arrow)
+        if (!driverMarker) {
+            const navArrowIcon = L.divIcon({
+                className: 'nav-arrow-marker',
+                html: '<div class="nav-arrow-circle"><i class="bi bi-caret-up-fill nav-arrow-icon"></i></div>',
+                iconSize: [40, 40],
+                iconAnchor: [20, 20]
+            });
+
+            driverMarker = L.marker([lat, lng], { icon: navArrowIcon }).addTo(map)
+                .bindPopup(`<strong>AMB-001</strong><br>Live Location`);
+        } else {
+            driverMarker.setLatLng([lat, lng]);
+        }
+
+        // Compute bearing for arrow rotation (prefer device heading when available)
+        let bearing = null;
+        if (headingDeg !== null && Number.isFinite(headingDeg)) {
+            bearing = headingDeg;
+        } else if (lastNavPoint) {
+            const moved = haversineMeters(lastNavPoint.lat, lastNavPoint.lng, lat, lng);
+            if (moved >= 2) {
+                bearing = computeBearingDeg(lastNavPoint.lat, lastNavPoint.lng, lat, lng);
+            }
+        }
+
+        lastNavPoint = { lat, lng };
+
+        if (bearing !== null && Number.isFinite(bearing)) {
+            lastBearingDeg = bearing;
+        }
+
+        // Apply smooth rotation to marker arrow
+        if (driverMarker && driverMarker.getElement && lastBearingDeg !== null) {
+            const el = driverMarker.getElement();
+            if (el) {
+                const arrow = el.querySelector('.nav-arrow-icon');
+                if (arrow) {
+                    smoothedBearingDeg = smoothAngleDeg(smoothedBearingDeg, lastBearingDeg, 0.35);
+                    applyArrowRotation(arrow, smoothedBearingDeg);
+                }
+            }
+        }
+
+        // Center map on user location only when follow mode is enabled
+        if (followDriver && map) {
+            programmaticMoveUntil = Date.now() + 600;
+            map.panTo([lat, lng], { animate: true, duration: 0.35 });
+        }
+
+        // Update navigation on live movement
+        updateNavigationOnPosition(lat, lng);
+
+        // Push live GPS to backend for hospital live tracking
+        maybePushDriverLocation(lat, lng, accuracy, latestSpeedKph, headingDeg);
+
+        // Off-route detection for active navigation
+        checkOffRouteAndReroute(lat, lng);
+
+        // Update speed in nav UI (if present)
+        const speedEl = document.getElementById('navSpeed');
+        if (speedEl) {
+            speedEl.textContent = latestSpeedKph === null ? '--' : String(latestSpeedKph);
+        }
+
+        // Get address from coordinates
+        getAddressFromCoords(lat, lng);
+    }
+
+    // Function to calculate road route using OSRM
+    function calculateRoadRoute(startLat, startLng, endLat, endLng) {
+        if (!map) {
+            console.warn('Map not initialized; cannot draw route');
+            if (typeof showToast === 'function') showToast('Map not ready yet. Please try again.', 'warning');
+            return;
+        }
+
+        const sLat = parseFloat(startLat);
+        const sLng = parseFloat(startLng);
+        const eLat = parseFloat(endLat);
+        const eLng = parseFloat(endLng);
+
+        if (![sLat, sLng, eLat, eLng].every(Number.isFinite)) {
+            console.warn('Invalid route coordinates', { startLat, startLng, endLat, endLng });
+            if (typeof showToast === 'function') showToast('Route cannot be drawn: missing coordinates.', 'warning');
+            return;
+        }
+
+        // Fallback line (straight) if routing service fails/unavailable
+        if (typeof window.routeFallbackLine === 'undefined') {
+            window.routeFallbackLine = null;
+        }
+
+        function clearFallbackLine() {
+            try {
+                if (window.routeFallbackLine) {
+                    map.removeLayer(window.routeFallbackLine);
+                    window.routeFallbackLine = null;
+                }
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        function drawFallbackLine(reason) {
+            clearFallbackLine();
+            try {
+                const accent = (getComputedStyle(document.documentElement).getPropertyValue('--driver-accent') || '#4facfe').trim();
+                window.routeFallbackLine = L.polyline([[sLat, sLng], [eLat, eLng]], {
+                    color: accent,
+                    weight: 6,
+                    opacity: 0.8
+                }).addTo(map);
+                map.fitBounds(window.routeFallbackLine.getBounds().pad(0.15));
+            } catch (e) {
+                console.warn('Failed drawing fallback line', e);
+            }
+            if (typeof showToast === 'function') {
+                showToast(reason || 'Routing service unavailable. Showing straight-line route.', 'warning');
+            }
+        }
+
+        if (typeof window.routeLoadTimerId === 'undefined') {
+            window.routeLoadTimerId = null;
+        }
+
+        function clearRouteLoadTimer() {
+            if (window.routeLoadTimerId) {
+                try { clearTimeout(window.routeLoadTimerId); } catch (e) { /* ignore */ }
+                window.routeLoadTimerId = null;
+            }
+        }
+
+        // If Leaflet Routing Machine isn't available (blocked CDN/offline), fallback.
+        if (!window.L || !L.Routing || typeof L.Routing.control !== 'function') {
+            console.warn('Leaflet Routing Machine not available');
+            drawFallbackLine('Routing engine not loaded. Showing straight-line route.');
+            return;
+        }
+
+        // If a route controller already exists, just update waypoints (prevents flicker)
+        if (routingControl) {
+            clearFallbackLine();
+            clearRouteLoadTimer();
+            routingControl.setWaypoints([
+                L.latLng(sLat, sLng),
+                L.latLng(eLat, eLng)
+            ]);
+
+            // If routing hangs, show fallback after a short delay
+            window.routeLoadTimerId = setTimeout(() => {
+                drawFallbackLine('Road route taking too long. Showing straight-line route.');
+            }, 8000);
+            return;
+        }
+
+        // Use OSRM for routing
+        const accent = (getComputedStyle(document.documentElement).getPropertyValue('--driver-accent') || '#4facfe').trim();
+        routingControl = L.Routing.control({
+            waypoints: [
+                L.latLng(sLat, sLng),
+                L.latLng(eLat, eLng)
+            ],
+            routeWhileDragging: false,
+            showAlternatives: false,
+            fitSelectedRoutes: true,
+            show: false,
+            lineOptions: {
+                styles: [
+                    { color: accent, opacity: 0.95, weight: 8 },
+                    { color: accent, opacity: 0.20, weight: 14 }
+                ]
+            },
+            router: L.Routing.osrmv1({
+                serviceUrl: 'https://router.project-osrm.org/route/v1'
+            }),
+            createMarker: function() { return null; }
+        }).addTo(map);
+
+        // If routing hangs, show fallback after a short delay
+        clearRouteLoadTimer();
+        window.routeLoadTimerId = setTimeout(() => {
+            drawFallbackLine('Road route taking too long. Showing straight-line route.');
+        }, 8000);
+
+        // Listen for route found event
+        routingControl.on('routesfound', function(e) {
+            clearFallbackLine();
+            clearRouteLoadTimer();
+            const routes = e.routes;
+            if (routes && routes.length > 0) {
+                const route = routes[0];
+                activeRouteCoords = Array.isArray(route.coordinates) ? route.coordinates : null;
+
+                // Hide rerouting label once a new route arrives
+                const reroutingEl = document.getElementById('navRerouting');
+                if (reroutingEl) reroutingEl.style.display = 'none';
+                if (reroutingTimerId) {
+                    clearTimeout(reroutingTimerId);
+                    reroutingTimerId = null;
+                }
+                const distance = (route.summary.totalDistance / 1000).toFixed(1);
+                const time = Math.round(route.summary.totalTime / 60);
+                
+                const roadDistanceEl = document.getElementById('roadDistance');
+                if (roadDistanceEl) roadDistanceEl.textContent = distance + ' km';
+                const travelTimeEl = document.getElementById('travelTime');
+                if (travelTimeEl) travelTimeEl.textContent = time + ' min';
+                
+                // Calculate ETA
+                const now = new Date();
+                now.setMinutes(now.getMinutes() + time);
+                const etaTime = now.toLocaleTimeString('en-PH', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+                const etaEl = document.getElementById('etaTime');
+                if (etaEl) etaEl.textContent = etaTime;
+
+                // Update Waze-like navigation UI
+                if (navigationActive) {
+                    updateNavigationUI(route);
+                }
+            }
+        });
+
+        routingControl.on('routingerror', function(err) {
+            console.warn('Routing error', err);
+            clearRouteLoadTimer();
+            drawFallbackLine('Unable to fetch road route right now. Showing straight-line route.');
+        });
+    }
+
+    function startNavigation(target) {
+        // target: {type, name, lat, lng}
+        if (!target || target.lat === undefined || target.lng === undefined) {
+            console.warn('Invalid navigation target', target);
+            return;
+        }
+
+        navigationActive = true;
+        navigationTarget = target;
+        lastNavRouteAt = 0;
+        followDriver = true;
+        programmaticMoveUntil = Date.now() + 600;
+
+        updateFollowUI();
+
+        const navCar = document.getElementById('navCar');
+        const navBottom = document.getElementById('navBottom');
+        const stepsCard = document.getElementById('navStepsCard');
+        const targetLabel = document.getElementById('navTargetLabel');
+        if (navCar) navCar.classList.add('show');
+        if (navBottom) navBottom.classList.add('show');
+        if (stepsCard) stepsCard.style.display = 'block';
+        if (targetLabel) targetLabel.textContent = `To: ${target.name || 'Destination'}`;
+
+        // Immediately calculate route only if a route isn't already active
+        if (driverMarker && !routingControl) {
+            const p = driverMarker.getLatLng();
+            calculateRoadRoute(p.lat, p.lng, target.lat, target.lng);
+            lastNavRouteAt = Date.now();
+        }
+    }
+
+    function stopNavigation() {
+        navigationActive = false;
+        navigationTarget = null;
+
+        const navCar = document.getElementById('navCar');
+        const navBottom = document.getElementById('navBottom');
+        const stepsCard = document.getElementById('navStepsCard');
+        if (navCar) navCar.classList.remove('show');
+        if (navBottom) navBottom.classList.remove('show');
+        if (stepsCard) stepsCard.style.display = 'none';
+
+        const steps = document.getElementById('navSteps');
+        if (steps) steps.innerHTML = '';
+
+        const primary = document.getElementById('navPrimaryInstruction');
+        if (primary) primary.textContent = 'Navigation stopped';
+        const primaryDist = document.getElementById('navPrimaryDistance');
+        if (primaryDist) primaryDist.textContent = '-';
+        const secondary = document.getElementById('navSecondaryInstruction');
+        if (secondary) secondary.textContent = '-';
+        const secondaryDist = document.getElementById('navSecondaryDistance');
+        if (secondaryDist) secondaryDist.textContent = '-';
+
+        const eta = document.getElementById('navEta');
+        if (eta) eta.textContent = '-';
+        const timeLeft = document.getElementById('navTimeLeft');
+        if (timeLeft) timeLeft.textContent = '-';
+        const distLeft = document.getElementById('navDistanceLeft');
+        if (distLeft) distLeft.textContent = '-';
+        const speedEl = document.getElementById('navSpeed');
+        if (speedEl) speedEl.textContent = '--';
+
+        const summary = document.getElementById('navStepsSummary');
+        if (summary) summary.textContent = '-';
+
+        activeRouteCoords = null;
+        const reroutingEl = document.getElementById('navRerouting');
+        if (reroutingEl) reroutingEl.style.display = 'none';
+        const pausedEl = document.getElementById('navFollowPaused');
+        if (pausedEl) pausedEl.style.display = 'none';
+        const followBtn = document.getElementById('navFollowBtn');
+        if (followBtn) followBtn.classList.remove('nav-fab-follow-off');
+    }
+
+    function updateFollowUI() {
+        const pausedEl = document.getElementById('navFollowPaused');
+        if (pausedEl) {
+            pausedEl.style.display = followDriver ? 'none' : 'inline-flex';
+        }
+
+        const followBtn = document.getElementById('navFollowBtn');
+        if (followBtn) {
+            if (followDriver) {
+                followBtn.classList.remove('nav-fab-follow-off');
+                followBtn.classList.add('nav-fab-center');
+                followBtn.innerHTML = '<i class="bi bi-pin-map-fill"></i>';
+            } else {
+                followBtn.classList.remove('nav-fab-center');
+                followBtn.classList.add('nav-fab-follow-off');
+                followBtn.innerHTML = '<i class="bi bi-hand"></i>';
+            }
+        }
+    }
+
+    function toggleFollow() {
+        followDriver = !followDriver;
+        if (followDriver) {
+            centerOnDriver();
+        }
+        updateFollowUI();
+    }
+
+    function centerOnDriver() {
+        if (!map) return;
+        if (driverMarker) {
+            const p = driverMarker.getLatLng();
+            followDriver = true;
+            programmaticMoveUntil = Date.now() + 600;
+            map.setView([p.lat, p.lng], 15, { animate: true });
+            updateFollowUI();
+        }
+    }
+
+    function updateNavigationOnPosition(lat, lng) {
+        if (!navigationActive || !navigationTarget) return;
+        const now = Date.now();
+        if (now - lastNavRouteAt < NAV_REROUTE_MS) return;
+
+        // Re-route using latest driver position
+        calculateRoadRoute(lat, lng, navigationTarget.lat, navigationTarget.lng);
+        lastNavRouteAt = now;
+    }
+
+    function formatDistance(meters) {
+        if (meters === null || meters === undefined || !Number.isFinite(meters)) return '-';
+        if (meters >= 1000) return `${(meters / 1000).toFixed(1)} km`;
+        return `${Math.round(meters)} m`;
+    }
+
+    function toRad(d) {
+        return (d * Math.PI) / 180;
+    }
+
+    function toDeg(r) {
+        return (r * 180) / Math.PI;
+    }
+
+    function normalizeDeg(angle) {
+        let a = angle % 360;
+        if (a < 0) a += 360;
+        return a;
+    }
+
+    function shortestDeltaDeg(fromDeg, toDeg) {
+        const from = normalizeDeg(fromDeg);
+        const to = normalizeDeg(toDeg);
+        let delta = to - from;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        return delta;
+    }
+
+    function smoothAngleDeg(prevDeg, targetDeg, alpha) {
+        const t = normalizeDeg(targetDeg);
+        if (prevDeg === null || prevDeg === undefined || !Number.isFinite(prevDeg)) {
+            return t;
+        }
+        const p = normalizeDeg(prevDeg);
+        const d = shortestDeltaDeg(p, t);
+        return normalizeDeg(p + d * Math.min(1, Math.max(0, alpha)));
+    }
+
+    function applyArrowRotation(arrowEl, angleDeg) {
+        // Keep DOM rotation continuous to avoid 0/360 jumps
+        const current = arrowEl.dataset.rot !== undefined ? Number(arrowEl.dataset.rot) : null;
+        let next = normalizeDeg(angleDeg);
+
+        if (current !== null && Number.isFinite(current)) {
+            const d = shortestDeltaDeg(current, next);
+            next = current + d;
+        }
+
+        arrowEl.dataset.rot = String(next);
+        arrowEl.style.transform = `rotate(${next}deg)`;
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+
+    function computeBearingDeg(lat1, lon1, lat2, lon2) {
+        const φ1 = toRad(lat1);
+        const φ2 = toRad(lat2);
+        const Δλ = toRad(lon2 - lon1);
+        const y = Math.sin(Δλ) * Math.cos(φ2);
+        const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+        const θ = Math.atan2(y, x);
+        return (toDeg(θ) + 360) % 360;
+    }
+
+    function distancePointToSegmentMeters(px, py, ax, ay, bx, by) {
+        // Compute distance from P to segment AB in meters using 2D coordinates
+        const abx = bx - ax;
+        const aby = by - ay;
+        const apx = px - ax;
+        const apy = py - ay;
+
+        const ab2 = abx * abx + aby * aby;
+        if (ab2 <= 0.000001) {
+            return Math.hypot(apx, apy);
+        }
+
+        let t = (apx * abx + apy * aby) / ab2;
+        t = Math.max(0, Math.min(1, t));
+        const cx = ax + t * abx;
+        const cy = ay + t * aby;
+        return Math.hypot(px - cx, py - cy);
+    }
+
+    function minDistanceToPolylineMeters(lat, lng, coords) {
+        if (!Array.isArray(coords) || coords.length < 2) return null;
+
+        // Local projection (good enough for city-scale distances)
+        const lat0 = lat;
+        const mPerDegLat = 111320;
+        const mPerDegLng = 111320 * Math.cos(toRad(lat0));
+
+        const px = lng * mPerDegLng;
+        const py = lat * mPerDegLat;
+
+        let min = Infinity;
+        const step = coords.length > 1200 ? 3 : 1;
+
+        for (let i = 0; i < coords.length - 1; i += step) {
+            const a = coords[i];
+            const b = coords[i + 1];
+            if (!a || !b) continue;
+
+            const ax = a.lng * mPerDegLng;
+            const ay = a.lat * mPerDegLat;
+            const bx = b.lng * mPerDegLng;
+            const by = b.lat * mPerDegLat;
+
+            const d = distancePointToSegmentMeters(px, py, ax, ay, bx, by);
+            if (d < min) min = d;
+            if (min <= OFF_ROUTE_METERS / 2) break;
+        }
+
+        return Number.isFinite(min) ? min : null;
+    }
+
+    function checkOffRouteAndReroute(lat, lng) {
+        if (!navigationActive || !navigationTarget) return;
+        if (!activeRouteCoords || activeRouteCoords.length < 2) return;
+
+        const now = Date.now();
+        if (now - lastOffRouteCheckAt < OFF_ROUTE_CHECK_MS) return;
+        lastOffRouteCheckAt = now;
+
+        const d = minDistanceToPolylineMeters(lat, lng, activeRouteCoords);
+        if (d === null) return;
+
+        if (d > OFF_ROUTE_METERS && (now - lastOffRouteRerouteAt) > OFF_ROUTE_REROUTE_MS) {
+            lastOffRouteRerouteAt = now;
+
+            const reroutingEl = document.getElementById('navRerouting');
+            if (reroutingEl) reroutingEl.style.display = 'inline-flex';
+            if (reroutingTimerId) clearTimeout(reroutingTimerId);
+            reroutingTimerId = setTimeout(() => {
+                const el = document.getElementById('navRerouting');
+                if (el) el.style.display = 'none';
+                reroutingTimerId = null;
+            }, 4000);
+
+            // Force reroute immediately
+            calculateRoadRoute(lat, lng, navigationTarget.lat, navigationTarget.lng);
+            lastNavRouteAt = now;
+        }
+    }
+
+    function maneuverIconForText(text) {
+        const t = String(text || '').toLowerCase();
+        if (t.includes('u-turn') || t.includes('uturn') || t.includes('u turn')) return '<i class="bi bi-arrow-return-left"></i>';
+        if (t.includes('roundabout')) return '<i class="bi bi-arrow-repeat"></i>';
+        if (t.includes('sharp left') || t.includes('turn left') || t.includes('left')) return '<i class="bi bi-arrow-left"></i>';
+        if (t.includes('sharp right') || t.includes('turn right') || t.includes('right')) return '<i class="bi bi-arrow-right"></i>';
+        if (t.includes('keep left')) return '<i class="bi bi-arrow-up-left"></i>';
+        if (t.includes('keep right')) return '<i class="bi bi-arrow-up-right"></i>';
+        return '<i class="bi bi-arrow-up"></i>';
+    }
+
+    function updateNavigationUI(route) {
+        // Summary metrics
+        const remainingKm = (route.summary.totalDistance / 1000).toFixed(1);
+        const timeMin = Math.max(0, Math.round(route.summary.totalTime / 60));
+
+        const timeLeftEl = document.getElementById('navTimeLeft');
+        if (timeLeftEl) timeLeftEl.textContent = `${timeMin} min`;
+
+        const distLeftEl = document.getElementById('navDistanceLeft');
+        if (distLeftEl) distLeftEl.textContent = `${remainingKm} km`;
+
+        // ETA
+        const etaEl = document.getElementById('navEta');
+        if (etaEl) {
+            const eta = new Date();
+            eta.setMinutes(eta.getMinutes() + timeMin);
+            etaEl.textContent = eta.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        const speedEl = document.getElementById('navSpeed');
+        if (speedEl) {
+            speedEl.textContent = latestSpeedKph === null ? '--' : String(latestSpeedKph);
+        }
+
+        // Instructions
+        const instructions = Array.isArray(route.instructions) ? route.instructions : [];
+        const primaryInstructionEl = document.getElementById('navPrimaryInstruction');
+        const primaryDistanceEl = document.getElementById('navPrimaryDistance');
+        const secondaryInstructionEl = document.getElementById('navSecondaryInstruction');
+        const secondaryDistanceEl = document.getElementById('navSecondaryDistance');
+        const iconEl = document.getElementById('navManeuverIcon');
+
+        if (instructions.length > 0) {
+            const first = instructions[0] || {};
+            const second = instructions[1] || {};
+
+            if (primaryInstructionEl) primaryInstructionEl.textContent = first.text || 'Continue to destination';
+            if (primaryDistanceEl) primaryDistanceEl.textContent = formatDistance(first.distance);
+            if (secondaryInstructionEl) secondaryInstructionEl.textContent = second.text || 'Follow the highlighted route';
+            if (secondaryDistanceEl) secondaryDistanceEl.textContent = second.distance !== undefined ? formatDistance(second.distance) : '-';
+            if (iconEl) iconEl.innerHTML = maneuverIconForText(first.text);
+        } else {
+            if (primaryInstructionEl) primaryInstructionEl.textContent = 'Follow the highlighted route';
+            if (primaryDistanceEl) primaryDistanceEl.textContent = '-';
+            if (secondaryInstructionEl) secondaryInstructionEl.textContent = '-';
+            if (secondaryDistanceEl) secondaryDistanceEl.textContent = '-';
+            if (iconEl) iconEl.innerHTML = maneuverIconForText('');
+        }
+
+        const stepsEl = document.getElementById('navSteps');
+        const stepsSummaryEl = document.getElementById('navStepsSummary');
+        if (!stepsEl) return;
+
+        stepsEl.innerHTML = '';
+        const limited = instructions.slice(0, NAV_MAX_STEPS);
+        if (stepsSummaryEl) {
+            stepsSummaryEl.textContent = limited.length > 0 ? `${limited.length} steps` : 'No steps';
+        }
+
+        if (limited.length === 0) {
+            stepsEl.innerHTML = `<div class="text-muted small">No turn-by-turn instructions available. Use the route line on the map.</div>`;
+            return;
+        }
+
+        limited.forEach((ins, idx) => {
+            const distM = ins.distance !== undefined ? ins.distance : null;
+            const timeS = ins.time !== undefined ? ins.time : null;
+
+            const distText = distM !== null ? (distM >= 1000 ? `${(distM/1000).toFixed(1)} km` : `${Math.round(distM)} m`) : '';
+            const timeText = timeS !== null ? `${Math.max(1, Math.round(timeS/60))} min` : '';
+            const meta = [distText, timeText].filter(Boolean).join(' • ');
+
+            const row = document.createElement('div');
+            row.className = 'nav-step';
+            row.innerHTML = `
+                <div class="nav-step-text">${escapeHtml(ins.text || `Step ${idx + 1}`)}</div>
+                <div class="nav-step-meta">${escapeHtml(meta || '')}</div>
+            `;
+            stepsEl.appendChild(row);
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
+    }
+
+    // Function to calculate all routes to different hospitals
+    function calculateAllRoutes() {
+        if (!driverMarker) {
+            alert('Please enable GPS tracking first!');
+            return;
+        }
+
+        if (!currentAssignment) {
+            alert('No active assignment to calculate route for!');
+            return;
+        }
+
+        const driverLatLng = driverMarker.getLatLng();
+        calculateRoadRoute(driverLatLng.lat, driverLatLng.lng, 
+            currentAssignment.pickupFacility.lat, currentAssignment.pickupFacility.lng);
+    }
+
+    // Function to get address from coordinates
+    function getAddressFromCoords(lat, lng) {
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.address) {
+                    const city = data.address.city || data.address.municipality || data.address.town || 'Laguna';
+                    document.getElementById('currentAddress').textContent = city;
+                }
+            })
+            .catch(error => {
+                document.getElementById('currentAddress').textContent = 'Laguna Area';
+            });
+    }
+
+    // Function to handle geolocation errors
+    function showError(error) {
+        const gpsStatus = document.getElementById('gpsStatus');
+        const gpsStatusText = document.getElementById('gpsStatusText');
+        
+        let message = '';
+        switch(error.code) {
+            case error.PERMISSION_DENIED:
+                message = 'Location access denied. Please allow location access.';
+                break;
+            case error.POSITION_UNAVAILABLE:
+                message = 'Location information unavailable.';
+                break;
+            case error.TIMEOUT:
+                message = 'Location request timeout.';
+                break;
+            default:
+                message = 'Unknown error occurred.';
+                break;
+        }
+        
+        gpsStatus.className = 'gps-status';
+        gpsStatusText.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}`;
+
+        if (typeof showToast === 'function' && message) {
+            showToast(message, 'warning');
+        }
+    }
+
+    // Helper function to update status in database
+    function updateStatusInDatabase(status, callback) {
+        if (!currentAssignment) {
+            console.error('No active assignment!');
+            return;
+        }
+
+        fetch('/api/driver/assignment/status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                assignment_id: currentAssignment.id,
+                status: status
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log(`Status updated to ${status}`);
+                if (callback) callback();
+            } else {
+                showToast('Error updating status: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Error updating status', 'danger');
+        });
+    }
+
+    // Start route to pickup location
+    function startRouteToPickup() {
+        if (!currentAssignment) {
+            alert('No active assignment!');
+            return;
+        }
+
+        sanitizeAssignmentCoords(currentAssignment);
+
+        // Step 1 gate: after routing, allow Mark Arrived.
+        setRouteInitiatedForAssignment(currentAssignment.id || currentAssignment.referral_id);
+        updateAssignmentActionButtons();
+
+        // Update status to 'on_the_way' first
+        updateStatusInDatabase('on_the_way', function() {
+            currentRouteType = 'pickup';
+
+            // Check if driver location is already available from live GPS
+            if (driverMarker) {
+                const driverLatLng = driverMarker.getLatLng();
+                calculateRoadRoute(driverLatLng.lat, driverLatLng.lng, currentAssignment.pickupFacility.lat, currentAssignment.pickupFacility.lng);
+
+                startNavigation({
+                    type: 'pickup',
+                    name: currentAssignment.pickupFacility.name || 'Pickup Location',
+                    lat: currentAssignment.pickupFacility.lat,
+                    lng: currentAssignment.pickupFacility.lng
+                });
+                
+                const gpsStatus = document.getElementById('gpsStatus');
+                const gpsStatusText = document.getElementById('gpsStatusText');
+                gpsStatus.className = 'gps-status';
+                gpsStatusText.innerHTML = '<i class="fas fa-route me-2" style="color: #4facfe"></i>ROUTING TO PICKUP LOCATION';
+                
+                document.getElementById('toLocation').textContent = currentAssignment.pickupFacility.name;
+                showToast('Route to pickup calculated! Status: On the Way', 'success');
+                return;
+            }
+
+            // If no live GPS, get current position
+            if (!navigator.geolocation) {
+                alert('Please enable "My Live Location" first or allow location access!');
+                return;
+            }
+
+            const gpsStatus = document.getElementById('gpsStatus');
+            const gpsStatusText = document.getElementById('gpsStatusText');
+            
+            gpsStatus.className = 'gps-status gps-loading';
+            gpsStatusText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Getting your location...';
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    calculateRoadRoute(lat, lng, currentAssignment.pickupFacility.lat, currentAssignment.pickupFacility.lng);
+
+                    startNavigation({
+                        type: 'pickup',
+                        name: currentAssignment.pickupFacility.name || 'Pickup Location',
+                        lat: currentAssignment.pickupFacility.lat,
+                        lng: currentAssignment.pickupFacility.lng
+                    });
+                    
+                    gpsStatus.className = 'gps-status';
+                    gpsStatusText.innerHTML = '<i class="fas fa-route me-2" style="color: #4facfe"></i>ROUTING TO PICKUP LOCATION';
+                    
+                    document.getElementById('toLocation').textContent = currentAssignment.pickupFacility.name;
+                    showToast('Route to pickup calculated! Status: On the Way', 'success');
+                },
+                showError
+            );
+        });
+    }
+
+    // Status update function
+    function updateStatus(status) {
+        if (!currentAssignment) {
+            alert('No active assignment!');
+            return;
+        }
+
+        // Enforce button gating immediately (don't wait for API/polling).
+        if (String(status).toLowerCase() === 'arrived') {
+            currentAssignment.status = 'arrived';
+            const statusValue = document.getElementById('assignmentStatusValue');
+            if (statusValue) statusValue.textContent = 'ARRIVED';
+            const btnRoute = document.getElementById('btnRouteToPickup');
+            if (btnRoute) btnRoute.disabled = true;
+            updateAssignmentActionButtons();
+        }
+
+        // Update status via API
+        updateStatusInDatabase(status, function() {
+            let message = '';
+            
+            if (status === 'arrived') {
+                message = `ARRIVED AT PICKUP LOCATION!\n\n${currentAssignment.pickupFacility.name}\nPatient: ${currentAssignment.patient.name}`;
+                showToast('Arrived at pickup location! Status updated.', 'success');
+                
+                // Clear pickup route
+                if (routingControl) {
+                    map.removeControl(routingControl);
+                    routingControl = null;
+                }
+                currentRouteType = null;
+
+                // Stop navigation UI
+                stopNavigation();
+                
+                const gpsStatus = document.getElementById('gpsStatus');
+                const gpsStatusText = document.getElementById('gpsStatusText');
+                gpsStatus.className = 'gps-status';
+                gpsStatusText.innerHTML = '<i class="fas fa-check-circle me-2" style="color: #28a745"></i>ARRIVED AT PICKUP - Ready to transport';
+                
+            } else if (status === 'completed') {
+                message = `TRANSPORT COMPLETED!\n\n${currentAssignment.patient.name} successfully delivered to ${currentAssignment.destinationFacility.name}`;
+                showToast('Transport completed! Status updated.', 'success');
+                
+                // Clear route
+                if (routingControl) {
+                    map.removeControl(routingControl);
+                    routingControl = null;
+                }
+                currentRouteType = null;
+
+                // Stop navigation UI
+                stopNavigation();
+                
+                // Refresh page to update assignment status
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            } else {
+                message = `Status updated to: ${status.toUpperCase()}`;
+                showToast(`Status updated to ${status}`, 'info');
+            }
+            
+            alert(message);
+            
+            // Update current assignment status
+            currentAssignment.status = status;
+            const statusValue = document.getElementById('assignmentStatusValue');
+            if (statusValue) statusValue.textContent = String(status).toUpperCase();
+
+            updateAssignmentActionButtons();
+
+            // After completion, allow clicking availability buttons again.
+            if (String(status).toLowerCase() === 'completed') {
+                statusButtonsLocked = false;
+                initializeStatusButtons(currentAvailabilityStatus);
+            }
+        });
+    }
+
+    // Function to start transport
+    function startTransport() {
+        if (!currentAssignment) {
+            alert('No active assignment!');
+            return;
+        }
+
+        sanitizeAssignmentCoords(currentAssignment);
+
+        // Update status to 'transporting' first
+        updateStatusInDatabase('transporting', function() {
+            // Step 3 gate: after starting transport, allow Complete.
+            currentAssignment.status = 'transporting';
+            const statusValue = document.getElementById('assignmentStatusValue');
+            if (statusValue) statusValue.textContent = 'TRANSPORTING';
+            updateAssignmentActionButtons();
+
+            currentRouteType = 'destination';
+
+            // Check if driver location is already available from live GPS
+            if (driverMarker) {
+                const driverLatLng = driverMarker.getLatLng();
+                calculateRoadRoute(driverLatLng.lat, driverLatLng.lng, currentAssignment.destinationFacility.lat, currentAssignment.destinationFacility.lng);
+
+                startNavigation({
+                    type: 'destination',
+                    name: currentAssignment.destinationFacility.name || 'Destination',
+                    lat: currentAssignment.destinationFacility.lat,
+                    lng: currentAssignment.destinationFacility.lng
+                });
+                
+                const gpsStatus = document.getElementById('gpsStatus');
+                const gpsStatusText = document.getElementById('gpsStatusText');
+                gpsStatus.className = 'gps-status';
+                gpsStatusText.innerHTML = '<i class="fas fa-route me-2" style="color: #f39c12"></i>TRANSPORTING PATIENT TO DESTINATION';
+                
+                document.getElementById('toLocation').textContent = currentAssignment.destinationFacility.name;
+                showToast(`Transport started: ${currentAssignment.patient.name}. Status: Transporting`, 'info');
+                return;
+            }
+
+            // If no live GPS, get current position
+            if (!navigator.geolocation) {
+                alert('Please enable "My Live Location" first!');
+                return;
+            }
+
+            const gpsStatus = document.getElementById('gpsStatus');
+            const gpsStatusText = document.getElementById('gpsStatusText');
+            
+            gpsStatus.className = 'gps-status gps-loading';
+            gpsStatusText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Getting your location...';
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    calculateRoadRoute(lat, lng, currentAssignment.destinationFacility.lat, currentAssignment.destinationFacility.lng);
+
+                    startNavigation({
+                        type: 'destination',
+                        name: currentAssignment.destinationFacility.name || 'Destination',
+                        lat: currentAssignment.destinationFacility.lat,
+                        lng: currentAssignment.destinationFacility.lng
+                    });
+                    
+                    gpsStatus.className = 'gps-status';
+                    gpsStatusText.innerHTML = '<i class="fas fa-route me-2" style="color: #f39c12"></i>TRANSPORTING PATIENT TO DESTINATION';
+                    
+                    document.getElementById('toLocation').textContent = currentAssignment.destinationFacility.name;
+                    showToast(`Transport started: ${currentAssignment.patient.name}. Status: Transporting`, 'info');
+                },
+                showError
+            );
+        });
+    }
+
+    // Profile dropdown functionality
+    function toggleProfileDropdown() {
+        const dropdown = document.getElementById('profileDropdown');
+        dropdown.classList.toggle('show');
+    }
+
+    function initializeDriverTabs() {
+        const tabsContainer = document.getElementById('driverTabsNav');
+        if (!tabsContainer) return;
+
+        const tabs = Array.from(tabsContainer.querySelectorAll('.driver-tab-link'));
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function(event) {
+                event.preventDefault();
+                tabs.forEach(item => item.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    }
+
+    // Close the dropdown if clicked outside
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('profileDropdown');
+        const toggle = document.querySelector('.profile-dropdown-toggle');
+        
+        if (!toggle.contains(event.target)) {
+            dropdown.classList.remove('show');
+        }
+    });
+
+    // Logout function
+    function logout() {
+        console.log('Logging out driver');
+        showToast('Logging out...', 'info');
+        
+        setTimeout(() => {
+            window.location.href = '{{ url_for("logout") }}';
+        }, 1000);
+        
+        event.preventDefault();
+        return false;
+    }
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        // Simple alert-based toast for demo
+        console.log(`${type.toUpperCase()}: ${message}`);
+        alert(`${type.toUpperCase()}: ${message}`);
+    }
+
+    // Dynamic function para sa user data
+    function getCurrentUser() {
+        return {
+            id: {{ current_user.id }},
+            full_name: "{{ current_user.full_name }}",
+            email: "{{ current_user.email }}",
+            position: "{{ driver_position or 'Ambulance Driver' }}",
+            phone_number: "{{ driver_phone or 'N/A' }}",
+            active_assignments: {{ active_assignments_count or 0 }},
+            total_completed: {{ total_completed or 0 }},
+            current_status: "{{ driver_current_status or 'offline' }}",
+            user_id: {{ current_user.id }}
+        };
+    }
+
+    // Function to manually test assignment (for development only)
+    window.testAssignment = function() {
+        const testAssignmentData = {
+            id: Math.floor(Math.random() * 1000) + 1,
+            patient: {
+                name: "Juan Dela Cruz",
+                age: 45,
+                gender: "Male",
+                priority: "serious"
+            },
+            pickup_facility_id: "laguna_medical_center",
+            destination_facility_id: "san_pablo_city_district_hospital",
+            medical_notes: "Patient with chest pain, requires immediate attention"
+        };
+        
+        alert('Test assignment created! Check console for details.');
+        console.log('Test Assignment:', testAssignmentData);
+    };
+
+    // ============================================================================
+    // DRIVER SETTINGS FUNCTIONALITY
+    // ============================================================================
+
+    // Profile Picture Upload Handler
+    document.getElementById('driverProfilePictureInput').addEventListener('change', async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            document.getElementById('driverProfilePreview').src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+
+        // Upload the file
+        const formData = new FormData();
+        formData.append('profile_picture', file);
+
+        try {
+            const response = await fetch('/driver/update-profile-picture', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // Update the profile picture in the topbar as well
+                const topbarProfileImg = document.querySelector('.profile-dropdown-toggle img');
+                if (topbarProfileImg) {
+                    topbarProfileImg.src = data.profile_picture + '?t=' + new Date().getTime();
+                }
+                showToast('Success', 'Profile picture updated successfully', 'success');
+            } else {
+                showToast('Error', 'Failed to update profile picture', 'error');
+            }
+        } catch (error) {
+            console.error('Error uploading profile picture:', error);
+            showToast('Error', 'Failed to upload profile picture', 'error');
+        }
+    });
+
+    // Remove Profile Picture Handler
+    document.getElementById('driverRemoveProfileBtn').addEventListener('click', async function() {
+        if (!confirm('Are you sure you want to remove your profile picture?')) return;
+
+        try {
+            const response = await fetch('/driver/remove-profile-picture', {
+                method: 'POST'
+            });
+
+            if (response.ok) {
+                const data = response.json();
+                // Generate default avatar
+                const firstname = document.getElementById('driverFirstName').value || 'D';
+                const lastname = document.getElementById('driverLastName').value || '';
+                const initials = firstname.charAt(0) + (lastname ? lastname.charAt(0) : '');
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(initials)}&background=2c5aa0&color=ffffff&bold=true`;
+                
+                document.getElementById('driverProfilePreview').src = avatarUrl;
+                
+                // Update the profile picture in the topbar as well
+                const topbarProfileImg = document.querySelector('.profile-dropdown-toggle img');
+                if (topbarProfileImg) {
+                    topbarProfileImg.src = avatarUrl;
+                }
+                
+                showToast('Success', 'Profile picture removed', 'success');
+            } else {
+                showToast('Error', 'Failed to remove profile picture', 'error');
+            }
+        } catch (error) {
+            console.error('Error removing profile picture:', error);
+            showToast('Error', 'Failed to remove profile picture', 'error');
+        }
+    });
+
+    // Settings Form Submit Handler
+    document.getElementById('driverSettingsForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const firstName = document.getElementById('driverFirstName').value.trim();
+        const lastName = document.getElementById('driverLastName').value.trim();
+        const email = document.getElementById('driverEmail').value.trim();
+
+        if (!firstName || !lastName || !email) {
+            showToast('Error', 'Please fill in all fields', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('/driver/update-settings', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    first_name: firstName,
+                    last_name: lastName,
+                    email: email
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // Update the topbar with new name
+                document.getElementById('userDisplayName').textContent = firstName + ' ' + lastName;
+                document.getElementById('dropdownUserName').textContent = firstName + ' ' + lastName + ' (Driver)';
+                document.getElementById('driverName').textContent = firstName + ' ' + lastName;
+                
+                showToast('Success', 'Settings updated successfully', 'success');
+                
+                // Close the modal
+                const modalElement = document.getElementById('driverSettingsModal');
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+            } else {
+                showToast('Error', 'Failed to update settings', 'error');
+            }
+        } catch (error) {
+            console.error('Error updating settings:', error);
+            showToast('Error', 'Failed to update settings', 'error');
+        }
+    });
+
+    // Security Form Submit Handler
+    document.getElementById('driverSecurityForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const currentPassword = document.getElementById('driverCurrentPassword').value;
+        const newPassword = document.getElementById('driverNewPassword').value;
+        const confirmPassword = document.getElementById('driverConfirmPassword').value;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            showToast('Error', 'Please fill in all password fields', 'error');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showToast('Error', 'New password and confirmation do not match', 'error');
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            showToast('Error', 'New password must be at least 8 characters', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('/driver/update-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    currentPassword: currentPassword,
+                    newPassword: newPassword
+                })
+            });
+
+            const data = await response.json();
+            if (response.ok && data.success) {
+                document.getElementById('driverSecurityForm').reset();
+                showToast('Success', 'Password updated successfully', 'success');
+            } else {
+                showToast('Error', data.message || 'Failed to update password', 'error');
+            }
+        } catch (error) {
+            console.error('Error updating driver password:', error);
+            showToast('Error', 'Failed to update password', 'error');
+        }
+    });
+
+    // Toast notification function
+    function showToast(title, message, type = 'info') {
+        const toastId = 'toast-' + Date.now();
+        const toastHtml = `
+            <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="toast-header" style="background: ${type === 'success' ? '#d4edda' : type === 'error' ? '#f8d7da' : '#d1ecf1'}; border: 1px solid ${type === 'success' ? '#c3e6cb' : type === 'error' ? '#f5c6cb' : '#bee5eb'};">
+                    <strong class="me-auto" style="color: ${type === 'success' ? '#155724' : type === 'error' ? '#721c24' : '#0c5460'};"><i class="bi ${type === 'success' ? 'bi-check-circle' : type === 'error' ? 'bi-exclamation-circle' : 'bi-info-circle'} me-2"></i>${title}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body" style="background: ${type === 'success' ? '#d4edda' : type === 'error' ? '#f8d7da' : '#d1ecf1'}; color: ${type === 'success' ? '#155724' : type === 'error' ? '#721c24' : '#0c5460'};">
+                    ${message}
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', toastHtml);
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement);
+        toast.show();
+        
+        // Remove toast after it hides
+        toastElement.addEventListener('hidden.bs.toast', function() {
+            toastElement.remove();
+        });
+    }
+</script>
+</body>
+</html>

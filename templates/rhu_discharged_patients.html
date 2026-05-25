@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discharged Patients - RHU Portal</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #4a6fa5;
+      --primary-light: #e8f2ff;
+      --primary-gradient: linear-gradient(135deg, #4a6fa5 0%, #6e8cc0 100%);
+      --secondary: #6e84a3;
+      --success: #00d97e;
+      --info: #39afd1;
+      --warning: #f6c343;
+      --danger: #e63757;
+      --purple: #9c6bde;
+      --light: #f9fbfd;
+      --dark: #12263f;
+      --gray: #6e84a3;
+      --sidebar-width: 280px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+      
+      --rhu-primary: #4a6fa5;
+      --rhu-secondary: #3a5a8c;
+      --rhu-accent: #6e8cc0;
+      --rhu-light: #e8f2ff;
+      --rhu-dark: #1a365d;
+      --rhu-danger: #e63757;
+      --rhu-warning: #f6c343;
+      --rhu-success: #00d97e;
+      --rhu-info: #39afd1;
+      --rhu-purple: #9c6bde;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      color: #334155;
+      overflow-x: hidden;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Enhanced Sidebar - EXACTLY SAME AS DASHBOARD */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--rhu-dark) 0%, var(--rhu-primary) 100%);
+      color: white;
+      padding: 2rem 0;
+      box-shadow: var(--shadow-xl);
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header .rhu-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--rhu-primary);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-header h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin: 0.2rem 1rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      transition: var(--transition);
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: white;
+      transform: translateX(-10px);
+      transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding-left: 1.2rem;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      transform: translateX(0);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    /* Main Content Area - EXACTLY SAME AS DASHBOARD */
+    .main {
+      flex-grow: 1;
+      background: linear-gradient(135deg, #f5f7fb 0%, #eef2f7 100%);
+      padding: 1.5rem;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+    }
+
+    /* Enhanced Topbar - EXACTLY SAME AS DASHBOARD */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .topbar h2 {
+      font-weight: 700;
+      color: var(--rhu-dark);
+      margin: 0;
+      font-size: 1.6rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-subtitle {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Enhanced Profile Dropdown - EXACTLY SAME AS DASHBOARD */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 14px 6px 10px;
+      border-radius: 12px;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .profile-dropdown-toggle:hover {
+      background: var(--rhu-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background: white;
+      min-width: 240px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0.8rem 0;
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .profile-dropdown-menu.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-dropdown-item {
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .profile-dropdown-item:hover {
+      background: #f8fafc;
+      padding-left: 1.5rem;
+    }
+
+    .profile-dropdown-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+      margin: 0.4rem 1.2rem;
+    }
+
+    /* Enhanced Cards - SAME STYLE AS DASHBOARD */
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      height: auto;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+      background: white;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 1.2rem 1.5rem;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--rhu-dark);
+      font-size: 1rem;
+    }
+
+    .card-title i {
+      font-size: 1.1rem;
+      color: var(--rhu-primary);
+    }
+
+    .card-body {
+      padding: 1.2rem 1.5rem;
+    }
+
+    /* Enhanced Buttons - SAME STYLE AS DASHBOARD */
+    .btn {
+      border-radius: 10px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 500;
+      transition: var(--transition);
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      box-shadow: 0 4px 12px rgba(74, 111, 165, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(74, 111, 165, 0.3);
+    }
+
+    .btn-outline-primary {
+      border: 2px solid var(--rhu-primary);
+      color: var(--rhu-primary);
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--rhu-primary);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* Enhanced Mobile Sidebar Toggle - SAME AS DASHBOARD */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 1100;
+      background: var(--primary-gradient);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .sidebar-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* Tab Styles for Discharged Patients */
+    .nav-pills {
+      margin-bottom: 1.5rem;
+      border-radius: 12px;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      gap: 0;
+    }
+
+    .nav-pills .nav-link {
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      background: transparent;
+      color: #495057;
+      font-weight: 600;
+      text-align: center;
+      transition: var(--transition);
+      border: none;
+      position: relative;
+      overflow: hidden;
+      font-size: 0.95rem;
+      margin-right: 5px;
+      flex: 1;
+    }
+
+    .nav-pills .nav-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    .nav-pills .nav-link:hover::before {
+      left: 100%;
+    }
+
+    .nav-pills .nav-link.active {
+      background: var(--primary-gradient);
+      color: white;
+      box-shadow: 0 4px 12px rgba(74, 111, 165, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .nav-pills .nav-link:not(.active):hover {
+      background: rgba(74, 111, 165, 0.08);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Table styling - ENHANCED */
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 12px;
+    }
+
+    .table {
+      margin-bottom: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+
+    .table thead {
+      background: var(--primary-gradient);
+      color: white;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .table th {
+      padding: 1rem;
+      font-weight: 600;
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .table td {
+      padding: 1rem;
+      vertical-align: middle;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .table tbody tr {
+      transition: var(--transition);
+    }
+
+    .table tbody tr:hover {
+      background-color: var(--rhu-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Action buttons styling */
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.875rem;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--gray);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Real-time indicator - SAME AS DASHBOARD */
+    .real-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      background: var(--rhu-success);
+      color: white;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* MODAL STYLES - Enhanced to match dashboard */
+    .patient-info-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .patient-info-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 1rem;
+    }
+
+    .patient-avatar {
+      width: 60px;
+      height: 60px;
+      background: var(--primary-gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .patient-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--rhu-primary);
+      margin: 0;
+    }
+
+    .patient-id {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .patient-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    /* Referral Detail Section Styles */
+    .referral-detail-section {
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .referral-detail-section h5 {
+      color: var(--rhu-primary);
+      margin-bottom: 1rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--rhu-light);
+      padding-bottom: 0.5rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2rem;
+      top: 0.5rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--rhu-primary);
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--rhu-primary);
+    }
+
+    .timeline-item::after {
+      content: '';
+      position: absolute;
+      left: -1.8rem;
+      top: 1.8rem;
+      bottom: -1.5rem;
+      width: 2px;
+      background: var(--rhu-light);
+    }
+
+    .timeline-item:last-child::after {
+      display: none;
+    }
+
+    .timeline-date {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-content {
+      font-size: 0.95rem;
+      color: var(--dark);
+    }
+
+    /* METHOD Section Styles */
+    .method-section {
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      background: #f8f9fa;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .method-section h6 {
+      color: var(--rhu-primary);
+      margin-bottom: 1rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    /* Priority Badge Styles */
+    .priority-badge {
+      padding: 0.4em 0.8em;
+      font-size: 0.75em;
+      font-weight: 700;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .priority-good {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+    
+    .priority-serious {
+      background-color: #fff3e0;
+      color: #ef6c00;
+      border: 1px solid #ffe0b2;
+    }
+    
+    .priority-critical {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+
+    /* Pagination Styles */
+    .pagination-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #f1f5f9;
+      background: white;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .pagination-info {
+      color: var(--gray);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .rows-per-page {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--dark);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .rows-per-page select {
+      padding: 6px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: white;
+      color: var(--dark);
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .rows-per-page select:hover {
+      border-color: var(--rhu-primary);
+      box-shadow: 0 2px 4px rgba(74, 111, 165, 0.1);
+    }
+
+    .pagination {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-wrap: wrap;
+    }
+
+    .pagination .page-item {
+      margin: 0;
+    }
+
+    .pagination .page-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: var(--dark);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: var(--transition);
+      cursor: pointer;
+      background: white;
+      min-width: 36px;
+      height: 36px;
+    }
+
+    .pagination .page-link:hover:not(.disabled) {
+      border-color: var(--rhu-primary);
+      color: var(--rhu-primary);
+      background: var(--rhu-light);
+      transform: translateY(-2px);
+    }
+
+    .pagination .page-item.active .page-link {
+      background: linear-gradient(135deg, var(--rhu-primary) 0%, var(--rhu-accent) 100%);
+      border-color: var(--rhu-primary);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pagination .page-item.disabled .page-link {
+      color: #cbd5e1;
+      cursor: not-allowed;
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+
+    /* Enhanced Scrollbar */
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.2);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .patient-info-grid, .detail-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      
+      .main {
+        margin-left: 0;
+        padding: 1.2rem;
+      }
+      
+      .sidebar-toggle {
+        display: block;
+      }
+      
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      
+      .nav-pills {
+        flex-wrap: wrap;
+      }
+
+      .nav-pills .nav-link {
+        flex: 1 1 calc(50% - 2.5px);
+        margin-bottom: 5px;
+      }
+
+      .patient-info-grid, .detail-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .notification-dropdown {
+        min-width: 280px;
+        max-width: 300px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .main {
+        padding: 1rem;
+      }
+      
+      .notification-dropdown {
+        min-width: 280px;
+        max-width: 300px;
+      }
+      
+      /* Stack action buttons vertically on mobile */
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .action-buttons .btn {
+        width: 100%;
+        margin-bottom: 0.25rem;
+      }
+
+      .patient-info-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .notification-dropdown {
+        position: fixed;
+        top: 70px !important;
+        right: 0.8rem !important;
+        left: 0.8rem !important;
+        max-width: calc(100% - 1.6rem);
+      }
+      
+      .profile-dropdown-menu {
+        position: fixed;
+        top: 70px !important;
+        right: 0.8rem !important;
+        left: 0.8rem !important;
+        max-width: calc(100% - 1.6rem);
+      }
+    }
+
+    @media (max-width: 576px) {
+      .nav-pills .nav-link {
+        flex: 1 1 100%;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+
+    /* Print layout base styles (kept outside @media print so JS can measure/scale reliably) */
+    #printArea {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 198mm; /* A4 width (210mm) minus 6mm margins each side */
+      min-height: 285mm; /* A4 height (297mm) minus 6mm margins each side */
+      padding: 0;
+      margin: 0;
+      background: #fff;
+      color: #000;
+      font-size: 9.5px;
+      line-height: 1.08;
+      font-family: Inter, Poppins, Arial, sans-serif;
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    #printArea .print-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; width:100%; }
+    #printArea .print-header .print-title { flex:1; text-align:center; margin:0; line-height:1; }
+    #printArea .print-header .logo { width: 160px; height: 160px; max-width:160px; max-height:160px; display:block; object-fit:contain; flex: 0 0 160px; }
+    #printArea .print-header .logo-left { margin-right: 8px; margin-left:2px; width:92px; height:92px; flex: 0 0 92px; }
+    #printArea .print-header .logo-right { margin-left: 8px; margin-right:2px; width:160px; height:160px; flex: 0 0 160px; }
+    #printArea .print-title { flex:1; text-align:center; font-weight:700; font-size:15px; line-height:1.02; }
+    #printArea .print-title .line-small { font-size:11px; font-weight:600; }
+    #printArea .print-title .line-large { font-size:16px; font-weight:800; margin-top:4px; }
+
+    #printArea hr.print-hr { border: none; border-top: 2px solid #000; margin: 6px 0 8px; }
+
+    #printArea .pf-form { width: 100%; }
+    #printArea .pf-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    #printArea .pf-line {
+      border: 1px solid #111;
+      border-radius: 8px;
+      padding: 5px 8px;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #printArea .pf-line .pf-label { font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .2px; }
+    #printArea .pf-line .pf-value { flex: 1; text-align: left; border-bottom: 1px solid #777; min-height: 14px; }
+
+    /* Allow content to flow naturally to reduce blank gaps */
+    #printArea .pf-section { margin: 6px 0 8px; break-inside: auto; page-break-inside: auto; }
+    #printArea .pf-section-title {
+      padding: 0 2px 6px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      font-size: 10px;
+      border-bottom: 2px solid #111;
+    }
+    #printArea .pf-box { border: 1px solid #111; border-radius: 10px; padding: 8px; }
+
+    #printArea .pf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+    #printArea .pf-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 10px; }
+    #printArea .pf-field { border-bottom: 1px dashed #777; padding-bottom: 3px; min-height: 18px; }
+    #printArea .pf-field .pf-f-label { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; }
+    #printArea .pf-field .pf-f-value { font-size: 10px; white-space: pre-wrap; }
+
+    #printArea .pf-options { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 4px; }
+    #printArea .pf-opt { display: inline-flex; align-items: center; gap: 6px; }
+    #printArea .pf-boxmark { font-size: 12px; line-height: 1; width: 14px; display: inline-block; }
+    #printArea .pf-opt-label { font-size: 10px; }
+    #printArea .pf-note { font-size: 10px; white-space: pre-wrap; }
+
+    #printArea .pf-vitals { width: 100%; border-collapse: collapse; margin-top: 8px; border-radius: 10px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+    #printArea .pf-vitals th, #printArea .pf-vitals td { border: 1px solid #111; padding: 4px 6px; font-size: 9.5px; }
+    #printArea .pf-vitals th { text-transform: uppercase; font-weight: 900; letter-spacing: .3px; }
+
+    #printArea .pf-subtitle { margin-top: 2px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+
+    #printArea .print-table { width:100%; border-collapse: collapse; font-size: 11px; }
+    #printArea .print-table th, #printArea .print-table td { border: 1px solid #222; padding: 6px 8px; vertical-align: top; }
+    #printArea .print-table .label-col { width:30%; font-weight:700; }
+    #printArea .print-table .value-col { width:70%; }
+
+    /* Print styles - page + visibility rules */
+    @media print {
+      @page { size: A4 portrait; margin: 6mm; }
+
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+
+      #printArea { width: 100%; min-height: auto; }
+
+      .no-print, .modal-footer, .btn { display:none !important; }
+
+      img { max-width:100%; height:auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar - EXACTLY SAME AS DASHBOARD -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="rhu-logo">
+      <i class="fas fa-clinic-medical"></i>
+    </div>
+    <div>
+      <h3>RHU Portal</h3>
+      <span>{{ rhu if rhu else "RHU Management System" }}</span>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_dashboard', rhu_id=current_user.rhu_id) }}" class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('referral_form') }}" class="nav-link">
+        <i class="bi bi-file-earmark-plus"></i>
+        <span>Submit Referral</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_my_referrals') }}" class="nav-link">
+        <i class="fas fa-file-medical"></i>
+        <span>My Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_discharged_patients') }}" class="nav-link active">
+        <i class="fas fa-user-check"></i>
+        <span>Discharged Patients</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_settings') }}" class="nav-link">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_report') }}" class="nav-link">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Report</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Enhanced Topbar - EXACTLY SAME AS DASHBOARD -->
+  <div class="topbar">
+    <div>
+      <h2>Discharged Patients</h2>
+      <p class="topbar-subtitle">
+        <i class="bi bi-clock-history me-1"></i>
+        View and manage discharged patient records • <strong>{{ rhu if rhu else "RHU" }}</strong>
+        <span class="real-time-badge ms-2">
+          <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+          Live Updates
+        </span>
+      </p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Enhanced Profile Dropdown - EXACTLY SAME AS DASHBOARD -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+          <img src="{{ current_user.profile_picture if current_user and current_user.profile_picture else 'https://ui-avatars.com/api/?name=' ~ (current_user.first_name if current_user and current_user.first_name else 'User') ~ '+' ~ (current_user.last_name if current_user and current_user.last_name else '') ~ '&background=4a6fa5&color=ffffff&bold=true' }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" style="width: 56px; height: 56px; object-fit: cover; background: var(--primary-gradient) !important;">
+          <div class="d-none d-md-block">
+            <div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="x-small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <i class="bi bi-chevron-down text-muted"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header px-3 pt-2">
+            <div class="fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <div class="profile-dropdown-divider"></div>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+            <i class="bi bi-box-arrow-left"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Filter Tabs - Two-tab layout -->
+  <!-- Search + Sort Toolbar -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-center">
+        <div class="col-lg-8">
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              id="dischargedSearchInput"
+              placeholder="Search discharged patients (name, ID, details, hospital, date...)"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <select id="dischargedSortByDate" class="form-select" aria-label="Sort discharged patients by date">
+            <option value="date_desc" selected>Date discharged: Newest first</option>
+            <option value="date_asc">Date discharged: Oldest first</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-pills" id="dischargedTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="recent-tab" data-bs-toggle="pill" 
+              data-bs-target="#recent" type="button" role="tab">
+        <i class="bi bi-clock-history me-1"></i>Recent Discharges
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="all-discharged-tab" data-bs-toggle="pill" 
+              data-bs-target="#all-discharged" type="button" role="tab">
+        <i class="bi bi-folder me-1"></i>All Discharged
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab Content -->
+  <div class="tab-content" id="dischargedTabsContent">
+    <!-- Recent Discharges Tab -->  
+    <div class="tab-pane fade show active" id="recent" role="tabpanel">
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="recentTable">
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Patient Name</th>
+                  <th>Details</th>
+                  <th>Date Discharged</th>
+                  <th>Discharged By</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody">
+                {% set patients = recent_discharged %}
+                {% set empty_message = 'No recent discharged patients found.' %}
+                {% include '_rhu_discharged_tbody.html' %}
+              </tbody>
+            </table>
+          </div>
+          <!-- Recent Discharged Pagination -->
+          <div class="pagination-container">
+            <div class="pagination-info">
+              <span id="recentInfo">Showing 0 of 0 records</span>
+            </div>
+            <div class="rows-per-page">
+              <label for="recentRowsPerPage">Rows per page:</label>
+              <select id="recentRowsPerPage">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="15">15</option>
+                <option value="25">25</option>
+              </select>
+            </div>
+            <ul class="pagination" id="recentPagination"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Discharged Tab -->
+    <div class="tab-pane fade" id="all-discharged" role="tabpanel">
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="allTable">
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Patient Name</th>
+                  <th>Details</th>
+                  <th>Date Discharged</th>
+                  <th>Discharged By</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allTableBody">
+                {% set patients = all_discharged %}
+                {% set empty_message = 'No discharged patients found.' %}
+                {% include '_rhu_discharged_tbody.html' %}
+              </tbody>
+            </table>
+          </div>
+          <!-- All Discharged Pagination -->
+          <div class="pagination-container">
+            <div class="pagination-info">
+              <span id="allInfo">Showing 0 of 0 records</span>
+            </div>
+            <div class="rows-per-page">
+              <label for="allRowsPerPage">Rows per page:</label>
+              <select id="allRowsPerPage">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="15">15</option>
+                <option value="25">25</option>
+              </select>
+            </div>
+            <ul class="pagination" id="allPagination"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assignment Success Modal -->
+<div class="modal fade" id="assignSuccessModal" tabindex="-1" aria-labelledby="assignSuccessModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 16px; overflow: hidden; border: none; box-shadow: var(--shadow-xl);">
+      <div class="modal-header" style="background: linear-gradient(135deg, rgba(0, 217, 126, 0.12), white); border-bottom: 1px solid #e2e8f0;">
+        <h5 class="modal-title" id="assignSuccessModalLabel">
+          <i class="bi bi-check-circle-fill text-success me-2"></i>Assignment Successful
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="mb-0 text-muted">Referral has been successfully assigned to the selected hospital.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+          <i class="bi bi-check2 me-1"></i> OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW DISCHARGED PATIENT MODAL - Enhanced with METHOD tab -->
+<div class="modal fade" id="viewDischargedModal" tabindex="-1" aria-labelledby="viewDischargedModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewDischargedModalLabel">
+          <i class="bi bi-file-medical me-2"></i>Discharged Patient Details
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Tabs for Patient Information and METHOD -->
+        <ul class="nav nav-pills mb-4" id="viewDischargedTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="patient-info-tab" data-bs-toggle="tab" 
+                    data-bs-target="#patient-info" type="button" role="tab">
+              <i class="bi bi-person me-1"></i>Patient Information
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="method-tab" data-bs-toggle="tab" 
+                    data-bs-target="#method" type="button" role="tab">
+              <i class="bi bi-clipboard-check me-1"></i>METHOD - Discharge Plan
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="viewDischargedTabsContent">
+          <!-- Patient Information Tab -->
+          <div class="tab-pane fade show active" id="patient-info" role="tabpanel">
+            <!-- Patient Information Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-person me-2"></i>Patient Information</h5>
+              <div class="patient-info-header mb-4">
+                <div class="patient-avatar" id="viewPatientAvatar">
+                  JD
+                </div>
+                <div>
+                  <h4 class="patient-name" id="viewPatientName">Juan Dela Cruz</h4>
+                  <p class="patient-id" id="viewPatientId">Patient ID: P-2024-001</p>
+                </div>
+              </div>
+              
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">Surname</span>
+                  <span class="detail-value" id="viewSurname">Dela Cruz</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">First Name</span>
+                  <span class="detail-value" id="viewFirstName">Juan</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Middle Name</span>
+                  <span class="detail-value" id="viewMiddleName">Santos</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Suffix</span>
+                  <span class="detail-value" id="viewSuffixName">Jr.</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Age</span>
+                  <span class="detail-value" id="viewPatientAge">45 years old</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Gender</span>
+                  <span class="detail-value" id="viewPatientGender">Male</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Birthdate</span>
+                  <span class="detail-value" id="viewBirthdate">January 15, 1979</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Civil Status</span>
+                  <span class="detail-value" id="viewCivilStatus">Married</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Education</span>
+                  <span class="detail-value" id="viewEducation">College</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Occupation</span>
+                  <span class="detail-value" id="viewOccupation">Teacher</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Contact Number</span>
+                  <span class="detail-value" id="viewPatientContact">09123456789</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Province</span>
+                  <span class="detail-value" id="viewProvince">Laguna</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Municipality/City</span>
+                  <span class="detail-value" id="viewMunicipality">San Pablo</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Barangay</span>
+                  <span class="detail-value" id="viewBarangay">San Buenaventura</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Street Address</span>
+                  <span class="detail-value" id="viewStreetAddress">123 Main Street</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Special Categories</span>
+                  <span class="detail-value" id="viewSpecialCategories">PWD, OSCA</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Source of Info Name</span>
+                  <span class="detail-value" id="viewSourceInfoName">Maria Santos</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Relationship</span>
+                  <span class="detail-value" id="viewRelationship">Spouse</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Medical Information Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-heart-pulse me-2"></i>Medical Information</h5>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">Chief Complaint</span>
+                  <span class="detail-value" id="viewChiefComplaint">Chest pain and difficulty breathing</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Duration of Complaint</span>
+                  <span class="detail-value" id="viewComplaintDuration">3-7 days</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Primary Diagnosis</span>
+                  <span class="detail-value" id="viewPrimaryDiagnosis">Suspected myocardial infarction</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Secondary Diagnosis</span>
+                  <span class="detail-value" id="viewSecondaryDiagnosis">Hypertension</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Priority Level</span>
+                  <span class="detail-value">
+                    <span class="priority-badge priority-critical" id="viewPriorityBadge">Critical</span>
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">History of Illness</span>
+                  <span class="detail-value" id="viewMedicalHistory">Patient presented with acute chest pain radiating to left arm. ECG shows ST elevation in anterior leads.</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Past Medical History</span>
+                  <span class="detail-value" id="viewPastMedicalHistory">Hypertension, Diabetes</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Family Medical History</span>
+                  <span class="detail-value" id="viewFamilyHistory">Father had heart disease, mother has hypertension</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Allergies</span>
+                  <span class="detail-value" id="viewAllergies">Penicillin, Sulfa drugs</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Current Medications</span>
+                  <span class="detail-value" id="viewMedications">Aspirin 80mg, Metoprolol 50mg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vital Signs Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-activity me-2"></i>Vital Signs</h5>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">Blood Pressure</span>
+                  <span class="detail-value" id="viewBloodPressure">150/95 mmHg</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Heart Rate</span>
+                  <span class="detail-value" id="viewHeartRate">110 bpm</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Respiratory Rate</span>
+                  <span class="detail-value" id="viewRespiratoryRate">22 breaths/min</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Temperature</span>
+                  <span class="detail-value" id="viewTemperature">37.8°C</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Oxygen Saturation</span>
+                  <span class="detail-value" id="viewOxygenSaturation">98%</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Height</span>
+                  <span class="detail-value" id="viewHeight">170 cm</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Weight</span>
+                  <span class="detail-value" id="viewWeight">65 kg</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">BMI</span>
+                  <span class="detail-value" id="viewBMI">22.5</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Referral Information Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-building me-2"></i>Referral Information</h5>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">Referred By</span>
+                  <span class="detail-value" id="viewReferredBy">Dr. Maria Santos</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">PhilHealth</span>
+                  <span class="detail-value" id="viewPhilhealth">123456789012 (Contributor)</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Other Insurance</span>
+                  <span class="detail-value" id="viewOtherInsurance">None</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Urgent Case</span>
+                  <span class="detail-value" id="viewUrgentCase">OPD</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Assessment Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-clipboard2-pulse me-2"></i>Assessment</h5>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">Level of Consciousness</span>
+                  <span class="detail-value" id="viewLOC">Alert and oriented</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Skin/Extremities</span>
+                  <span class="detail-value" id="viewSkinCondition">Warm & Dry</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Physician Recommendations</span>
+                  <span class="detail-value" id="viewRecommendations">O2, IVF</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Setup Required</span>
+                  <span class="detail-value" id="viewSetupRequired">ICU</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Ward Specification</span>
+                  <span class="detail-value" id="viewWardSpecify">Cardiac Ward</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Status & Timeline Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-clock me-2"></i>Status & Timeline</h5>
+              <div class="detail-grid mb-4">
+                <div class="detail-item">
+                  <span class="detail-label">Current Status</span>
+                  <span class="detail-value">
+                    <span class="badge bg-info status-badge" id="viewCurrentStatus">Discharged</span>
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Bed Type</span>
+                  <span class="detail-value">
+                    <span class="bed-badge bed-ward" id="viewBedType">Ward</span>
+                  </span>
+                </div>
+              </div>
+              
+              <h6 class="mb-3">Timeline</h6>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-date" id="viewCreatedAt">January 15, 2024 - 2:30 PM</div>
+                  <div class="timeline-content">Referral submitted by referring facility</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-date" id="viewAcceptedAt">January 15, 2024 - 2:45 PM</div>
+                  <div class="timeline-content">Referral accepted by hospital</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-date" id="viewAdmittedAt">January 15, 2024 - 3:30 PM</div>
+                  <div class="timeline-content">Patient admitted to hospital</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-date" id="viewDischargedAt">January 20, 2024 - 10:00 AM</div>
+                  <div class="timeline-content">Patient discharged</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional Notes Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-journal-text me-2"></i>Additional Notes</h5>
+              <div class="detail-item">
+                <span class="detail-label">Clinical Notes</span>
+                <span class="detail-value" id="viewClinicalNotes">Patient presented with acute chest pain radiating to left arm. ECG shows ST elevation in anterior leads. Given aspirin and nitroglycerin. Requires urgent cardiac catheterization.</span>
+              </div>
+            </div>
+
+            <!-- Attachments Section -->
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-paperclip me-2"></i>Attachments</h5>
+              <div class="detail-item">
+                <span class="detail-label">Supporting Documents</span>
+                <span class="detail-value" id="viewAttachments">ECG Report, Lab Results</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- METHOD Tab -->
+          <div class="tab-pane fade" id="method" role="tabpanel">
+            <div class="referral-detail-section">
+              <h5><i class="bi bi-clipboard-check me-2"></i>METHOD - Discharge Plan</h5>
+              <p class="text-muted mb-4">Discharge plan details completed during patient discharge</p>
+              
+              <!-- Medicine -->
+              <div class="method-section">
+                <h6><i class="bi bi-capsule me-1"></i>M - Medicine</h6>
+                <div class="detail-item">
+                  <span class="detail-label">Prescribed Medications</span>
+                  <span class="detail-value" id="viewMedicine">Aspirin 80mg daily, Metoprolol 50mg twice daily, Atorvastatin 20mg at bedtime</span>
+                </div>
+              </div>
+              
+              <!-- Exercise -->
+              <div class="method-section">
+                <h6><i class="bi bi-activity me-1"></i>E - Exercise</h6>
+                <div class="detail-item">
+                  <span class="detail-label">Exercise Recommendations</span>
+                  <span class="detail-value" id="viewExercise">Light walking for 15-20 minutes daily. Avoid strenuous activities for 2 weeks. Gradually increase activity as tolerated.</span>
+                </div>
+              </div>
+              
+              <!-- Treatment -->
+              <div class="method-section">
+                <h6><i class="bi bi-heart-pulse me-1"></i>T - Treatment</h6>
+                <div class="detail-item">
+                  <span class="detail-label">Ongoing Treatment</span>
+                  <span class="detail-value" id="viewTreatment">Cardiac monitoring completed. No further inpatient treatment required. Follow up with cardiology in 1 week.</span>
+                </div>
+              </div>
+              
+              <!-- Health Teaching -->
+              <div class="method-section">
+                <h6><i class="bi bi-book me-1"></i>H - Health Teaching</h6>
+                <div class="detail-item">
+                  <span class="detail-label">Patient Education</span>
+                  <span class="detail-value" id="viewHealthTeaching">Educated on heart-healthy diet low in sodium and saturated fats. Provided information on recognizing cardiac symptoms. Advised to quit smoking and limit alcohol intake.</span>
+                </div>
+              </div>
+              
+              <!-- OPD -->
+              <div class="method-section">
+                <h6><i class="bi bi-calendar-check me-1"></i>O - OPD (Outpatient Department)</h6>
+                <div class="detail-item">
+                  <span class="detail-label">Follow-up Instructions</span>
+                  <span class="detail-value" id="viewOPD">Schedule follow-up with cardiology in 1 week. Return to primary care physician in 2 weeks for blood pressure monitoring. Call if chest pain returns or worsens.</span>
+                </div>
+              </div>
+              
+              <!-- Diagnosis -->
+              <div class="method-section">
+                <h6><i class="bi bi-file-medical me-1"></i>D - Diagnosis</h6>
+                <div class="detail-item">
+                  <span class="detail-label">Final Diagnosis</span>
+                  <span class="detail-value" id="viewDiagnosisMethod">Acute myocardial infarction, Hypertension, Hyperlipidemia</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-1"></i>Close
+        </button>
+        <button type="button" class="btn btn-primary" id="printDischargedDetails">
+          <i class="bi bi-printer me-1"></i>Print Details
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<script>
+  // Profile dropdown functionality
+  function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profileToggle = document.querySelector('.profile-dropdown-toggle');
+    
+    if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Mobile sidebar toggle - EXACTLY SAME AS DASHBOARD
+  document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('show');
+  });
+
+  // Close sidebar when clicking outside on mobile - EXACTLY SAME AS DASHBOARD
+  document.addEventListener('click', function(event) {
+    const sidebar = document.querySelector('.sidebar');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+    
+    if (window.innerWidth < 992 && 
+        !sidebar.contains(event.target) && 
+        !toggleBtn.contains(event.target) &&
+        sidebar.classList.contains('show')) {
+      sidebar.classList.remove('show');
+    }
+  });
+
+  // Function to generate patient initials for avatar
+  function generateInitials(name) {
+    return name.split(' ')
+            .map(word => word.charAt(0))
+            .join('')
+            .toUpperCase()
+            .substring(0, 2);
+  }
+
+  // VIEW DISCHARGED PATIENT MODAL FUNCTIONALITY - EXACTLY SAME AS ORIGINAL
+  var viewDischargedModal = document.getElementById('viewDischargedModal');
+  viewDischargedModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    
+    // Get all data from button attributes
+    var referralId = button.getAttribute('data-referral-id');
+    var patientName = button.getAttribute('data-patient-name');
+    var patientId = button.getAttribute('data-patient-id');
+    var age = button.getAttribute('data-age');
+    var gender = button.getAttribute('data-gender');
+    var address = button.getAttribute('data-address');
+    var contact = button.getAttribute('data-contact');
+    var diagnosis = button.getAttribute('data-diagnosis');
+    var priorityLevel = button.getAttribute('data-priority-level');
+    var referringFacility = button.getAttribute('data-referring-facility');
+    var patientLocation = button.getAttribute('data-patient-location');
+    var created_at = button.getAttribute('data-created-at');
+    var accepted_at = '';  // Not available in RHU discharged view
+    var admitted_at = '';  // Not available in RHU discharged view
+    var discharged_at = button.getAttribute('data-discharged-at');
+    var bed_type = button.getAttribute('data-bed-type');
+    var status = button.getAttribute('data-status');
+    
+    // Medical data
+    var medicalHistory = button.getAttribute('data-medical-history');
+    var allergies = button.getAttribute('data-allergies');
+    var medications = button.getAttribute('data-medications');
+    var vitalSigns = button.getAttribute('data-vital-signs');
+    var bmi = button.getAttribute('data-bmi');
+    var philhealth = button.getAttribute('data-philhealth');
+    var philhealthStatus = button.getAttribute('data-philhealth-status') || '';
+    var philhealthOther = button.getAttribute('data-philhealth-other') || '';
+    var urgentCase = button.getAttribute('data-urgent-case');
+    var loc = button.getAttribute('data-loc');
+    var skinCondition = button.getAttribute('data-skin-condition');
+    var recommendations = button.getAttribute('data-recommendations');
+    var setupRequired = button.getAttribute('data-setup-required');
+    var additionalNotes = button.getAttribute('data-additional-notes');
+    
+    // Additional fields from referral form
+    var surname = button.getAttribute('data-surname');
+    var firstName = button.getAttribute('data-first-name');
+    var middleName = button.getAttribute('data-middle-name');
+    var suffixName = button.getAttribute('data-suffix-name');
+    var birthdate = button.getAttribute('data-birthdate');
+    var civilStatus = button.getAttribute('data-civil-status');
+    var education = button.getAttribute('data-education');
+    var occupation = button.getAttribute('data-occupation');
+    var province = button.getAttribute('data-province');
+    var municipality = button.getAttribute('data-municipality');
+    var barangay = button.getAttribute('data-barangay');
+    var streetAddress = button.getAttribute('data-street-address');
+    var patientContact = button.getAttribute('data-patient-contact');
+    var pwd = button.getAttribute('data-pwd');
+    var osca = button.getAttribute('data-osca');
+    var indigent = button.getAttribute('data-indigent');
+    var solo = button.getAttribute('data-solo');
+    var otherCategory = button.getAttribute('data-other-category');
+    var sourceInfoName = button.getAttribute('data-source-info-name');
+    var relationship = button.getAttribute('data-relationship');
+    var complaintDuration = button.getAttribute('data-complaint-duration');
+    var secondaryDiagnosis = button.getAttribute('data-secondary-diagnosis');
+    var respiratoryRate = button.getAttribute('data-respiratory-rate');
+    var oxygenSaturation = button.getAttribute('data-oxygen-saturation');
+    var height = button.getAttribute('data-height');
+    var weight = button.getAttribute('data-weight');
+    var otherInsurance = button.getAttribute('data-other-insurance');
+    var insuranceStatus = button.getAttribute('data-insurance-status');
+    var familyHistory = button.getAttribute('data-family-history');
+    var pastMedicalHistory = button.getAttribute('data-past-medical-history');
+    var wardSpecify = button.getAttribute('data-ward-specify');
+    var attachments = button.getAttribute('data-attachments');
+    
+    // METHOD data - parse from JSON
+    var dischargeMethodJson = button.getAttribute('data-discharge-method') || '{}';
+    var dischargeMethod = {};
+    try {
+      dischargeMethod = JSON.parse(dischargeMethodJson);
+    } catch (e) {
+      console.error('Error parsing discharge_method JSON:', e);
+      dischargeMethod = {};
+    }
+    
+    // Update modal content
+    document.getElementById('viewPatientName').textContent = patientName;
+    document.getElementById('viewPatientId').textContent = 'Patient ID: ' + patientId;
+    document.getElementById('viewPatientAge').textContent = age + ' years old';
+    document.getElementById('viewPatientGender').textContent = gender;
+    document.getElementById('viewPatientContact').textContent = contact;
+    
+    // Generate and set avatar initials
+    var initials = generateInitials(patientName);
+    document.getElementById('viewPatientAvatar').textContent = initials;
+    
+    // Patient Information
+    document.getElementById('viewSurname').textContent = surname || 'Not specified';
+    document.getElementById('viewFirstName').textContent = firstName || 'Not specified';
+    document.getElementById('viewMiddleName').textContent = middleName || 'Not specified';
+    document.getElementById('viewSuffixName').textContent = suffixName || 'None';
+    document.getElementById('viewBirthdate').textContent = birthdate || 'Not specified';
+    document.getElementById('viewCivilStatus').textContent = civilStatus || 'Not specified';
+    document.getElementById('viewEducation').textContent = education || 'Not specified';
+    document.getElementById('viewOccupation').textContent = occupation || 'Not specified';
+    document.getElementById('viewProvince').textContent = province || 'Not specified';
+    document.getElementById('viewMunicipality').textContent = municipality || 'Not specified';
+    document.getElementById('viewBarangay').textContent = barangay || 'Not specified';
+    document.getElementById('viewStreetAddress').textContent = streetAddress || 'Not specified';
+    
+    // Special Categories
+    var specialCategories = [];
+    if (pwd) specialCategories.push('PWD');
+    if (osca) specialCategories.push('OSCA');
+    if (indigent) specialCategories.push('INDIGENT');
+    if (solo) specialCategories.push('SOLO');
+    if (otherCategory) specialCategories.push(otherCategory);
+    document.getElementById('viewSpecialCategories').textContent = specialCategories.length > 0 ? specialCategories.join(', ') : 'None';
+    
+    document.getElementById('viewSourceInfoName').textContent = sourceInfoName || 'Not specified';
+    document.getElementById('viewRelationship').textContent = relationship || 'Not specified';
+    
+    // Medical Information
+    document.getElementById('viewChiefComplaint').textContent = diagnosis.split(' / ')[0] || 'Not specified';
+    document.getElementById('viewComplaintDuration').textContent = complaintDuration || 'Not specified';
+    document.getElementById('viewPrimaryDiagnosis').textContent = diagnosis.split(' / ')[1] || 'Not specified';
+    document.getElementById('viewSecondaryDiagnosis').textContent = secondaryDiagnosis || 'None';
+    document.getElementById('viewMedicalHistory').textContent = medicalHistory || 'No detailed history provided';
+    document.getElementById('viewPastMedicalHistory').textContent = pastMedicalHistory || 'None';
+    document.getElementById('viewFamilyHistory').textContent = familyHistory || 'None';
+    document.getElementById('viewAllergies').textContent = allergies || 'No known allergies';
+    document.getElementById('viewMedications').textContent = medications || 'No current medications';
+    
+    // Update priority badge
+    var priorityBadge = document.getElementById('viewPriorityBadge');
+    priorityBadge.textContent = priorityLevel.charAt(0).toUpperCase() + priorityLevel.slice(1);
+    priorityBadge.className = 'priority-badge priority-' + (priorityLevel === 'critical' ? 'critical' : priorityLevel === 'serious' ? 'serious' : 'good');
+    
+    // Vital Signs
+    if (vitalSigns) {
+      const vitalParts = vitalSigns.split(' / ');
+      document.getElementById('viewBloodPressure').textContent = vitalParts[0] || 'Not recorded';
+      document.getElementById('viewHeartRate').textContent = vitalParts[1] || 'Not recorded';
+      document.getElementById('viewTemperature').textContent = vitalParts[2] || 'Not recorded';
+    }
+    document.getElementById('viewRespiratoryRate').textContent = respiratoryRate || 'Not recorded';
+    document.getElementById('viewOxygenSaturation').textContent = oxygenSaturation || 'Not recorded';
+    document.getElementById('viewHeight').textContent = height || 'Not recorded';
+    document.getElementById('viewWeight').textContent = weight || 'Not recorded';
+    document.getElementById('viewBMI').textContent = bmi || 'Not calculated';
+    
+    // Referral Information
+    document.getElementById('viewReferredBy').textContent = 'Dr. Maria Santos'; // This would come from backend
+
+    // PhilHealth: show ID + parsed status list (supports JSON array, and "Other" -> "Other: <text>")
+    var philhealthDisplay = '';
+    if (philhealth && philhealth.trim() && philhealth !== 'Not provided') {
+      philhealthDisplay = philhealth.trim();
+    }
+
+    function parseStatusList(raw) {
+      if (!raw) return [];
+      var t = String(raw).trim();
+      if (!t) return [];
+
+      // JSON array or Python-list-like string
+      if (t.startsWith('[') && t.endsWith(']')) {
+        try {
+          var jsonArr = JSON.parse(t);
+          return Array.isArray(jsonArr) ? jsonArr : [];
+        } catch (e1) {
+          try {
+            // Attempt to convert ['A', 'B'] -> ["A", "B"]
+            var maybeJson = t.replace(/'/g, '"');
+            var jsonArr2 = JSON.parse(maybeJson);
+            return Array.isArray(jsonArr2) ? jsonArr2 : [];
+          } catch (e2) {
+            // Last resort: split inside brackets
+            var inner = t.slice(1, -1);
+            return inner
+              .split(',')
+              .map(function (s) {
+                return s.trim().replace(/^['\"]|['\"]$/g, '');
+              })
+              .filter(Boolean);
+          }
+        }
+      }
+
+      // Comma-separated string
+      if (t.indexOf(',') !== -1) {
+        return t
+          .split(',')
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(Boolean);
+      }
+
+      return [t];
+    }
+
+    var statusArr = parseStatusList(philhealthStatus);
+    var philStatusText = '';
+    if (statusArr.length > 0) {
+      philStatusText = statusArr
+        .map(function (s) {
+          if (s === 'Other' && philhealthOther && philhealthOther.trim()) return 'Other: ' + philhealthOther.trim();
+          return s;
+        })
+        .join(', ');
+    }
+
+    if (!philhealthDisplay && philStatusText) {
+      philhealthDisplay = philStatusText;
+    } else if (philStatusText) {
+      philhealthDisplay = philhealthDisplay + ' (' + philStatusText + ')';
+    }
+
+    document.getElementById('viewPhilhealth').textContent = philhealthDisplay || 'Not provided';
+
+    document.getElementById('viewOtherInsurance').textContent = otherInsurance || 'None';
+    document.getElementById('viewUrgentCase').textContent = urgentCase || 'Not specified';
+    
+    // Assessment
+    document.getElementById('viewLOC').textContent = loc || 'Alert and oriented';
+    document.getElementById('viewSkinCondition').textContent = skinCondition || 'Normal';
+    document.getElementById('viewRecommendations').textContent = recommendations || 'None';
+    document.getElementById('viewSetupRequired').textContent = setupRequired || 'Not specified';
+    document.getElementById('viewWardSpecify').textContent = wardSpecify || 'Not specified';
+    
+    // Status Information
+    var normalizedStatus = (status || '').toLowerCase();
+    var statusText = normalizedStatus
+      ? normalizedStatus.charAt(0).toUpperCase() + normalizedStatus.slice(1)
+      : (discharged_at ? 'Discharged' : 'Assigned');
+    var currentStatus = document.getElementById('viewCurrentStatus');
+    currentStatus.textContent = statusText;
+    currentStatus.className = 'badge ' + (normalizedStatus === 'assigned' ? 'bg-warning text-dark' : 'bg-info') + ' status-badge';
+    
+    // Bed Type
+    var bedTypeElement = document.getElementById('viewBedType');
+    if (bed_type) {
+      bedTypeElement.textContent = bed_type.toUpperCase();
+      bedTypeElement.className = 'bed-badge bed-' + (bed_type === 'icu' ? 'icu' : 'ward');
+      bedTypeElement.style.display = 'inline-block';
+    } else {
+      bedTypeElement.style.display = 'none';
+    }
+    
+    // Timeline
+    document.getElementById('viewCreatedAt').textContent = formatDate(created_at);
+    document.getElementById('viewAcceptedAt').textContent = formatDate(accepted_at);
+    document.getElementById('viewAdmittedAt').textContent = formatDate(admitted_at);
+    document.getElementById('viewDischargedAt').textContent = formatDate(discharged_at);
+    
+    // Additional Notes
+    document.getElementById('viewClinicalNotes').textContent = additionalNotes || 'None';
+    
+    // Attachments
+    document.getElementById('viewAttachments').textContent = attachments || 'None';
+    
+    // METHOD Data - from parsed JSON
+    document.getElementById('viewMedicine').textContent = dischargeMethod.medicine || 'No medications prescribed';
+    document.getElementById('viewExercise').textContent = dischargeMethod.exercise || 'No exercise recommendations provided';
+    document.getElementById('viewTreatment').textContent = dischargeMethod.treatment || 'No ongoing treatment required';
+    document.getElementById('viewHealthTeaching').textContent = dischargeMethod.health_teaching || 'No health education provided';
+    document.getElementById('viewOPD').textContent = dischargeMethod.opd || 'No follow-up instructions provided';
+    document.getElementById('viewDiagnosisMethod').textContent = dischargeMethod.diagnosis || 'No final diagnosis recorded';
+  });
+
+  // Function to format date for display
+  function formatDate(dateString) {
+    if (!dateString) return 'Not available';
+    
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  // Print functionality for discharged patient details (match hospital_my_referrals.html print)
+  function printDischargedDetails() {
+    let printArea = document.getElementById('printArea');
+    if (!printArea) {
+      printArea = document.createElement('div');
+      printArea.id = 'printArea';
+      printArea.style.display = 'none';
+      document.body.appendChild(printArea);
+    }
+
+    const read = id => {
+      const el = document.getElementById(id);
+      return el ? el.textContent.trim() : '';
+    };
+
+    const escapeHtml = (value) => {
+      const s = (value ?? '').toString();
+      return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
+
+    const parseToList = (value) => {
+      const raw = (value ?? '').toString().trim();
+      if (!raw) return [];
+
+      if (raw.startsWith('[') && raw.endsWith(']')) {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            return arr.map(v => (v ?? '').toString().trim()).filter(Boolean);
+          }
+        } catch (e) {
+          // fall through
+        }
+      }
+
+      return raw
+        .split(/[\n,;]+/)
+        .map(v => v.trim())
+        .filter(Boolean);
+    };
+
+    const normalizeToken = (value) => (value || '').toString().trim().toLowerCase();
+    const listHas = (list, token) => {
+      const t = normalizeToken(token);
+      if (!t) return false;
+      return list.some(v => normalizeToken(v).includes(t));
+    };
+
+    const boxmark = (selected) => selected ? '☑' : '☐';
+    const renderOption = (label, selected) => {
+      return `<span class=\"pf-opt\"><span class=\"pf-boxmark\">${boxmark(selected)}</span><span class=\"pf-opt-label\">${escapeHtml(label)}</span></span>`;
+    };
+
+    const renderField = (label, value) => {
+      const safeValue = escapeHtml(value || '');
+      return `<div class=\"pf-field\"><div class=\"pf-f-label\">${escapeHtml(label)}</div><div class=\"pf-f-value\">${safeValue || '&nbsp;'}</div></div>`;
+    };
+
+    const headerTemplate = `
+      <div class=\"print-header\">
+        <img class=\"logo logo-left\" src=\"/static/uploads/laguna_seal.png\" alt=\"LGU Seal\" />
+        <div class=\"print-title\">
+          <div class=\"line-small\">Republic of the Philippines</div>
+          <div class=\"line-small\">Provincial Government of Laguna</div>
+          <div class=\"line-small\"><strong>PROVINCIAL HEALTH OFFICE</strong></div>
+          <div class=\"line-large\">HOSPITAL REFERRAL DETAILS</div>
+          <div class=\"line-small\">{{ rhu if rhu else 'RHU Portal' }}</div>
+        </div>
+        <img class=\"logo logo-right\" src=\"/static/uploads/phologo.png\" alt=\"PHO Logo\" />
+      </div>
+      <hr class=\"print-hr\" />
+    `;
+
+    let html = headerTemplate;
+
+    const patientName = read('viewPatientName');
+    const patientIdRaw = read('viewPatientId');
+    const patientId = patientIdRaw.replace(/^patient\s*id\s*:\s*/i, '').trim();
+    const age = read('viewPatientAge');
+    const gender = read('viewPatientGender');
+    const civilStatus = read('viewCivilStatus');
+    const education = read('viewEducation');
+    const occupation = read('viewOccupation');
+    const province = read('viewProvince');
+    const municipality = read('viewMunicipality');
+    const barangay = read('viewBarangay');
+    const street = read('viewStreetAddress');
+    const contact = read('viewPatientContact');
+
+    const specialCategories = parseToList(read('viewSpecialCategories'));
+    const urgentCaseText = read('viewUrgentCase');
+    const urgentCaseList = parseToList(urgentCaseText);
+    const locText = read('viewLOC');
+    const locList = parseToList(locText);
+
+    html += '<div class=\"pf-form\">';
+    html += '<div class=\"pf-meta\">';
+    html += `<div class=\"pf-line\"><span class=\"pf-label\">Date</span><span class=\"pf-value\">&nbsp;</span></div>`;
+    html += `<div class=\"pf-line\"><span class=\"pf-label\">Time</span><span class=\"pf-value\">&nbsp;</span></div>`;
+    html += '</div>';
+
+    // Patient section
+    html += '<div class=\"pf-section\">';
+    html += '<div class=\"pf-section-title\">Patient / Demographics</div>';
+    html += '<div class=\"pf-box\">';
+    html += '<div class=\"pf-grid-2\">';
+    html += renderField('Patient Name', patientName);
+    html += renderField('Patient ID', patientId);
+    html += renderField('Age', age);
+    html += renderField('Gender', gender);
+    html += renderField('Birthdate', read('viewBirthdate'));
+    html += renderField('Civil Status', civilStatus);
+    html += renderField('Education', education);
+    html += renderField('Occupation', occupation);
+    html += renderField('Contact', contact);
+    html += renderField('Source of Info Name', read('viewSourceInfoName'));
+    html += renderField('Relationship', read('viewRelationship'));
+    html += '</div>';
+
+    html += '<div class=\"pf-grid-2\" style=\"margin-top:8px;\">';
+    html += renderField('Street Address', street);
+    html += renderField('Barangay', barangay);
+    html += renderField('Municipality/City', municipality);
+    html += renderField('Province', province);
+    html += '</div>';
+
+    html += '<div style=\"margin-top:10px;\">';
+    html += '<div class=\"pf-subtitle\">Special Categories</div>';
+    html += '<div class=\"pf-options\">';
+    html += renderOption('PWD', listHas(specialCategories, 'PWD'));
+    html += renderOption('OSCA', listHas(specialCategories, 'OSCA'));
+    html += renderOption('INDIGENT', listHas(specialCategories, 'INDIGENT') || listHas(specialCategories, 'Indigent'));
+    html += renderOption('SOLO PARENT', listHas(specialCategories, 'SOLO') || listHas(specialCategories, 'SOLO PARENT') || listHas(specialCategories, 'Solo'));
+
+    const knownSpecial = ['pwd', 'osca', 'indigent', 'solo', 'solo parent'];
+    const otherSpecialVal = specialCategories.find(v => {
+      const t = normalizeToken(v);
+      if (!t) return false;
+      return !knownSpecial.some(k => t.includes(k));
+    });
+    html += renderOption(otherSpecialVal ? otherSpecialVal : 'Other', Boolean(otherSpecialVal));
+    html += '</div>';
+    html += '</div>';
+
+    html += '</div></div></div>';
+
+    // Referral / Insurance
+    html += '<div class=\"pf-section\">';
+    html += '<div class=\"pf-section-title\">Referral / Insurance</div>';
+    html += '<div class=\"pf-box\">';
+    html += '<div class=\"pf-grid-2\">';
+    html += renderField('Referred By', read('viewReferredBy'));
+    html += renderField('PhilHealth', read('viewPhilhealth'));
+    html += renderField('Other Insurance', read('viewOtherInsurance'));
+    html += renderField('Ward Specify', read('viewWardSpecify'));
+    html += '</div>';
+    html += '</div></div></div>';
+
+    // Medical information
+    html += '<div class=\"pf-section\">';
+    html += '<div class=\"pf-section-title\">Medical Information</div>';
+    html += '<div class=\"pf-box\">';
+    html += '<div class=\"pf-grid-2\">';
+    html += renderField('Chief Complaint', read('viewChiefComplaint'));
+    html += renderField('Complaint Duration', read('viewComplaintDuration'));
+    html += renderField('Primary Diagnosis', read('viewPrimaryDiagnosis'));
+    html += renderField('Secondary Diagnosis', read('viewSecondaryDiagnosis'));
+    html += '</div>';
+    html += '<div style=\"margin-top:8px;\">';
+    html += renderField('History of Present Illness', read('viewMedicalHistory'));
+    html += '</div>';
+    html += '<div class=\"pf-grid-2\" style=\"margin-top:8px;\">';
+    html += renderField('Past Medical History', read('viewPastMedicalHistory'));
+    html += renderField('Family History', read('viewFamilyHistory'));
+    html += renderField('Allergies', read('viewAllergies'));
+    html += renderField('Medications', read('viewMedications'));
+    html += '</div>';
+    html += '</div></div></div>';
+
+    // Urgent / assessment
+    html += '<div class=\"pf-section\">';
+    html += '<div class=\"pf-section-title\">Urgent Case / Assessment</div>';
+    html += '<div class=\"pf-box\">';
+
+    html += '<div class=\"pf-subtitle\">Urgent Case</div>';
+    html += '<div class=\"pf-options\">';
+    const urgentCaseOptions = [
+      'OPD',
+      'ELECTIVE SURGERY',
+      'REHABILITATION',
+      'TRANSFER FACILITY',
+      'CHECK UP/CONSULT',
+      'REQUEST 2ND OPINION',
+      'DEPARTMENT/REA',
+      'EMERGENCY',
+      'REQUEST ASSISTANCE',
+      'REQUEST'
+    ];
+    urgentCaseOptions.forEach(opt => {
+      html += renderOption(opt, listHas(urgentCaseList, opt));
+    });
+    const otherUrgent = urgentCaseList.find(v => /^other\s*:/i.test(v));
+    html += renderOption(otherUrgent ? otherUrgent : 'Other', Boolean(otherUrgent));
+
+    const isCoveredUrgent = (value) => {
+      const v = normalizeToken(value);
+      if (!v) return true;
+      if (/^other\s*:/i.test(value)) return true;
+      return urgentCaseOptions.some(opt => v.includes(normalizeToken(opt)));
+    };
+    const urgentExtras = urgentCaseList.filter(v => !isCoveredUrgent(v));
+    urgentExtras.forEach(extra => {
+      html += renderOption(extra, true);
+    });
+    html += '</div>';
+
+    const urgentMatched =
+      urgentCaseOptions.some(opt => listHas(urgentCaseList, opt)) ||
+      Boolean(otherUrgent) ||
+      urgentExtras.length > 0;
+    if (!urgentMatched && urgentCaseText && normalizeToken(urgentCaseText) !== 'not specified') {
+      html += `<div class=\"pf-note\" style=\"margin-top:4px;\">Selected: ${escapeHtml(urgentCaseText)}</div>`;
+    }
+
+    html += '<div style=\"margin-top:12px;\">';
+    html += '<div class=\"pf-subtitle\">Level of Consciousness / Orientation</div>';
+    html += '<div class=\"pf-options\">';
+    html += renderOption('Alert and oriented', listHas(locList, 'Alert and oriented'));
+    html += renderOption('Disoriented', listHas(locList, 'Disoriented'));
+    html += renderOption('Lethargic', listHas(locList, 'Lethargic'));
+    html += renderOption('Stuporous', listHas(locList, 'Stuporous'));
+    html += renderOption('Comatose', listHas(locList, 'Comatose'));
+    const otherLoc = locList.find(v => /^other\s*:/i.test(v)) || (listHas(locList, 'Other') ? 'Other' : '');
+    html += renderOption(otherLoc || 'Other', Boolean(otherLoc));
+    html += '</div>';
+
+    const locMatched =
+      listHas(locList, 'Alert and oriented') ||
+      listHas(locList, 'Disoriented') ||
+      listHas(locList, 'Lethargic') ||
+      listHas(locList, 'Stuporous') ||
+      listHas(locList, 'Comatose') ||
+      Boolean(otherLoc);
+    if (!locMatched && locText && normalizeToken(locText) !== 'not specified') {
+      html += `<div class=\"pf-note\" style=\"margin-top:4px;\">Selected: ${escapeHtml(locText)}</div>`;
+    }
+    html += '</div>';
+
+    html += '<div class=\"pf-grid-2\" style=\"margin-top:10px;\">';
+    html += renderField('Skin / Extremities', read('viewSkinCondition'));
+    html += renderField('Recommendations', read('viewRecommendations'));
+    html += renderField('Setup Required', read('viewSetupRequired'));
+    html += renderField('Clinical Notes', read('viewClinicalNotes'));
+    html += '</div>';
+
+    // Vitals table
+    html += '<table class=\"pf-vitals\" style=\"margin-top:10px;\">';
+    html += '<thead><tr>';
+    html += '<th>BP</th><th>HR</th><th>RR</th><th>TEMP</th><th>O2 SAT</th><th>HT</th><th>WT</th><th>BMI</th>';
+    html += '</tr></thead>';
+    html += '<tbody><tr>';
+    html += `<td>${escapeHtml(read('viewBloodPressure') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewHeartRate') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewRespiratoryRate') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewTemperature') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewOxygenSaturation') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewHeight') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewWeight') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewBMI') || '')}</td>`;
+    html += '</tr></tbody></table>';
+
+    // METHOD - Discharge Plan (append only if there is real METHOD content)
+    const methodMedicine = read('viewMedicine');
+    const methodExercise = read('viewExercise');
+    const methodTreatment = read('viewTreatment');
+    const methodHealthTeaching = read('viewHealthTeaching');
+    const methodOPD = read('viewOPD');
+    const methodFinalDx = read('viewDiagnosisMethod');
+
+    const isMeaningfulMethodValue = (value) => {
+      const v = normalizeToken(value);
+      if (!v) return false;
+      if (v === 'not specified' || v === 'not available' || v === 'n/a') return false;
+      const emptyDefaults = [
+        'no medications prescribed',
+        'no exercise recommendations provided',
+        'no ongoing treatment required',
+        'no health education provided',
+        'no follow-up instructions provided',
+        'no final diagnosis recorded'
+      ];
+      return !emptyDefaults.includes(v);
+    };
+
+    const hasMethodContent = [
+      methodMedicine,
+      methodExercise,
+      methodTreatment,
+      methodHealthTeaching,
+      methodOPD,
+      methodFinalDx
+    ].some(isMeaningfulMethodValue);
+
+    if (hasMethodContent) {
+      html += '<div class=\"pf-section\" style=\"margin-top:10px;\">';
+      html += '<div class=\"pf-section-title\">METHOD - Discharge Plan</div>';
+      html += '<div class=\"pf-box\">';
+      html += '<div class=\"pf-grid-2\">';
+      html += renderField('Medicine', methodMedicine);
+      html += renderField('Exercise', methodExercise);
+      html += renderField('Treatment', methodTreatment);
+      html += renderField('Health Teaching', methodHealthTeaching);
+      html += renderField('OPD', methodOPD);
+      html += renderField('Final Diagnosis', methodFinalDx);
+      html += '</div>';
+      html += '</div></div>';
+    }
+
+    html += '</div></div></div>';
+    html += '</div>';
+
+    Promise.resolve().then(() => {
+      printArea.innerHTML = html;
+      printArea.style.display = 'block';
+
+      const fitPrintToSinglePage = () => {
+        try {
+          const pageWidthMm = 210;
+          const pageHeightMm = 297;
+          const marginMm = 6 * 2;
+          const contentWidthMm = pageWidthMm - marginMm;
+          const contentHeightMm = pageHeightMm - marginMm;
+          const mmToPx = (mm) => (mm * 96) / 25.4;
+          const maxW = mmToPx(contentWidthMm);
+          const maxH = mmToPx(contentHeightMm);
+
+          printArea.style.zoom = '1';
+          void printArea.offsetHeight;
+
+          const baseW = printArea.scrollWidth;
+          const baseH = printArea.scrollHeight;
+          if (!baseW || !baseH) return;
+
+          let scale = Math.min(maxW / baseW, maxH / baseH);
+          scale = Math.max(0.6, Math.min(scale, 1.15));
+          printArea.style.zoom = scale.toFixed(3);
+          void printArea.offsetHeight;
+
+          const h2 = printArea.scrollHeight;
+          const w2 = printArea.scrollWidth;
+          if (h2 > maxH + 1 || w2 > maxW + 1) {
+            const scale2 = Math.min(maxW / w2, maxH / h2);
+            const finalScale = Math.max(0.55, Math.min(scale * scale2, 1.15));
+            printArea.style.zoom = finalScale.toFixed(3);
+          }
+        } catch (e) {
+          // best-effort only
+        }
+      };
+
+      const cleanupPrint = () => {
+        printArea.style.zoom = '';
+        printArea.style.display = 'none';
+      };
+
+      const imgs = printArea.querySelectorAll('img');
+      if (imgs.length === 0) {
+        fitPrintToSinglePage();
+        window.print();
+        setTimeout(cleanupPrint, 500);
+      } else {
+        let remaining = imgs.length;
+        const done = () => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            fitPrintToSinglePage();
+            window.print();
+            setTimeout(cleanupPrint, 500);
+          }
+        };
+        imgs.forEach(img => {
+          if (img.complete) {
+            done();
+          } else {
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          }
+        });
+
+        setTimeout(() => {
+          if (remaining > 0) {
+            fitPrintToSinglePage();
+            window.print();
+            setTimeout(cleanupPrint, 500);
+          }
+        }, 3000);
+      }
+    });
+  }
+
+  document.getElementById('printDischargedDetails').addEventListener('click', function() {
+    printDischargedDetails();
+  });
+
+  // Live updates for Discharged Patients (no reload)
+  (function initRhuDischargedLiveUpdates() {
+    const POLL_MS = 2000;
+    let pollId = null;
+    let inFlight = false;
+
+    const hasOpenModal = () => Boolean(document.querySelector('.modal.show'));
+
+    const updateTableBody = (tableId, rowsHtml) => {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const tbody = table.querySelector('tbody');
+      if (!tbody) return;
+      tbody.innerHTML = rowsHtml;
+
+      // Re-apply current search/sort after refresh
+      if (typeof window.applyDischargedSearchAndSort === 'function') {
+        window.applyDischargedSearchAndSort();
+      }
+    };
+
+    const tick = async () => {
+      if (document.hidden) return;
+      if (hasOpenModal()) return;
+      if (inFlight) return;
+
+      inFlight = true;
+      try {
+        const ts = Date.now();
+        const [recentResp, allResp] = await Promise.all([
+          fetch(`/rhu/discharged_rows?scope=recent&__ts=${ts}`),
+          fetch(`/rhu/discharged_rows?scope=all&__ts=${ts}`),
+        ]);
+
+        if (recentResp.ok) {
+          const recentHtml = await recentResp.text();
+          updateTableBody('recentTable', recentHtml);
+        }
+        if (allResp.ok) {
+          const allHtml = await allResp.text();
+          updateTableBody('allTable', allHtml);
+        }
+      } catch (e) {
+        // ignore polling errors (e.g., transient network)
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) tick();
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      tick();
+      pollId = window.setInterval(tick, POLL_MS);
+      window.__rhuDischargedPollId = pollId;
+    });
+  })();
+
+  // Search + Sort (client-side)
+  function parseDischargedDateText(dateText) {
+    const text = (dateText || '').trim();
+    // Expected format: YYYY-MM-DD HH:MM
+    const isoLike = text.replace(' ', 'T');
+    const ts = Date.parse(isoLike);
+    return Number.isFinite(ts) ? ts : 0;
+  }
+
+  function applyDischargedFilterToTable(tableId, term) {
+    const searchTerm = (term || '').trim().toLowerCase();
+    const table = document.getElementById(tableId);
+    const tbody = table ? table.querySelector('tbody') : null;
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    rows.forEach((tr) => {
+      const tds = tr.querySelectorAll('td');
+      // Keep placeholder rows visible
+      if (!tds || tds.length < 6) {
+        tr.style.display = '';
+        return;
+      }
+
+      const text = (tr.textContent || '').toLowerCase();
+      const matches = searchTerm === '' || text.includes(searchTerm);
+      tr.style.display = matches ? '' : 'none';
+    });
+  }
+
+  function applyDischargedSortToTable(tableId, sortMode) {
+    const table = document.getElementById(tableId);
+    const tbody = table ? table.querySelector('tbody') : null;
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const dataRows = rows.filter(tr => tr.querySelectorAll('td').length >= 6);
+    const nonDataRows = rows.filter(tr => tr.querySelectorAll('td').length < 6);
+
+    const getRowTs = (tr) => {
+      const tds = tr.querySelectorAll('td');
+      const dateCell = tds && tds[3] ? tds[3] : null;
+      return parseDischargedDateText(dateCell ? dateCell.textContent : '');
+    };
+
+    dataRows.sort((a, b) => {
+      const ta = getRowTs(a);
+      const tb = getRowTs(b);
+      return sortMode === 'date_asc' ? (ta - tb) : (tb - ta);
+    });
+
+    tbody.innerHTML = '';
+    dataRows.forEach(tr => tbody.appendChild(tr));
+    nonDataRows.forEach(tr => tbody.appendChild(tr));
+  }
+
+  window.applyDischargedSearchAndSort = function () {
+    const input = document.getElementById('dischargedSearchInput');
+    const select = document.getElementById('dischargedSortByDate');
+    const term = input ? input.value : '';
+    const sortMode = select ? select.value : 'date_desc';
+
+    // Sort first so search hides rows after ordering
+    applyDischargedSortToTable('recentTable', sortMode);
+    applyDischargedSortToTable('allTable', sortMode);
+    applyDischargedFilterToTable('recentTable', term);
+    applyDischargedFilterToTable('allTable', term);
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('dischargedSearchInput');
+    const select = document.getElementById('dischargedSortByDate');
+    if (input) {
+      input.addEventListener('input', function () {
+        window.applyDischargedSearchAndSort();
+      });
+    }
+    if (select) {
+      select.addEventListener('change', function () {
+        window.applyDischargedSearchAndSort();
+      });
+    }
+
+    window.applyDischargedSearchAndSort();
+  });
+
+  // Show success modal when redirected after assignment
+  document.addEventListener('DOMContentLoaded', function () {
+    const params = new URLSearchParams(window.location.search);
+    const targetTab = params.get('tab') || (params.get('assigned') === '1' ? 'all-discharged' : '');
+
+    if (targetTab === 'all-discharged') {
+      const allTabBtn = document.getElementById('all-discharged-tab');
+      if (allTabBtn && window.bootstrap && window.bootstrap.Tab) {
+        window.bootstrap.Tab.getOrCreateInstance(allTabBtn).show();
+      }
+    }
+
+    if (params.get('assigned') === '1') {
+      const modalEl = document.getElementById('assignSuccessModal');
+      if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+        const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+      }
+
+      params.delete('assigned');
+      if (targetTab === 'all-discharged') {
+        params.delete('tab');
+      }
+      const cleanQuery = params.toString();
+      const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+  });
+
+  // Initialize the dashboard
+  document.addEventListener('DOMContentLoaded', function() {
+    // Add fade-in animation to elements
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(15px)';
+      
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, index * 100);
+    });
+    
+    // Add hover effects for cards
+    const interactiveCards = document.querySelectorAll('.card, .table tbody tr, .btn');
+    interactiveCards.forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-3px)';
+      });
+      
+      card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+      });
+    });
+  });
+
+  // PAGINATION SYSTEM FOR DISCHARGED PATIENTS
+  class TablePagination {
+    constructor(tableId, tableBodyId, paginationId, infoId, rowsPerPageSelectId) {
+      this.tableId = tableId;
+      this.tableBodyId = tableBodyId;
+      this.paginationId = paginationId;
+      this.infoId = infoId;
+      this.rowsPerPageSelectId = rowsPerPageSelectId;
+      this.currentPage = 1;
+      this.rowsPerPage = 10;
+      this.allRows = [];
+      
+      this.init();
+    }
+
+    init() {
+      const rowsSelect = document.getElementById(this.rowsPerPageSelectId);
+      if (rowsSelect) {
+        this.rowsPerPage = parseInt(rowsSelect.value) || 10;
+        rowsSelect.addEventListener('change', (e) => {
+          this.rowsPerPage = parseInt(e.target.value) || 10;
+          this.currentPage = 1;
+          this.updatePagination();
+        });
+      }
+
+      // Observe table changes
+      this.updatePagination();
+      
+      // Watch for table updates
+      const observer = new MutationObserver(() => {
+        this.updatePagination();
+      });
+
+      const tbody = document.getElementById(this.tableBodyId);
+      if (tbody) {
+        observer.observe(tbody, { childList: true, subtree: true });
+      }
+    }
+
+    getAllRows() {
+      const tbody = document.getElementById(this.tableBodyId);
+      if (!tbody) return [];
+      
+      return Array.from(tbody.querySelectorAll('tr')).filter(tr => {
+        // Exclude empty state rows (those with only one cell spanning all columns)
+        return tr.querySelectorAll('td').length >= 6;
+      });
+    }
+
+    updatePagination() {
+      this.allRows = this.getAllRows();
+      const totalRows = this.allRows.length;
+      const totalPages = Math.max(1, Math.ceil(totalRows / this.rowsPerPage));
+
+      // Ensure current page is valid
+      if (this.currentPage > totalPages) {
+        this.currentPage = totalPages;
+      }
+
+      // Show/hide rows
+      const startIdx = (this.currentPage - 1) * this.rowsPerPage;
+      const endIdx = startIdx + this.rowsPerPage;
+
+      this.allRows.forEach((row, idx) => {
+        row.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+      });
+
+      // Update info text
+      const infoElement = document.getElementById(this.infoId);
+      if (infoElement) {
+        const visibleStart = totalRows === 0 ? 0 : startIdx + 1;
+        const visibleEnd = Math.min(endIdx, totalRows);
+        infoElement.textContent = `Showing ${visibleStart}-${visibleEnd} of ${totalRows} records`;
+      }
+
+      // Update pagination buttons
+      this.renderPaginationButtons(totalPages);
+    }
+
+    renderPaginationButtons(totalPages) {
+      const paginationElement = document.getElementById(this.paginationId);
+      if (!paginationElement) return;
+
+      paginationElement.innerHTML = '';
+
+      // Previous button
+      const prevLi = document.createElement('li');
+      prevLi.className = `page-item ${this.currentPage === 1 ? 'disabled' : ''}`;
+      const prevLink = document.createElement('a');
+      prevLink.className = 'page-link';
+      prevLink.href = '#';
+      prevLink.innerHTML = '<i class="bi bi-chevron-left"></i>';
+      prevLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (this.currentPage > 1) {
+          this.currentPage--;
+          this.updatePagination();
+        }
+      });
+      prevLi.appendChild(prevLink);
+      paginationElement.appendChild(prevLi);
+
+      // Page numbers
+      const maxPagesToShow = 5;
+      let startPage = Math.max(1, this.currentPage - Math.floor(maxPagesToShow / 2));
+      let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+      startPage = Math.max(1, endPage - maxPagesToShow + 1);
+
+      if (startPage > 1) {
+        const firstLi = document.createElement('li');
+        firstLi.className = 'page-item';
+        const firstLink = document.createElement('a');
+        firstLink.className = 'page-link';
+        firstLink.href = '#';
+        firstLink.textContent = '1';
+        firstLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.currentPage = 1;
+          this.updatePagination();
+        });
+        firstLi.appendChild(firstLink);
+        paginationElement.appendChild(firstLi);
+
+        if (startPage > 2) {
+          const dotsLi = document.createElement('li');
+          dotsLi.className = 'page-item disabled';
+          const dotsLink = document.createElement('span');
+          dotsLink.className = 'page-link';
+          dotsLink.textContent = '...';
+          dotsLi.appendChild(dotsLink);
+          paginationElement.appendChild(dotsLi);
+        }
+      }
+
+      for (let i = startPage; i <= endPage; i++) {
+        const li = document.createElement('li');
+        li.className = `page-item ${i === this.currentPage ? 'active' : ''}`;
+        const link = document.createElement('a');
+        link.className = 'page-link';
+        link.href = '#';
+        link.textContent = i;
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.currentPage = i;
+          this.updatePagination();
+        });
+        li.appendChild(link);
+        paginationElement.appendChild(li);
+      }
+
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          const dotsLi = document.createElement('li');
+          dotsLi.className = 'page-item disabled';
+          const dotsLink = document.createElement('span');
+          dotsLink.className = 'page-link';
+          dotsLink.textContent = '...';
+          dotsLi.appendChild(dotsLink);
+          paginationElement.appendChild(dotsLi);
+        }
+
+        const lastLi = document.createElement('li');
+        lastLi.className = 'page-item';
+        const lastLink = document.createElement('a');
+        lastLink.className = 'page-link';
+        lastLink.href = '#';
+        lastLink.textContent = totalPages;
+        lastLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.currentPage = totalPages;
+          this.updatePagination();
+        });
+        lastLi.appendChild(lastLink);
+        paginationElement.appendChild(lastLi);
+      }
+
+      // Next button
+      const nextLi = document.createElement('li');
+      nextLi.className = `page-item ${this.currentPage === totalPages ? 'disabled' : ''}`;
+      const nextLink = document.createElement('a');
+      nextLink.className = 'page-link';
+      nextLink.href = '#';
+      nextLink.innerHTML = '<i class="bi bi-chevron-right"></i>';
+      nextLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (this.currentPage < totalPages) {
+          this.currentPage++;
+          this.updatePagination();
+        }
+      });
+      nextLi.appendChild(nextLink);
+      paginationElement.appendChild(nextLi);
+    }
+  }
+
+  // Initialize pagination for both tables
+  document.addEventListener('DOMContentLoaded', function() {
+    const recentPagination = new TablePagination(
+      'recentTable',
+      'recentTableBody',
+      'recentPagination',
+      'recentInfo',
+      'recentRowsPerPage'
+    );
+
+    const allPagination = new TablePagination(
+      'allTable',
+      'allTableBody',
+      'allPagination',
+      'allInfo',
+      'allRowsPerPage'
+    );
+
+    // Reset pagination when search/sort is applied
+    const originalSearchAndSort = window.applyDischargedSearchAndSort;
+    window.applyDischargedSearchAndSort = function() {
+      originalSearchAndSort.call(this);
+      recentPagination.currentPage = 1;
+      recentPagination.updatePagination();
+      allPagination.currentPage = 1;
+      allPagination.updatePagination();
+    };
+  });
+</script>
+
+</body>
+</html>

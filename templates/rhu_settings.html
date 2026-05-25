@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - {{ current_user.full_name if current_user else "RHU" }}</title>
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #4a6fa5;
+      --primary-light: #e8f2ff;
+      --primary-gradient: linear-gradient(135deg, #4a6fa5 0%, #6e8cc0 100%);
+      --secondary: #6e84a3;
+      --success: #00d97e;
+      --info: #39afd1;
+      --warning: #f6c343;
+      --danger: #e63757;
+      --purple: #9c6bde;
+      --light: #f9fbfd;
+      --dark: #12263f;
+      --gray: #6e84a3;
+      --sidebar-width: 280px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+      
+      --rhu-primary: #4a6fa5;
+      --rhu-secondary: #3a5a8c;
+      --rhu-accent: #6e8cc0;
+      --rhu-light: #e8f2ff;
+      --rhu-dark: #1a365d;
+      --rhu-danger: #e63757;
+      --rhu-warning: #f6c343;
+      --rhu-success: #00d97e;
+      --rhu-info: #39afd1;
+      --rhu-purple: #9c6bde;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      color: #334155;
+      overflow-x: hidden;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Enhanced Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--rhu-dark) 0%, var(--rhu-primary) 100%);
+      color: white;
+      padding: 2rem 0;
+      box-shadow: var(--shadow-xl);
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header .rhu-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--rhu-primary);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-header h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin: 0.2rem 1rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      transition: var(--transition);
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: white;
+      transform: translateX(-10px);
+      transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding-left: 1.2rem;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      transform: translateX(0);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex-grow: 1;
+      background: linear-gradient(135deg, #f5f7fb 0%, #eef2f7 100%);
+      padding: 2rem;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    /* Enhanced Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .topbar h2 {
+      font-weight: 700;
+      color: var(--rhu-dark);
+      margin: 0;
+      font-size: 1.6rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-subtitle {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Enhanced Profile Dropdown */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 14px 6px 10px;
+      border-radius: 12px;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .profile-dropdown-toggle:hover {
+      background: var(--rhu-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background: white;
+      min-width: 240px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0.8rem 0;
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .profile-dropdown-menu.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-dropdown-item {
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .profile-dropdown-item:hover {
+      background: #f8fafc;
+      padding-left: 1.5rem;
+    }
+
+    .profile-dropdown-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+      margin: 0.4rem 1.2rem;
+    }
+
+    /* Settings Cards */
+    .settings-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .settings-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .settings-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      background: linear-gradient(to right, var(--rhu-light), white);
+    }
+
+    .settings-header h3 {
+      color: var(--rhu-dark);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 1.3rem;
+    }
+
+    .settings-header p {
+      color: var(--gray);
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .settings-body {
+      padding: 2rem;
+    }
+
+    .section-title {
+      color: var(--rhu-primary);
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid var(--rhu-light);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: var(--rhu-accent);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      font-weight: 500;
+      color: var(--rhu-dark);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .required-field::after {
+      content: " *";
+      color: var(--rhu-danger);
+    }
+
+    .form-control, .form-select {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--rhu-primary);
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+    }
+
+    /* Profile Picture Upload Styles */
+    .profile-picture-container {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #f8fafc, white);
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .profile-picture {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid white;
+      box-shadow: var(--shadow-lg);
+      background: linear-gradient(135deg, var(--rhu-primary), var(--rhu-accent));
+    }
+
+    .profile-picture-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .profile-picture-actions .btn {
+      min-width: 160px;
+      justify-content: center;
+    }
+
+    /* Custom File Upload Button */
+    .custom-file-upload {
+      display: inline-block;
+      padding: 0.7rem 1.5rem;
+      cursor: pointer;
+      background: var(--primary-gradient);
+      color: white;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 500;
+      transition: var(--transition);
+      border: none;
+      box-shadow: 0 4px 12px rgba(74, 111, 165, 0.2);
+    }
+
+    .custom-file-upload:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(74, 111, 165, 0.3);
+    }
+
+    .custom-file-upload input[type="file"] {
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 10px;
+      padding: 0.7rem 1.5rem;
+      font-weight: 500;
+      transition: var(--transition);
+      border: none;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      box-shadow: 0 4px 12px rgba(74, 111, 165, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(74, 111, 165, 0.3);
+    }
+
+    .btn-outline-primary {
+      border: 2px solid var(--rhu-primary);
+      color: var(--rhu-primary);
+      background: white;
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--rhu-primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(74, 111, 165, 0.2);
+    }
+
+    .btn-outline-secondary {
+      border: 2px solid var(--gray);
+      color: var(--gray);
+      background: white;
+    }
+
+    .btn-outline-secondary:hover {
+      background: var(--gray);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--rhu-danger) 0%, #ff6b6b 100%);
+      box-shadow: 0 4px 12px rgba(230, 55, 87, 0.2);
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(230, 55, 87, 0.3);
+    }
+
+    /* Settings Actions */
+    .settings-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Toast Notification Styles */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--shadow-xl);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: 350px;
+      opacity: 0;
+      transform: translateX(100%) scale(0.9);
+      transition: all 0.3s ease;
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    .toast-success {
+      border-left-color: var(--success);
+    }
+
+    .toast-error {
+      border-left-color: var(--danger);
+    }
+
+    .toast-icon {
+      font-size: 1.5rem;
+    }
+
+    .toast-success .toast-icon {
+      color: var(--success);
+    }
+
+    .toast-error .toast-icon {
+      color: var(--danger);
+    }
+
+    .toast-content {
+      flex: 1;
+    }
+
+    .toast-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: var(--dark);
+    }
+
+    .toast-message {
+      font-size: 0.85rem;
+      color: var(--gray);
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--gray);
+      transition: var(--transition);
+    }
+
+    .toast-close:hover {
+      color: var(--dark);
+    }
+
+    /* Mobile Sidebar Toggle */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 1100;
+      background: var(--primary-gradient);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .sidebar-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      
+      .main {
+        margin-left: 0;
+        padding: 1.5rem;
+      }
+      
+      .sidebar-toggle {
+        display: block;
+      }
+      
+      .sidebar.show {
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .main {
+        padding: 1rem;
+      }
+      
+      .profile-picture-container {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .settings-actions {
+        flex-direction: column;
+      }
+      
+      .settings-body {
+        padding: 1.5rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .profile-picture-actions .btn {
+        width: 100%;
+      }
+      
+      .toast {
+        max-width: 300px;
+        padding: 0.875rem 1rem;
+      }
+    }
+
+    /* Enhanced Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.2);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    /* Loading Animation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    /* Badge Styles */
+    .badge {
+      padding: 0.35rem 0.65rem;
+      font-weight: 600;
+      border-radius: 8px;
+      font-size: 0.75rem;
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .info-label {
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+      font-weight: 600;
+      color: var(--rhu-dark);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Toast Notifications Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="rhu-logo">
+      <i class="fas fa-clinic-medical"></i>
+    </div>
+    <div>
+      <h3>RHU Portal</h3>
+      <span>{{ rhu if rhu else "RHU" }}</span>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_dashboard', rhu_id=current_user.rhu_id) }}" class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('referral_form') }}" class="nav-link">
+        <i class="bi bi-file-earmark-plus"></i>
+        <span>Submit Referral</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_my_referrals') }}" class="nav-link">
+        <i class="fas fa-file-medical"></i>
+        <span>My Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_discharged_patients') }}" class="nav-link">
+        <i class="fas fa-user-check"></i>
+        <span>Discharged Patients</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_settings') }}" class="nav-link active">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_report') }}" class="nav-link">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Report</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Enhanced Topbar -->
+  <div class="topbar">
+    <div>
+      <h2><i class="bi bi-gear me-2"></i> Account Settings</h2>
+      <p class="topbar-subtitle">
+        <i class="bi bi-person me-1"></i>
+        Manage your account preferences and settings
+      </p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Enhanced Profile Dropdown -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+          <img src="{{ current_user.profile_picture if current_user and current_user.profile_picture else '' }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" id="headerProfilePicture" style="width: 56px; height: 56px; object-fit: cover; background: var(--primary-gradient) !important;">
+          <div class="d-none d-md-block">
+            <div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="x-small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <i class="bi bi-chevron-down text-muted"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header px-3 pt-2">
+            <div class="fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <div class="profile-dropdown-divider"></div>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+            <i class="bi bi-box-arrow-left"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Information Card -->
+  <div class="settings-card fade-in-up">
+    <div class="settings-header">
+      <h3><i class="bi bi-person-circle me-2"></i>Profile Information</h3>
+      <p>Update your personal information and profile picture</p>
+    </div>
+    
+    <div class="settings-body">
+      <!-- Profile Picture Section -->
+      <div class="profile-picture-container">
+        <img src="{{ current_user.profile_picture if current_user and current_user.profile_picture else '' }}" alt="Profile Picture" class="profile-picture" id="profilePicture">
+        <div class="profile-picture-actions">
+          <label class="custom-file-upload">
+            <input type="file" id="profilePictureInput" accept="image/*">
+            <i class="bi bi-upload me-2"></i> Change Photo
+          </label>
+          <button type="button" class="btn btn-outline-secondary" id="removePictureBtn" data-bs-toggle="modal" data-bs-target="#removeProfilePictureConfirmModal">
+            <i class="bi bi-trash me-2"></i> Remove Photo
+          </button>
+        </div>
+      </div>
+
+      <!-- User Info Summary -->
+      <div class="info-grid mb-4">
+        <div class="info-item">
+          <span class="info-label">Username</span>
+          <span class="info-value">{{ current_user.username if current_user else "username" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Role</span>
+          <span class="info-value">{{ current_user.role if current_user else "Role" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">RHU</span>
+          <span class="info-value">{{ rhu if rhu else "RHU" }}</span>
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <div class="section-title">
+          <i class="bi bi-person-badge"></i>
+          <span>Personal Information</span>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="firstName" class="form-label required-field">First Name</label>
+              <input type="text" class="form-control" id="firstName" value="{{ current_user.first_name if current_user and current_user.first_name else '' }}" required>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="lastName" class="form-label required-field">Last Name</label>
+              <input type="text" class="form-control" id="lastName" value="{{ current_user.last_name if current_user and current_user.last_name else '' }}" required>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="email" class="form-label required-field">Email Address</label>
+          <input type="email" class="form-control" id="email" value="{{ current_user.email if current_user and current_user.email else '' }}" required>
+        </div>
+        
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle me-2"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Security Settings Card -->
+  <div class="settings-card fade-in-up">
+    <div class="settings-header">
+      <h3><i class="bi bi-shield-lock me-2"></i>Security Settings</h3>
+      <p>Update your password and security preferences</p>
+    </div>
+    
+    <div class="settings-body">
+      <form id="passwordForm">
+        <div class="section-title">
+          <i class="bi bi-lock"></i>
+          <span>Change Password</span>
+        </div>
+        
+        <div class="form-group">
+          <label for="currentPassword" class="form-label required-field">Current Password</label>
+          <input type="password" class="form-control" id="currentPassword" required>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="newPassword" class="form-label required-field">New Password</label>
+              <input type="password" class="form-control" id="newPassword" required>
+              <small class="text-muted">Minimum 8 characters with at least one number</small>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="confirmPassword" class="form-label required-field">Confirm New Password</label>
+              <input type="password" class="form-control" id="confirmPassword" required>
+            </div>
+          </div>
+        </div>
+        
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle me-2"></i> Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- Confirm Profile Picture Modal -->
+<div class="modal fade" id="profilePictureConfirmModal" tabindex="-1" aria-labelledby="profilePictureConfirmModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 18px; overflow: hidden; border: none; box-shadow: var(--shadow-xl);">
+      <div class="modal-header" style="background: linear-gradient(135deg, var(--rhu-light), white); border-bottom: 1px solid #e2e8f0;">
+        <h5 class="modal-title" id="profilePictureConfirmModalLabel">
+          <i class="bi bi-image-check me-2"></i>Confirm Photo Change
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="mb-3 text-muted">Do you want to save this new profile photo?</p>
+        <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+          <img id="profilePictureConfirmPreview" src="" alt="Preview" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: var(--shadow-md);">
+          <div>
+            <div class="fw-semibold text-dark">New profile picture</div>
+            <div class="small text-muted">This will appear in the topbar and settings page.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="cancelProfilePictureConfirmBtn">
+          <i class="bi bi-x-circle me-1"></i> Cancel
+        </button>
+        <button type="button" class="btn btn-primary" id="confirmProfilePictureBtn">
+          <i class="bi bi-check-circle me-1"></i> Confirm & Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Remove Profile Picture Modal -->
+<div class="modal fade" id="removeProfilePictureConfirmModal" tabindex="-1" aria-labelledby="removeProfilePictureConfirmModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 18px; overflow: hidden; border: none; box-shadow: var(--shadow-xl);">
+      <div class="modal-header" style="background: linear-gradient(135deg, rgba(230, 55, 87, 0.12), white); border-bottom: 1px solid #e2e8f0;">
+        <h5 class="modal-title text-danger" id="removeProfilePictureConfirmModalLabel">
+          <i class="bi bi-trash3 me-2"></i>Confirm Remove Photo
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="mb-3 text-muted">Are you sure you want to remove your profile photo?</p>
+        <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+          <img id="removeProfilePicturePreview" src="" alt="Current profile" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: var(--shadow-md);">
+          <div>
+            <div class="fw-semibold text-dark">Current profile picture</div>
+            <div class="small text-muted">This will reset to the default photo when confirmed.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-1"></i> Cancel
+        </button>
+        <button type="button" class="btn btn-danger" id="confirmRemoveProfilePictureBtn">
+          <i class="bi bi-check-circle me-1"></i> Yes, Remove
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Save Profile Changes Modal -->
+<div class="modal fade" id="saveProfileConfirmModal" tabindex="-1" aria-labelledby="saveProfileConfirmModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 18px; overflow: hidden; border: none; box-shadow: var(--shadow-xl);">
+      <div class="modal-header" style="background: linear-gradient(135deg, var(--rhu-light), white); border-bottom: 1px solid #e2e8f0;">
+        <h5 class="modal-title" id="saveProfileConfirmModalLabel">
+          <i class="bi bi-check2-square me-2"></i>Confirm Save Changes
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="mb-3 text-muted">Do you want to save these profile changes?</p>
+        <div class="p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+          <div class="small text-muted mb-1">Name</div>
+          <div class="fw-semibold text-dark" id="saveProfileConfirmName">-</div>
+          <div class="small text-muted mt-3 mb-1">Email</div>
+          <div class="fw-semibold text-dark" id="saveProfileConfirmEmail">-</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-1"></i> Cancel
+        </button>
+        <button type="button" class="btn btn-primary" id="confirmSaveProfileBtn">
+          <i class="bi bi-check-circle me-1"></i> Yes, Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Password Update Modal -->
+<div class="modal fade" id="updatePasswordConfirmModal" tabindex="-1" aria-labelledby="updatePasswordConfirmModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 18px; overflow: hidden; border: none; box-shadow: var(--shadow-xl);">
+      <div class="modal-header" style="background: linear-gradient(135deg, var(--rhu-light), white); border-bottom: 1px solid #e2e8f0;">
+        <h5 class="modal-title" id="updatePasswordConfirmModalLabel">
+          <i class="bi bi-shield-check me-2"></i>Confirm Password Update
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="mb-3 text-muted">Do you want to update your account password?</p>
+        <div class="p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+          <div class="fw-semibold text-dark mb-1">Security reminder</div>
+          <div class="small text-muted">After changing your password, use your new password on your next login.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-1"></i> Cancel
+        </button>
+        <button type="button" class="btn btn-primary" id="confirmUpdatePasswordBtn">
+          <i class="bi bi-check-circle me-1"></i> Yes, Update
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<script>
+  const defaultProfileInitials = "{{ ((current_user.first_name[:1] if current_user and current_user.first_name else '') ~ (current_user.last_name[:1] if current_user and current_user.last_name else '')) | upper if (current_user and (current_user.first_name or current_user.last_name)) else 'U' }}";
+  const serverProfilePicture = "{{ current_user.profile_picture if current_user and current_user.profile_picture else '' }}";
+  const defaultProfilePicture = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+      <defs>
+        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4a6fa5"/>
+          <stop offset="100%" stop-color="#6e8cc0"/>
+        </linearGradient>
+      </defs>
+      <rect width="256" height="256" rx="128" fill="url(#g)"/>
+      <circle cx="128" cy="128" r="118" fill="rgba(255,255,255,0.08)"/>
+      <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" font-family="Poppins, Arial, sans-serif" font-size="92" font-weight="700">${defaultProfileInitials}</text>
+    </svg>
+  `)}`;
+  let pendingProfilePictureFile = null;
+  let pendingProfilePicturePreviewUrl = null;
+  let pendingProfilePicturePreviousImage = defaultProfilePicture;
+  let profilePictureConfirmModal = null;
+  let removeProfilePictureConfirmModal = null;
+  let saveProfileConfirmModal = null;
+  let updatePasswordConfirmModal = null;
+  let profilePictureUploadConfirmed = false;
+  let pendingProfilePayload = null;
+  let pendingPasswordPayload = null;
+
+  function applyProfilePicture(imageUrl) {
+    document.getElementById('profilePicture').src = imageUrl;
+    document.getElementById('headerProfilePicture').src = imageUrl;
+  }
+
+  function resetPendingProfilePictureState() {
+    if (pendingProfilePicturePreviewUrl) {
+      URL.revokeObjectURL(pendingProfilePicturePreviewUrl);
+      pendingProfilePicturePreviewUrl = null;
+    }
+    pendingProfilePictureFile = null;
+    document.getElementById('profilePictureInput').value = '';
+  }
+
+  async function submitProfileChanges(payload) {
+    if (!payload) return;
+
+    try {
+      const response = await fetch("/rhu/update-profile", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        showToast("Profile Updated", "Your profile has been updated successfully!", "success");
+      } else {
+        showToast("Update Failed", data.message || "Failed to update profile.", "error");
+      }
+    } catch (error) {
+      showToast("Error", "An error occurred while updating your profile.", "error");
+    } finally {
+      pendingProfilePayload = null;
+    }
+  }
+
+  async function submitPasswordChange(payload) {
+    if (!payload) return;
+
+    try {
+      const response = await fetch("/rhu/update-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        showToast("Password Updated", "Your password has been updated successfully!", "success");
+        document.getElementById("currentPassword").value = "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+      } else {
+        showToast("Update Failed", data.message || "Failed to update password.", "error");
+      }
+    } catch (error) {
+      showToast("Error", "An error occurred while updating your password.", "error");
+    } finally {
+      pendingPasswordPayload = null;
+    }
+  }
+
+  async function uploadPendingProfilePicture() {
+    if (!pendingProfilePictureFile) return;
+    profilePictureUploadConfirmed = true;
+
+    const formData = new FormData();
+    formData.append('profile_picture', pendingProfilePictureFile);
+
+    try {
+      const response = await fetch('/rhu/update-profile-picture', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        applyProfilePicture(data.profile_picture_url || document.getElementById('profilePicture').src || defaultProfilePicture);
+        showToast("Profile Picture Updated", "Your profile picture has been changed successfully.", "success");
+      } else {
+        applyProfilePicture(pendingProfilePicturePreviousImage);
+        showToast("Upload Error", data.message || "Failed to update profile picture.", "error");
+      }
+    } catch (error) {
+      applyProfilePicture(pendingProfilePicturePreviousImage);
+      showToast("Error", "An error occurred while updating your profile picture.", "error");
+    } finally {
+      profilePictureUploadConfirmed = false;
+      resetPendingProfilePictureState();
+    }
+  }
+
+  // Profile dropdown functionality
+  function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profileToggle = document.querySelector('.profile-dropdown-toggle');
+    
+    if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Mobile sidebar toggle
+  document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('show');
+  });
+
+  // Close sidebar when clicking outside on mobile
+  document.addEventListener('click', function(event) {
+    const sidebar = document.querySelector('.sidebar');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+    
+    if (window.innerWidth < 992 && 
+        !sidebar.contains(event.target) && 
+        !toggleBtn.contains(event.target) &&
+        sidebar.classList.contains('show')) {
+      sidebar.classList.remove('show');
+    }
+  });
+
+  // Initialize animations
+  document.addEventListener('DOMContentLoaded', function() {
+    profilePictureConfirmModal = window.bootstrap ? new bootstrap.Modal(document.getElementById('profilePictureConfirmModal')) : null;
+    removeProfilePictureConfirmModal = window.bootstrap ? new bootstrap.Modal(document.getElementById('removeProfilePictureConfirmModal')) : null;
+    saveProfileConfirmModal = window.bootstrap ? new bootstrap.Modal(document.getElementById('saveProfileConfirmModal')) : null;
+    updatePasswordConfirmModal = window.bootstrap ? new bootstrap.Modal(document.getElementById('updatePasswordConfirmModal')) : null;
+    applyProfilePicture(serverProfilePicture || defaultProfilePicture);
+
+    // Add animation to cards
+    const cards = document.querySelectorAll('.fade-in-up');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(15px)';
+      
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, index * 100);
+    });
+    
+    // Add hover effects for nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('mouseenter', function() {
+        if (!this.classList.contains('active')) {
+          this.style.transform = 'translateX(5px)';
+        }
+      });
+      
+      link.addEventListener('mouseleave', function() {
+        if (!this.classList.contains('active')) {
+          this.style.transform = 'translateX(0)';
+        }
+      });
+    });
+    
+    // Set up event listeners
+    document.getElementById('profilePictureInput').addEventListener('change', handleProfilePictureUpload);
+    document.getElementById('removePictureBtn').addEventListener('click', removeProfilePicture);
+    document.getElementById('confirmProfilePictureBtn').addEventListener('click', function() {
+      if (profilePictureConfirmModal) {
+        profilePictureConfirmModal.hide();
+      }
+      uploadPendingProfilePicture();
+    });
+
+    document.getElementById('confirmRemoveProfilePictureBtn').addEventListener('click', function() {
+      if (removeProfilePictureConfirmModal) {
+        removeProfilePictureConfirmModal.hide();
+      }
+      performRemoveProfilePicture();
+    });
+
+    document.getElementById('confirmSaveProfileBtn').addEventListener('click', function() {
+      if (saveProfileConfirmModal) {
+        saveProfileConfirmModal.hide();
+      }
+      submitProfileChanges(pendingProfilePayload);
+    });
+
+    document.getElementById('confirmUpdatePasswordBtn').addEventListener('click', function() {
+      if (updatePasswordConfirmModal) {
+        updatePasswordConfirmModal.hide();
+      }
+      submitPasswordChange(pendingPasswordPayload);
+    });
+
+    document.getElementById('profilePictureConfirmModal').addEventListener('hidden.bs.modal', function() {
+      if (pendingProfilePictureFile && !profilePictureUploadConfirmed) {
+        applyProfilePicture(pendingProfilePicturePreviousImage);
+      }
+      resetPendingProfilePictureState();
+    });
+
+    document.getElementById('removeProfilePictureConfirmModal').addEventListener('show.bs.modal', function() {
+      const currentImage = document.getElementById('profilePicture').src || defaultProfilePicture;
+      const previewElement = document.getElementById('removeProfilePicturePreview');
+      if (previewElement) {
+        previewElement.src = currentImage;
+      }
+    });
+
+    document.getElementById('removeProfilePictureConfirmModal').addEventListener('hidden.bs.modal', function() {
+      if (document.getElementById('profilePicture')) {
+        applyProfilePicture(document.getElementById('profilePicture').src || defaultProfilePicture);
+      }
+    });
+    
+    // Profile Form Submit
+    document.getElementById("profileForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const firstName = document.getElementById("firstName").value;
+      const lastName = document.getElementById("lastName").value;
+      const email = document.getElementById("email").value;
+
+      pendingProfilePayload = { firstName, lastName, email };
+
+      const confirmName = document.getElementById('saveProfileConfirmName');
+      const confirmEmail = document.getElementById('saveProfileConfirmEmail');
+      if (confirmName) {
+        confirmName.textContent = `${firstName} ${lastName}`.trim() || 'Not provided';
+      }
+      if (confirmEmail) {
+        confirmEmail.textContent = email || 'Not provided';
+      }
+
+      if (saveProfileConfirmModal) {
+        saveProfileConfirmModal.show();
+      } else {
+        submitProfileChanges(pendingProfilePayload);
+      }
+    });
+
+    // Password Form Submit
+    document.getElementById("passwordForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const currentPassword = document.getElementById("currentPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      // Validate passwords match
+      if (newPassword !== confirmPassword) {
+        showToast("Password Error", "New passwords do not match.", "error");
+        return;
+      }
+
+      // Validate password strength (optional)
+      if (newPassword.length < 8) {
+        showToast("Password Error", "Password must be at least 8 characters long.", "error");
+        return;
+      }
+
+      pendingPasswordPayload = { currentPassword, newPassword };
+
+      if (updatePasswordConfirmModal) {
+        updatePasswordConfirmModal.show();
+      } else {
+        submitPasswordChange(pendingPasswordPayload);
+      }
+    });
+  });
+  
+  // Reset general form to original values
+  function resetGeneralForm() {
+    document.getElementById("firstName").value = "{{ current_user.first_name if current_user and current_user.first_name else '' }}";
+    document.getElementById("lastName").value = "{{ current_user.last_name if current_user and current_user.last_name else '' }}";
+    document.getElementById("email").value = "{{ current_user.email if current_user and current_user.email else '' }}";
+    showToast("Changes Discarded", "Your changes have been reverted.", "success");
+  }
+  
+  // Reset security form
+  function resetSecurityForm() {
+    document.getElementById("currentPassword").value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+  }
+
+  function performRemoveProfilePicture() {
+    const previousImage = document.getElementById('profilePicture').src || defaultProfilePicture;
+
+    fetch('/rhu/update-profile-picture', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ removeProfilePicture: true })
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          applyProfilePicture(defaultProfilePicture);
+          document.getElementById('profilePictureInput').value = '';
+          showToast("Profile Picture Removed", "Your profile picture has been reset to default.", "success");
+        } else {
+          applyProfilePicture(previousImage);
+          showToast("Error", data.message || "Failed to remove profile picture.", "error");
+        }
+      })
+      .catch(() => {
+        applyProfilePicture(previousImage);
+        showToast("Error", "An error occurred while removing your profile picture.", "error");
+      });
+  }
+  
+  // Handle profile picture upload
+  function handleProfilePictureUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      pendingProfilePicturePreviousImage = document.getElementById('profilePicture').src || defaultProfilePicture;
+
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        showToast("Upload Error", "Image must be less than 5MB.", "error");
+        event.target.value = '';
+        return;
+      }
+      
+      if (!file.type.match('image.*')) {
+        showToast("Upload Error", "Please select an image file.", "error");
+        event.target.value = '';
+        return;
+      }
+
+      pendingProfilePictureFile = file;
+      pendingProfilePicturePreviewUrl = URL.createObjectURL(file);
+      applyProfilePicture(pendingProfilePicturePreviewUrl);
+
+      const previewElement = document.getElementById('profilePictureConfirmPreview');
+      if (previewElement) {
+        previewElement.src = pendingProfilePicturePreviewUrl;
+      }
+
+      const modalElement = document.getElementById('profilePictureConfirmModal');
+      if (modalElement && window.bootstrap && window.bootstrap.Modal) {
+        profilePictureConfirmModal = window.bootstrap.Modal.getOrCreateInstance(modalElement, {
+          backdrop: 'static',
+          keyboard: false,
+          focus: true
+        });
+        profilePictureConfirmModal.show();
+      }
+    }
+  }
+  
+  // Remove profile picture
+  function removeProfilePicture() {
+    const currentImage = document.getElementById('profilePicture').src || defaultProfilePicture;
+    const previewElement = document.getElementById('removeProfilePicturePreview');
+    if (previewElement) {
+      previewElement.src = currentImage;
+    }
+  }
+  
+  // Show toast notification
+  function showToast(title, message = "", type = "success") {
+    const toastContainer = document.getElementById('toastContainer');
+    const toastId = 'toast-' + Date.now();
+    
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.id = toastId;
+    
+    const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill';
+    
+    toast.innerHTML = `
+      <div class="toast-icon">
+        <i class="bi ${icon}"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">${title}</div>
+        ${message ? `<div class="toast-message">${message}</div>` : ''}
+      </div>
+      <button class="toast-close" onclick="dismissToast('${toastId}')">
+        <i class="bi bi-x"></i>
+      </button>
+    `;
+    
+    toastContainer.appendChild(toast);
+    
+    // Show toast
+    setTimeout(() => {
+      document.getElementById(toastId).classList.add('show');
+    }, 10);
+    
+    // Auto dismiss after 5 seconds
+    setTimeout(() => {
+      dismissToast(toastId);
+    }, 5000);
+  }
+  
+  // Dismiss toast notification
+  function dismissToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+      toast.classList.remove('show');
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.parentNode.removeChild(toast);
+        }
+      }, 300);
+    }
+  }
+
+  // Prevent dropdown from closing when clicking inside
+  document.querySelectorAll('.profile-dropdown-menu').forEach(menu => {
+    menu.addEventListener('click', function(event) {
+      event.stopPropagation();
+    });
+  });
+</script>
+
+</body>
+</html>

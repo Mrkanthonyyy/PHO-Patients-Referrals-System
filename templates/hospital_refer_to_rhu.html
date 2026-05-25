@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assign RHU - {{ hospital.name if hospital else 'Hospital Portal' }}</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Choices.js (searchable select) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+
+  <style>
+    :root {
+      --primary: #0d6e6e;
+      --primary-light: #e6f7f7;
+      --primary-gradient: linear-gradient(135deg, #0d6e6e 0%, #4fc3c3 100%);
+      --secondary: #4a6fa5;
+      --success: #10b981;
+      --info: #3b82f6;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --light: #f8fafc;
+      --dark: #1e293b;
+      --gray: #64748b;
+      --sidebar-width: 280px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+      
+      --hospital-primary: #0d6e6e;
+      --hospital-secondary: #0b5e5e;
+      --hospital-accent: #4fc3c3;
+      --hospital-light: #e0f7f7;
+      --hospital-dark: #054545;
+      --hospital-danger: #ef4444;
+      --hospital-warning: #f59e0b;
+      --hospital-success: #10b981;
+      --hospital-info: #3b82f6;
+      --hospital-purple: #8b5cf6;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #334155;
+      overflow-x: hidden;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    body.embed-mode {
+      display: block;
+      min-height: auto;
+    }
+
+    body.embed-mode .sidebar,
+    body.embed-mode .sidebar-toggle,
+    body.embed-mode .topbar {
+      display: none !important;
+    }
+
+    body.embed-mode .main {
+      margin-left: 0;
+      padding: 1rem;
+    }
+
+    /* Enhanced Sidebar - Matching Dashboard */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--hospital-dark) 0%, var(--hospital-primary) 100%);
+      color: white;
+      padding: 2rem 0;
+      box-shadow: var(--shadow-xl);
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header .hospital-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--hospital-primary);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-header h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin: 0.2rem 1rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      transition: var(--transition);
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: white;
+      transform: translateX(-10px);
+      transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding-left: 1.2rem;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      transform: translateX(0);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    /* Enhanced Topbar - Matching Dashboard */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .topbar h2 {
+      font-weight: 700;
+      color: var(--hospital-dark);
+      margin: 0;
+      font-size: 1.6rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-subtitle {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Enhanced Notification Badge - Matching Dashboard */
+    .notification-badge {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      transition: var(--transition);
+      cursor: pointer;
+      background: white;
+      box-shadow: var(--shadow-md);
+      z-index: 1001;
+    }
+
+    .notification-badge:hover {
+      background: var(--hospital-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: linear-gradient(135deg, var(--hospital-danger) 0%, #ff6b6b 100%);
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border: 3px solid white;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Enhanced Notification Dropdown - Matching Dashboard */
+    .notification-dropdown {
+      position: absolute;
+      right: 0;
+      top: 110%;
+      background: white;
+      min-width: 350px;
+      max-width: 380px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0;
+      z-index: 1002;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      max-height: 400px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .notification-dropdown.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .notification-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-weight: 600;
+      color: var(--dark);
+      background: linear-gradient(to right, #f8fafc, white);
+      font-size: 0.95rem;
+    }
+
+    .notification-item {
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid #f8fafc;
+      transition: var(--transition);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .notification-item:hover {
+      background: #f8fafc;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: white;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-title {
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .notification-text {
+      color: var(--gray);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .notification-time {
+      color: var(--gray);
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Enhanced Profile Dropdown - Matching Dashboard */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+      z-index: 1300;
+    }
+
+    .profile-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 8px 16px 8px 8px;
+      border-radius: 12px;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .profile-dropdown-details {
+      line-height: 1.08;
+    }
+
+    .profile-dropdown-details .small.fw-bold {
+      font-size: 0.92rem;
+    }
+
+    .profile-dropdown-details .x-small.text-muted {
+      font-size: 0.72rem;
+      margin-top: 0.12rem;
+    }
+
+    .profile-dropdown-toggle:hover {
+      background: var(--hospital-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background: white;
+      min-width: 240px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0.8rem 0;
+      z-index: 3000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .profile-dropdown-menu.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-dropdown-item {
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .profile-dropdown-item:hover {
+      background: #f8fafc;
+      padding-left: 1.5rem;
+    }
+
+    .profile-dropdown-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+      margin: 0.4rem 1.2rem;
+    }
+
+    .confirm-modal .modal-content {
+      border: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .confirm-modal .modal-header {
+      border-bottom: 0;
+      padding: 1.4rem 1.5rem 0.75rem;
+      background:
+        radial-gradient(circle at top left, rgba(79, 195, 195, 0.18), transparent 48%),
+        linear-gradient(180deg, rgba(13, 110, 110, 0.05) 0%, rgba(255,255,255,1) 68%);
+    }
+
+    .confirm-modal .modal-body {
+      padding: 0 1.5rem 1.2rem;
+    }
+
+    .confirm-modal .modal-footer {
+      border-top: 0;
+      padding: 0 1.5rem 1.5rem;
+      gap: 0.75rem;
+    }
+
+    .confirm-modal-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-gradient);
+      color: white;
+      font-size: 1.4rem;
+      box-shadow: 0 14px 28px rgba(13, 110, 110, 0.18);
+      margin-bottom: 1rem;
+    }
+
+    .confirm-modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--hospital-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .confirm-modal-copy {
+      color: var(--gray);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .confirm-target {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(13, 110, 110, 0.07) 0%, rgba(79, 195, 195, 0.14) 100%);
+      border: 1px solid rgba(13, 110, 110, 0.12);
+    }
+
+    .confirm-target-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13, 110, 110, 0.12);
+      color: var(--hospital-primary);
+      font-size: 1rem;
+      flex: 0 0 auto;
+    }
+
+    .confirm-target-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gray);
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .confirm-target-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--hospital-dark);
+      line-height: 1.4;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex-grow: 1;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      padding: 1.5rem;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Mobile Sidebar Toggle */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 1100;
+      background: var(--primary-gradient);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .sidebar-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* Enhanced Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    /* Allow dropdowns (Choices.js) to extend outside this card */
+    .card.allow-overflow {
+      overflow: visible;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+      background: white;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 1.2rem 1.5rem;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--hospital-dark);
+      font-size: 1rem;
+    }
+
+    .card-title i {
+      font-size: 1.1rem;
+      color: var(--hospital-primary);
+    }
+
+    /* Patient Information Card */
+    .patient-info-card {
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      background: white;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .patient-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .patient-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+      box-shadow: 0 4px 8px rgba(13, 110, 110, 0.2);
+    }
+
+    .patient-details {
+      flex-grow: 1;
+    }
+
+    .patient-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--hospital-dark);
+      margin-bottom: 5px;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .patient-id {
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .patient-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      padding: 0.8rem;
+      background: #f8fafc;
+      border-radius: 10px;
+      border-left: 4px solid var(--hospital-primary);
+    }
+
+    .info-label {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .info-value {
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    /* RHU Information Card */
+    .rhu-info-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+    }
+
+    .rhu-info-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .rhu-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 0.8rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .stat-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 10px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 500;
+      transition: var(--transition);
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      box-shadow: 0 4px 12px rgba(13, 110, 110, 0.2);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(13, 110, 110, 0.3);
+      color: white;
+    }
+
+    .btn-outline-secondary {
+      border: 2px solid #cbd5e1;
+      color: #64748b;
+    }
+
+    .btn-outline-secondary:hover {
+      background: #f1f5f9;
+      color: var(--dark);
+      transform: translateY(-2px);
+    }
+
+    /* Form Controls */
+    .form-select-lg {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .form-select-lg:focus {
+      border-color: var(--hospital-primary);
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 110, 0.1);
+      outline: none;
+    }
+
+    /* Choices.js styling to match Bootstrap look */
+    .choices {
+      margin-bottom: 0;
+    }
+
+    .choices__inner {
+      min-height: calc(1.5em + 1.5rem);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      font-size: 1rem;
+    }
+
+    .choices.is-focused .choices__inner,
+    .choices.is-open .choices__inner {
+      border-color: var(--hospital-primary);
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 110, 0.1);
+    }
+
+    .choices__list--dropdown,
+    .choices__list[aria-expanded] {
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      z-index: 1105;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .choices__list--dropdown .choices__item--selectable.is-highlighted,
+    .choices__list[aria-expanded] .choices__item--selectable.is-highlighted {
+      background: var(--hospital-light);
+    }
+
+    .choices__input {
+      font-size: 0.95rem;
+    }
+
+    /* Success Modal Styles */
+    .success-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    
+    .success-modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .success-modal-content {
+      background-color: white;
+      border-radius: 15px;
+      padding: 2.5rem;
+      text-align: center;
+      max-width: 450px;
+      width: 90%;
+      box-shadow: var(--shadow-xl);
+      transform: translateY(20px);
+      transition: transform 0.4s ease;
+    }
+    
+    .success-modal.show .success-modal-content {
+      transform: translateY(0);
+    }
+    
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--primary-gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: white;
+      font-size: 2.5rem;
+    }
+    
+    .success-modal h3 {
+      color: var(--hospital-primary);
+      margin-bottom: 1rem;
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+    
+    .success-modal p {
+      color: var(--gray);
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.2);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      
+      .main {
+        margin-left: 0;
+        padding: 1.2rem;
+      }
+      
+      .sidebar-toggle {
+        display: block;
+      }
+      
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      
+      .rhu-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .main {
+        padding: 1rem;
+      }
+      
+      .patient-info-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .patient-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .notification-dropdown {
+        min-width: 280px;
+        max-width: 300px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .patient-info-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .notification-dropdown {
+          position: fixed;
+          top: 70px !important;
+          right: 0.8rem !important;
+          left: 0.8rem !important;
+          max-width: calc(100% - 1.6rem);
+      }
+      
+      .profile-dropdown-menu {
+          position: fixed;
+          top: 70px !important;
+          right: 0.8rem !important;
+          left: 0.8rem !important;
+          max-width: calc(100% - 1.6rem);
+      }
+    }
+  </style>
+</head>
+<body class="{% if embed_mode %}embed-mode{% endif %}">
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar - Matching Dashboard -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="hospital-logo">
+      <i class="fas fa-hospital-alt"></i>
+    </div>
+    <div>
+      <h3>{{ hospital.name if hospital else "Hospital" }}</h3>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_dashboard', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_incoming', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-people"></i>
+        <span>Incoming Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_referral_form', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-file-earmark-plus"></i>
+        <span>Submit Referral</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_my_referrals', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-file-medical"></i>
+        <span>My Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_discharged_patients', hospital_id=hospital_id) }}" class="nav-link active">
+        <i class="fas fa-user-check"></i>
+        <span>Discharged Patients</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_manage_beds', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-bed"></i>
+        <span>Bed Availability</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_settings', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_report', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Report</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Enhanced Topbar - Matching Dashboard -->
+  <div class="topbar">
+    <div>
+      <h2><i class="fas fa-clinic-medical me-2"></i>Assign RHU</h2>
+      <p class="topbar-subtitle">
+        <i class="bi bi-clock-history me-1"></i>
+        Select an RHU for patient referral • Priority: 
+        {% if referral and referral.priority_level == 'critical' %}
+          <span class="badge bg-danger ms-1">Critical</span>
+        {% elif referral and referral.priority_level == 'serious' %}
+          <span class="badge bg-warning ms-1">Serious</span>
+        {% elif referral and referral.priority_level == 'good' %}
+          <span class="badge bg-success ms-1">Good</span>
+        {% else %}
+          <span class="badge bg-secondary ms-1">N/A</span>
+        {% endif %}
+      </p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Enhanced Profile Dropdown - Matching Dashboard -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+          {% set profile_initials = (((current_user.first_name if current_user and current_user.first_name else '')[:1]) ~ ((current_user.last_name if current_user and current_user.last_name else '')[:1]))|upper %}
+          {% set profile_avatar_src = current_user.profile_picture if current_user and current_user.profile_picture else ('https://ui-avatars.com/api/?name=' ~ (profile_initials if profile_initials else 'U') ~ '&background=0d6e6e&color=ffffff&size=120&rounded=true&bold=true') %}
+          <img src="{{ profile_avatar_src }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" style="width:56px;height:56px;object-fit:cover;flex-shrink:0;">
+          <div class="d-none d-md-block profile-dropdown-details">
+            <div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="x-small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+          </div>
+          <i class="bi bi-chevron-down text-muted"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header px-3 pt-2">
+            <div class="fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+          </div>
+          <div class="profile-dropdown-divider"></div>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+            <i class="bi bi-box-arrow-left"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Information Card -->
+  <div class="patient-info-card fade-in-up" style="animation-delay: 0.1s">
+    <div class="patient-header">
+      <div class="patient-avatar">
+        <i class="fas fa-user-injured"></i>
+      </div>
+      <div class="patient-details">
+        <div class="patient-name">{{ referral.patient_name if referral else "Patient Name" }}</div>
+        <div class="patient-id">Patient ID: {{ referral.id if referral else "N/A" }}</div>
+      </div>
+    </div>
+    
+    <div class="patient-info-grid">
+      <div class="info-item">
+        <span class="info-label">Chief Complaint</span>
+        <span class="info-value">{{ referral.chief_complaint if referral else "N/A" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Primary Diagnosis</span>
+        <span class="info-value">{{ referral.primary_diagnosis if referral else "N/A" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Bed Type</span>
+        <span class="info-value">{{ referral.bed_type if referral else "N/A" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Date Discharged</span>
+        <span class="info-value">{{ referral.discharged_at.strftime('%b %d, %Y') if referral and referral.discharged_at else (referral.created_at.strftime('%b %d, %Y') if referral and referral.created_at else "N/A") }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Referred By</span>
+        <span class="info-value">{{ referral.referred_by if referral and referral.referred_by else (referral.source_info_name if referral and referral.source_info_name else "N/A") }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign RHU Card -->
+  <div class="card allow-overflow fade-in-up" style="animation-delay: 0.2s">
+    <form method="POST" action="{{ url_for('assign_rhu', referral_id=referral.id if referral else referral_id) }}" id="assignRhuForm">
+      <!-- Hidden hospital_id field -->
+      <input type="hidden" name="hospital_id" value="{{ hospital_id }}">
+      {% if embed_mode %}<input type="hidden" name="embed" value="1">{% endif %}
+      
+      <!-- Select RHU -->
+      <div class="mb-4">
+        <h5 class="card-title">
+          <i class="fas fa-clinic-medical"></i>
+          <span>Select RHU</span>
+        </h5>
+        <select id="rhuSelect" name="rhu_id" class="form-select form-select-lg rounded-3" required>
+          <option value="" disabled selected>-- Choose an RHU --</option>
+          {% for rhu in rhu_list %}
+          <option value="{{ rhu.id }}"
+                  data-population="{{ rhu.population }}"
+                  data-doctors="{{ rhu.doctors_count }}"
+                  data-nurses="{{ rhu.nurses_count }}"
+                  data-facilities="{{ rhu.facilities }}">
+            {{ rhu.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- RHU Information Card -->
+      <div id="rhuInfo" class="rhu-info-card" style="display:none;">
+        <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>RHU Information</h5>
+        
+        <div class="rhu-stats">
+          <div class="stat-item">
+            <div class="stat-value" id="infoPopulation">0</div>
+            <div class="stat-label">Population Served</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="infoDoctors">0</div>
+            <div class="stat-label">Doctors</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="infoNurses">0</div>
+            <div class="stat-label">Nurses</div>
+          </div>
+        </div>
+        
+        <div class="mt-3">
+          <div class="info-label">Facilities Available</div>
+          <div class="info-value" id="infoFacilities">No information available</div>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{{ url_for('hospital_discharged_patients', hospital_id=hospital_id, embed=1) if embed_mode else url_for('hospital_discharged_patients', hospital_id=hospital_id) }}" class="btn btn-outline-secondary px-4">
+          <i class="bi bi-arrow-left-circle me-1"></i> Cancel
+        </a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="fas fa-check-circle me-1"></i> Assign RHU
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade confirm-modal" id="assignRhuConfirmModal" tabindex="-1" aria-labelledby="assignRhuConfirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-modal-icon">
+          <i class="bi bi-send-check"></i>
+        </div>
+        <div id="assignRhuConfirmTitle" class="confirm-modal-title">Confirm RHU Assignment</div>
+        <p class="confirm-modal-copy">This patient will be referred to the selected RHU and the assignment will be recorded in the discharge workflow.</p>
+        <div class="confirm-target">
+          <div class="confirm-target-badge">
+            <i class="fas fa-clinic-medical"></i>
+          </div>
+          <div>
+            <div class="confirm-target-label">Selected RHU</div>
+            <div class="confirm-target-name" id="confirmRhuName">No RHU selected</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary px-4" id="confirmAssignRhuBtn">
+          <i class="fas fa-check-circle me-1"></i> Confirm Assignment
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="success-modal" id="successModal">
+    <div class="success-modal-content">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h3>Success!</h3>
+        <p>RHU has been assigned successfully.</p>
+        <button class="btn btn-primary px-4" onclick="closeSuccessModal()">
+          <i class="fas fa-check-circle me-1"></i> Continue
+        </button>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<!-- Choices.js -->
+<script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
+<script>
+  // Profile dropdown functionality - Matching Dashboard
+  function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profileToggle = document.querySelector('.profile-dropdown-toggle');
+
+    if (!profileDropdown || !profileToggle) return;
+
+    if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Mobile sidebar toggle
+  document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('show');
+  });
+
+  // Close sidebar when clicking outside on mobile
+  document.addEventListener('click', function(event) {
+    const sidebar = document.querySelector('.sidebar');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+    
+    if (window.innerWidth < 992 && 
+        !sidebar.contains(event.target) && 
+        !toggleBtn.contains(event.target) &&
+        sidebar.classList.contains('show')) {
+      sidebar.classList.remove('show');
+    }
+  });
+
+  // RHU information display functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('assignRhuForm');
+    const rhuSelect = document.getElementById('rhuSelect');
+    const rhuInfo = document.getElementById('rhuInfo');
+    const infoPopulation = document.getElementById('infoPopulation');
+    const infoDoctors = document.getElementById('infoDoctors');
+    const infoNurses = document.getElementById('infoNurses');
+    const infoFacilities = document.getElementById('infoFacilities');
+    const confirmRhuName = document.getElementById('confirmRhuName');
+    const confirmAssignRhuBtn = document.getElementById('confirmAssignRhuBtn');
+    const confirmModalElement = document.getElementById('assignRhuConfirmModal');
+    const confirmModal = confirmModalElement ? new bootstrap.Modal(confirmModalElement) : null;
+    const submitAssignBtn = form ? form.querySelector('button[type="submit"]') : null;
+
+    // Make RHU select searchable (search bar appears inside the opened dropdown)
+    if (rhuSelect && window.Choices) {
+      new Choices(rhuSelect, {
+        searchEnabled: true,
+        renderChoiceLimit: -1,
+        searchResultLimit: 9999,
+        shouldSort: false,
+        itemSelectText: '',
+        allowHTML: false,
+        placeholder: true,
+        placeholderValue: '-- Choose an RHU --',
+      });
+    }
+    
+    rhuSelect.addEventListener('change', function() {
+      const selectedOption = this.options[this.selectedIndex];
+      
+      if (selectedOption && selectedOption.value) {
+        // Get RHU data from data attributes
+        const population = selectedOption.dataset.population || 0;
+        const doctors = selectedOption.dataset.doctors || 0;
+        const nurses = selectedOption.dataset.nurses || 0;
+        const facilities = selectedOption.dataset.facilities || 'No information available';
+        
+        // Update display
+        infoPopulation.textContent = population.toLocaleString();
+        infoDoctors.textContent = doctors;
+        infoNurses.textContent = nurses;
+        infoFacilities.textContent = facilities;
+        
+        // Show RHU info with animation
+        rhuInfo.style.display = 'block';
+        
+        // Add fade-in animation
+        rhuInfo.style.opacity = '0';
+        
+        setTimeout(() => {
+          rhuInfo.style.transition = 'opacity 0.5s ease';
+          rhuInfo.style.opacity = '1';
+        }, 10);
+      } else {
+        // Hide RHU info if no RHU selected
+        rhuInfo.style.display = 'none';
+      }
+    });
+
+    // Add fade-in animation to cards on load
+    const cards = document.querySelectorAll('.card, .patient-info-card, .rhu-info-card');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(15px)';
+      
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, index * 100);
+    });
+
+    if (form && rhuSelect) {
+      form.addEventListener('submit', function(event) {
+        if (!rhuSelect.value) {
+          event.preventDefault();
+          rhuSelect.focus();
+          return;
+        }
+
+        event.preventDefault();
+
+        const selectedOption = rhuSelect.options[rhuSelect.selectedIndex];
+        const rhuName = selectedOption && selectedOption.value
+          ? selectedOption.textContent.trim()
+          : 'the selected RHU';
+
+        if (confirmRhuName) {
+          confirmRhuName.textContent = rhuName;
+        }
+
+        if (confirmModal) {
+          confirmModal.show();
+        }
+      });
+    }
+
+    if (confirmAssignRhuBtn && form) {
+      confirmAssignRhuBtn.addEventListener('click', async function() {
+        const selectedOption = rhuSelect.options[rhuSelect.selectedIndex];
+        const rhuName = selectedOption && selectedOption.value
+          ? selectedOption.textContent.trim()
+          : 'selected RHU';
+
+        const originalConfirmText = confirmAssignRhuBtn.innerHTML;
+        const originalSubmitText = submitAssignBtn ? submitAssignBtn.innerHTML : '';
+
+        confirmAssignRhuBtn.disabled = true;
+        confirmAssignRhuBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Assigning...';
+        if (submitAssignBtn) {
+          submitAssignBtn.disabled = true;
+          submitAssignBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Assigning...';
+        }
+
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new FormData(form)
+          });
+
+          const data = await response.json();
+          if (!response.ok || !data.success) {
+            alert(data.message || 'Failed to assign RHU.');
+            return;
+          }
+
+          if (confirmModal) {
+            confirmModal.hide();
+          }
+
+          showSuccessModal(rhuName, data.redirect_url);
+        } catch (error) {
+          console.error('Error assigning RHU:', error);
+          alert('Failed to assign RHU. Please try again.');
+        } finally {
+          confirmAssignRhuBtn.disabled = false;
+          confirmAssignRhuBtn.innerHTML = originalConfirmText;
+          if (submitAssignBtn) {
+            submitAssignBtn.disabled = false;
+            submitAssignBtn.innerHTML = originalSubmitText;
+          }
+        }
+      });
+    }
+  });
+
+  // Success Modal Functions
+  function showSuccessModal(rhuName, redirectUrl) {
+      const modal = document.getElementById('successModal');
+      // Update modal message with RHU name
+      const modalMessage = modal.querySelector('p');
+      modalMessage.textContent = `Patient has been successfully assigned to ${rhuName}.`;
+      if (redirectUrl) {
+        modal.setAttribute('data-redirect-url', redirectUrl);
+      }
+      
+      modal.classList.add('show');
+      
+      // Auto-close after 3 seconds and redirect
+      setTimeout(closeSuccessModal, 3000);
+  }
+  
+  function closeSuccessModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.remove('show');
+      
+      // Redirect to discharged patients page
+      const redirectUrl = modal.getAttribute('data-redirect-url') || "{{ url_for('hospital_discharged_patients', hospital_id=hospital_id, embed=1) if embed_mode else url_for('hospital_discharged_patients', hospital_id=hospital_id) }}";
+      window.location.href = redirectUrl;
+  }
+</script>
+</body>
+</html>

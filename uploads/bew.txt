@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Referral | LGU Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #ecf0f1;
+            --border-color: #dee2e6;
+            --success-color: #27ae60;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7f9;
+            margin: 0;
+            padding: 0;
+            color: var(--dark-text);
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 280px;
+            background: var(--primary-color);
+            color: white;
+            z-index: 1000;
+            padding: 0;
+            transition: all 0.3s ease;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+        
+        .sidebar-header h3 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .sidebar-header span {
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 10px 0;
+            margin: 0;
+        }
+        
+        .nav-item {
+            margin: 5px 0;
+        }
+        
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 15px;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-item a:hover, .nav-item a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .nav-item a i {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        
+        /* Main Content */
+        .main {
+            margin-left: 280px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .form-header h2 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .notification-badge {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+        
+        .profile-dropdown {
+            position: relative;
+        }
+        
+        .profile-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        .profile-dropdown-toggle:hover {
+            background: var(--light-bg);
+        }
+        
+        .profile-img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .fs-12 {
+            font-size: 12px;
+        }
+        
+        .profile-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 250px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 10px 0;
+            display: none;
+        }
+        
+        .profile-dropdown-header {
+            padding: 10px 15px;
+            font-size: 12px;
+            color: #6c757d;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .profile-dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 5px 0;
+        }
+        
+        .profile-dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            color: var(--dark-text);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .profile-dropdown-item:hover {
+            background: var(--light-bg);
+        }
+        
+        .profile-dropdown-item i {
+            margin-right: 10px;
+            width: 18px;
+            text-align: center;
+        }
+        
+        .profile-dropdown-footer {
+            padding: 10px 15px;
+            font-size: 11px;
+            color: #6c757d;
+            text-align: center;
+        }
+        
+        /* Form Styles */
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: var(--accent-color);
+        }
+        
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--dark-text);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 6px;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .checkbox-group {
+            background: var(--light-bg);
+            padding: 15px;
+            border-radius: 6px;
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+            background: var(--light-bg);
+        }
+        
+        .file-upload:hover {
+            border-color: var(--secondary-color);
+        }
+        
+        .file-upload-input {
+            display: none;
+        }
+        
+        .file-upload-label {
+            cursor: pointer;
+        }
+        
+        .file-upload-label i {
+            font-size: 40px;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-preview {
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .btn-submit {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background: #219653;
+            transform: translateY(-2px);
+        }
+        
+        /* Multi-step form styles */
+        .form-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .form-progress::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 4px;
+            background: var(--secondary-color);
+            z-index: 2;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-step {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .progress-step-button {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 600;
+            color: var(--dark-text);
+            transition: all 0.3s;
+        }
+        
+        .progress-step.active .progress-step-button {
+            border-color: var(--secondary-color);
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .progress-step.completed .progress-step-button {
+            border-color: var(--success-color);
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .progress-step-label {
+            font-size: 13px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .progress-step.active .progress-step-label {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .btn-nav {
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-prev {
+            background: white;
+            color: var(--dark-text);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-prev:hover {
+            background: var(--light-bg);
+        }
+        
+        .btn-next {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+        }
+        
+        .btn-next:hover {
+            background: #2980b9;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .sidebar-header div,
+            .nav-item span {
+                display: none;
+            }
+            
+            .nav-item a {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .nav-item a i {
+                margin-right: 0;
+            }
+            
+            .main {
+                margin-left: 80px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                padding: 0;
+            }
+            
+            .main {
+                margin-left: 0;
+            }
+            
+            .form-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .user-menu {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar with updated colors -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://i.ibb.co/tDkpp7Z/pho-logo.png" alt="LGU Logo">
+            <div>
+                <h3>LGU Encoder</h3>
+                <span>Administrator</span>
+            </div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('lgu_dashboard', lgu_id=current_user.lgu_id) }}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('referral_form') }}" class="nav-link active">
+                    <i class="bi bi-file-earmark-plus"></i>
+                    <span>Submit Referral</span>
+                </a>
+            </li>
+            <li class="nav-item"> 
+                <a href="{{ url_for('lgu_my_referrals') }}" class="nav-link">
+                    <i class="bi bi-folder"></i>
+                    <span>My Referrals</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class="bi bi-question-circle"></i>
+                    <span>Help Center</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('logout') }}" class="nav-link">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main">
+        <div class="form-header">
+            <h2><i class="bi bi-file-earmark-medical me-2"></i> Patient Referral Form</h2>
+            <div class="user-menu">
+                <div class="notification-badge">
+                    <i class="bi bi-bell" style="font-size: 1.25rem;"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="profile-dropdown">
+                    <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown()">
+                        <img src="https://i.ibb.co/tDkpp7Z/pho-logo.png" alt="Profile" class="profile-img">
+                        <span class="d-none d-sm-inline">LGU Admin</span>
+                        <i class="bi bi-caret-down-fill fs-12"></i>
+                    </div>
+                    <div class="profile-dropdown-menu" id="profileDropdown">
+                        <div class="profile-dropdown-header">Signed in as</div>
+                        <div class="px-3 mb-2"><strong>LGU Admin</strong></div>
+                        <div class="profile-dropdown-divider"></div>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="bi bi-person"></i> My Profile
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="bi bi-question-circle"></i> Help Center
+                        </a>
+                        <div class="profile-dropdown-divider"></div>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="bi bi-box-arrow-left"></i> Sign Out
+                        </a>
+                        <div class="profile-dropdown-divider"></div>
+                        <div class="profile-dropdown-footer">
+                            LGU Dashboard v1.0.0
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="form-progress">
+            <div class="progress-bar" id="formProgressBar"></div>
+            <div class="progress-step active" data-step="1">
+                <div class="progress-step-button">1</div>
+                <div class="progress-step-label">Navigator & Patient</div>
+            </div>
+            <div class="progress-step" data-step="2">
+                <div class="progress-step-button">2</div>
+                <div class="progress-step-label">Chief Complaint</div>
+            </div>
+            <div class="progress-step" data-step="3">
+                <div class="progress-step-button">3</div>
+                <div class="progress-step-label">History of Illness</div>
+            </div>
+            <div class="progress-step" data-step="4">
+                <div class="progress-step-button">4</div>
+                <div class="progress-step-label">Diagnosis</div>
+            </div>
+            <div class="progress-step" data-step="5">
+                <div class="progress-step-button">5</div>
+                <div class="progress-step-label">Health Details</div>
+            </div>
+            <div class="progress-step" data-step="6">
+                <div class="progress-step-button">6</div>
+                <div class="progress-step-label">Vital Signs</div>
+            </div>
+            <div class="progress-step" data-step="7">
+                <div class="progress-step-button">7</div>
+                <div class="progress-step-label">Urgent Case</div>
+            </div>
+            <div class="progress-step" data-step="8">
+                <div class="progress-step-button">8</div>
+                <div class="progress-step-label">Consciousness</div>
+            </div>
+            <div class="progress-step" data-step="9">
+                <div class="progress-step-button">9</div>
+                <div class="progress-step-label">Skin/Extremities</div>
+            </div>
+            <div class="progress-step" data-step="10">
+                <div class="progress-step-button">10</div>
+                <div class="progress-step-label">Physician Rec</div>
+            </div>
+            <div class="progress-step" data-step="11">
+                <div class="progress-step-button">11</div>
+                <div class="progress-step-label">Attachments</div>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="referralForm">
+            <!-- Step 1: Navigator and Patient Information -->
+            <div class="form-step active" id="step1">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-person-lines-fill me-2"></i>Navigator and Patient Information</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="patient_surname" class="form-label required-field">Surname</label>
+                            <input name="patient_surname" class="form-control" id="patient_surname" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="patient_firstname" class="form-label required-field">First Name</label>
+                            <input name="patient_firstname" class="form-control" id="patient_firstname" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="patient_middlename" class="form-label">Middle Name</label>
+                            <input name="patient_middlename" class="form-control" id="patient_middlename">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="birthdate" class="form-label">Birthdate</label>
+                            <input name="birthdate" type="date" class="form-control" id="birthdate">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="civil_status" class="form-label">Civil Status</label>
+                            <select name="civil_status" class="form-select" id="civil_status">
+                                <option value="" selected disabled>Select status</option>
+                                <option value="Single">Single</option>
+                                <option value="Married">Married</option>
+                                <option value="Widowed">Widowed</option>
+                                <option value="Separated">Separated</option>
+                                <option value="Divorced">Divorced</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="education" class="form-label">Education</label>
+                            <select name="education" class="form-select" id="education">
+                                <option value="" selected disabled>Select education level</option>
+                                <option value="None">None</option>
+                                <option value="Elementary">Elementary</option>
+                                <option value="High School">High School</option>
+                                <option value="Vocational">Vocational</option>
+                                <option value="College">College</option>
+                                <option value="Postgraduate">Postgraduate</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="occupation" class="form-label">Occupation</label>
+                            <input name="occupation" class="form-control" id="occupation">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label for="house_no" class="form-label">House No./Lot/Bldg.</label>
+                            <input name="house_no" class="form-control" id="house_no">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="street" class="form-label">Street</label>
+                            <input name="street" class="form-control" id="street">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="barangay" class="form-label">Barangay</label>
+                            <input name="barangay" class="form-control" id="barangay">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="city_municipality" class="form-label">City/Municipality</label>
+                            <input name="city_municipality" class="form-control" id="city_municipality">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="province" class="form-label">Province</label>
+                            <input name="province" class="form-control" id="province" value="Laguna" readonly>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="patient_contact" class="form-label">Patient Contact No.</label>
+                            <input name="patient_contact" class="form-control" id="patient_contact">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Special Categories</label>
+                            <div class="checkbox-group">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="pwd" value="PWD" id="pwd">
+                                    <label class="form-check-label" for="pwd">PWD</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="osca" value="OSCA" id="osca">
+                                    <label class="form-check-label" for="osca">OSCA</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="indigent" value="INDIGENT" id="indigent">
+                                    <label class="form-check-label" for="indigent">INDIGENT</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="solo" value="SOLO" id="solo">
+                                    <label class="form-check-label" for="solo">SOLO</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="source_info_name" class="form-label">Source of Info Name</label>
+                            <input name="source_info_name" class="form-control" id="source_info_name">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="relationship" class="form-label">Relationship</label>
+                            <input name="relationship" class="form-control" id="relationship">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" disabled>
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="2">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Chief Complaint -->
+            <div class="form-step" id="step2">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-chat-square-text me-2"></i>Chief Complaint</h5>
+                    <div class="mb-3">
+                        <label for="chief_complaint" class="form-label required-field">Primary Reason for Referral</label>
+                        <textarea name="chief_complaint" class="form-control" id="chief_complaint" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="complaint_duration" class="form-label">Duration of Complaint</label>
+                        <input name="complaint_duration" class="form-control" id="complaint_duration" placeholder="e.g., 3 days, 2 weeks, etc.">
+                    </div>
+                </div>
+                
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="1">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="3">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: History of Present Illness -->
+            <div class="form-step" id="step3">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-clipboard2-pulse me-2"></i>History of Present Illness</h5>
+                    <div class="mb-3">
+                        <label for="history_illness" class="form-label required-field">Detailed History of Illness</label>
+                        <textarea name="history_illness" class="form-control" id="history_illness" rows="5" required placeholder="Include onset, progression, associated symptoms, treatments tried, etc."></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="past_medical_history" class="form-label">Past Medical History</label>
+                            <textarea name="past_medical_history" class="form-control" id="past_medical_history" rows="3" placeholder="Previous illnesses, hospitalizations, surgeries"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="family_history" class="form-label">Family Medical History</label>
+                            <textarea name="family_history" class="form-control" id="family_history" rows="3" placeholder="Relevant family medical conditions"></textarea>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label for="medications" class="form-label">Current Medications</label>
+                            <textarea name="medications" class="form-control" id="medications" rows="2" placeholder="List of current medications with dosages"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="allergies" class="form-label">Allergies</label>
+                            <textarea name="allergies" class="form-control" id="allergies" rows="2" placeholder="Drug, food, or other allergies"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="2">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="4">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Diagnosis -->
+            <div class="form-step" id="step4">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-file-medical me-2"></i>Diagnosis</h5>
+                    <div class="mb-3">
+                        <label for="primary_diagnosis" class="form-label required-field">Primary Diagnosis</label>
+                        <input name="primary_diagnosis" class="form-control mb-2" id="primary_diagnosis" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="secondary_diagnosis" class="form-label">Secondary Diagnosis</label>
+                        <input name="secondary_diagnosis" class="form-control mb-2" id="secondary_diagnosis">
+                    </div>
+                    <div class="mb-3">
+                        <label for="icd_code" class="form-label">ICD-10 Code (if available)</label>
+                        <input name="icd_code" class="form-control" id="icd_code" placeholder="e.g., J18.9">
+                    </div>
+                    <div class="mb-3">
+                        <label for="clinical_findings" class="form-label">Clinical Findings</label>
+                        <textarea name="clinical_findings" class="form-control" id="clinical_findings" rows="3" placeholder="Physical examination findings, lab results, etc."></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="3">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="5">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 5: Health Details -->
+            <div class="form-step" id="step5">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-heart-pulse me-2"></i>Health Details</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="philhealth" class="form-label">PhilHealth ID</label>
+                            <input name="philhealth" class="form-control mb-2" id="philhealth">
+                            <div class="checkbox-group">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="contribution_status" value="Contributor" id="contributor">
+                                    <label class="form-check-label" for="contributor">Contributor</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="contribution_status" value="Dependant" id="dependant">
+                                    <label class="form-check-label" for="dependant">Dependant</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="contribution_status" value="Other" id="other_philhealth">
+                                    <label class="form-check-label" for="other_philhealth">Other</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="other_insurance" class="form-label">Other Insurance</label>
+                            <input name="other_insurance" class="form-control mb-2" id="other_insurance">
+                            <div class="checkbox-group">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="insurance_status" value="Contributor" id="contributor2">
+                                    <label class="form-check-label" for="contributor2">Contributor</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="insurance_status" value="Dependant" id="dependant2">
+                                    <label class="form-check-label" for="dependant2">Dependant</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="insurance_status" value="Other" id="other_insurance2">
+                                    <label class="form-check-label" for="other_insurance2">Other</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="4">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="6">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 6: Vital Signs -->
+            <div class="form-step" id="step6">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-activity me-2"></i>Vital Signs</h5>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="blood_pressure" class="form-label">Blood Pressure</label>
+                            <input name="blood_pressure" class="form-control" id="blood_pressure" placeholder="e.g., 120/80">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="heart_rate" class="form-label">Heart Rate</label>
+                            <input name="heart_rate" class="form-control" id="heart_rate" placeholder="bpm">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="respiratory_rate" class="form-label">Respiratory Rate</label>
+                            <input name="respiratory_rate" class="form-control" id="respiratory_rate" placeholder="breaths/min">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="temperature" class="form-label">Temperature</label>
+                            <input name="temperature" class="form-control" id="temperature" placeholder="°C">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="oxygen_saturation" class="form-label">O2 Saturation</label>
+                            <input name="oxygen_saturation" class="form-control" id="oxygen_saturation" placeholder="% on room air">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="height" class="form-label">Height</label>
+                            <input name="height" class="form-control" id="height" placeholder="cm">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="weight" class="form-label">Weight</label>
+                            <input name="weight" class="form-control" id="weight" placeholder="kg">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="bmi" class="form-label">BMI</label>
+                            <input name="bmi" class="form-control" id="bmi" readonly>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="5">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="7">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 7: Urgent Case -->
+            <div class="form-step" id="step7">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-exclamation-triangle me-2"></i>Urgent Case</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Is this an urgent case?</label>
+                        <div class="checkbox-group">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="urgent_case" value="Yes" id="urgent_yes">
+                                <label class="form-check-label" for="urgent_yes">Yes</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="urgent_case" value="No" id="urgent_no">
+                                <label class="form-check-label" for="urgent_no">No</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="urgent_notes" class="form-label">Notes / Remarks</label>
+                        <textarea name="urgent_notes" class="form-control" id="urgent_notes" rows="3"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="6">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="8">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 8: Level of Consciousness -->
+            <div class="form-step" id="step8">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-eye me-2"></i>Level of Consciousness</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Patient Consciousness</label>
+                        <select name="consciousness" class="form-select" id="consciousness">
+                            <option value="" selected disabled>Select level</option>
+                            <option value="Alert">Alert</option>
+                            <option value="Drowsy">Drowsy</option>
+                            <option value="Stupor">Stupor</option>
+                            <option value="Coma">Coma</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="consciousness_notes" class="form-label">Additional Notes</label>
+                        <textarea name="consciousness_notes" class="form-control" id="consciousness_notes" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="7">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="9">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 9: Skin / Extremities -->
+            <div class="form-step" id="step9">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-hand-index me-2"></i>Skin / Extremities</h5>
+                    <div class="mb-3">
+                        <label for="skin_findings" class="form-label">Skin Findings</label>
+                        <textarea name="skin_findings" class="form-control" id="skin_findings" rows="3" placeholder="Rashes, lesions, cyanosis, etc."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="extremities_findings" class="form-label">Extremities Findings</label>
+                        <textarea name="extremities_findings" class="form-control" id="extremities_findings" rows="3" placeholder="Edema, deformities, mobility issues, etc."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="8">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="10">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 10: Physician Recommendation -->
+            <div class="form-step" id="step10">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-journal-check me-2"></i>Physician Recommendation & Setup Required</h5>
+                    <div class="mb-3">
+                        <label for="physician_recommendation" class="form-label required-field">Recommendation</label>
+                        <textarea name="physician_recommendation" class="form-control" id="physician_recommendation" rows="4" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="setup_required" class="form-label">Setup Required / Instructions</label>
+                        <textarea name="setup_required" class="form-control" id="setup_required" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="9">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-nav btn-next" data-next="11">
+                        Next <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 11: Attachments -->
+            <div class="form-step" id="step11">
+                <div class="form-card">
+                    <h5 class="section-title"><i class="bi bi-paperclip me-2"></i>Attachments</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Upload Supporting Documents</label>
+                        <div class="file-upload">
+                            <label class="file-upload-label" for="attachments">
+                                <i class="bi bi-cloud-arrow-up-fill"></i>
+                                <div>Click or Drag files to upload</div>
+                            </label>
+                            <input type="file" class="file-upload-input" name="attachments[]" id="attachments" multiple>
+                            <div class="file-upload-preview" id="filePreview"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-nav btn-prev" data-prev="10">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                    <button type="submit" class="btn btn-submit">
+                        Submit <i class="bi bi-check2-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Profile dropdown toggle
+        function toggleProfileDropdown() {
+            const menu = document.getElementById('profileDropdown');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Multi-step form navigation
+        const formSteps = document.querySelectorAll('.form-step');
+        const nextBtns = document.querySelectorAll('.btn-next');
+        const prevBtns = document.querySelectorAll('.btn-prev');
+        const progressSteps = document.querySelectorAll('.progress-step');
+        const progressBar = document.getElementById('formProgressBar');
+
+        let currentStep = 0;
+
+        function updateFormSteps() {
+            formSteps.forEach((step, index) => {
+                step.classList.toggle('active', index === currentStep);
+            });
+            progressSteps.forEach((step, index) => {
+                step.classList.toggle('active', index === currentStep);
+                step.classList.toggle('completed', index < currentStep);
+            });
+            const progressPercent = (currentStep) / (formSteps.length - 1) * 100;
+            progressBar.style.width = progressPercent + '%';
+        }
+
+        nextBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const next = parseInt(btn.getAttribute('data-next')) - 1;
+                if(next >= 0 && next < formSteps.length) {
+                    currentStep = next;
+                    updateFormSteps();
+                }
+            });
+        });
+
+        prevBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const prev = parseInt(btn.getAttribute('data-prev')) - 1;
+                if(prev >= 0) {
+                    currentStep = prev;
+                    updateFormSteps();
+                }
+            });
+        });
+
+        updateFormSteps();
+
+        // File upload preview
+        const fileInput = document.getElementById('attachments');
+        const filePreview = document.getElementById('filePreview');
+
+        fileInput.addEventListener('change', () => {
+            filePreview.innerHTML = '';
+            Array.from(fileInput.files).forEach(file => {
+                const div = document.createElement('div');
+                div.textContent = file.name;
+                filePreview.appendChild(div);
+            });
+        });
+
+        // BMI calculation
+        const heightInput = document.getElementById('height');
+        const weightInput = document.getElementById('weight');
+        const bmiInput = document.getElementById('bmi');
+
+        function calculateBMI() {
+            const height = parseFloat(heightInput.value);
+            const weight = parseFloat(weightInput.value);
+            if(height > 0 && weight > 0) {
+                const bmi = weight / ((height/100) ** 2);
+                bmiInput.value = bmi.toFixed(2);
+            } else {
+                bmiInput.value = '';
+            }
+        }
+
+        heightInput.addEventListener('input', calculateBMI);
+        weightInput.addEventListener('input', calculateBMI);
+    </script>
+</body>
+</html>

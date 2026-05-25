@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RHU My Referrals - {{ rhu if rhu else "RHU" }}</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #4a6fa5;
+      --primary-light: #e8f2ff;
+      --primary-gradient: linear-gradient(135deg, #4a6fa5 0%, #6e8cc0 100%);
+      --secondary: #6e84a3;
+      --success: #00d97e;
+      --info: #39afd1;
+      --warning: #f6c343;
+      --danger: #e63757;
+      --purple: #9c6bde;
+      --light: #f9fbfd;
+      --dark: #12263f;
+      --gray: #6e84a3;
+      --sidebar-width: 280px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+      
+      --rhu-primary: #4a6fa5;
+      --rhu-secondary: #3a5a8c;
+      --rhu-accent: #6e8cc0;
+      --rhu-light: #e8f2ff;
+      --rhu-dark: #1a365d;
+      --rhu-danger: #e63757;
+      --rhu-warning: #f6c343;
+      --rhu-success: #00d97e;
+      --rhu-info: #39afd1;
+      --rhu-purple: #9c6bde;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      color: #334155;
+      overflow-x: hidden;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Enhanced Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--rhu-dark) 0%, var(--rhu-primary) 100%);
+      color: white;
+      padding: 2rem 0;
+      box-shadow: var(--shadow-xl);
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header .rhu-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--rhu-primary);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-header h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin: 0.2rem 1rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      transition: var(--transition);
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: white;
+      transform: translateX(-10px);
+      transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding-left: 1.2rem;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      transform: translateX(0);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex-grow: 1;
+      background: linear-gradient(135deg, #f5f7fb 0%, #eef2f7 100%);
+      padding: 1.5rem;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+    }
+
+    /* Enhanced Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .topbar h2 {
+      font-weight: 700;
+      color: var(--rhu-dark);
+      margin: 0;
+      font-size: 1.6rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-subtitle {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Enhanced Profile Dropdown */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 14px 6px 10px;
+      border-radius: 12px;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .profile-dropdown-toggle:hover {
+      background: var(--rhu-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background: white;
+      min-width: 240px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0.8rem 0;
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .profile-dropdown-menu.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-dropdown-item {
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .profile-dropdown-item:hover {
+      background: #f8fafc;
+      padding-left: 1.5rem;
+    }
+
+    .profile-dropdown-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+      margin: 0.4rem 1.2rem;
+    }
+
+    /* Enhanced Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      height: 100%;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+      background: white;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 1.2rem 1.5rem;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--rhu-dark);
+      font-size: 1rem;
+    }
+
+    .card-title i {
+      font-size: 1.1rem;
+      color: var(--rhu-primary);
+    }
+
+    .card-body {
+      padding: 1.2rem 1.5rem;
+    }
+
+    /* Enhanced Filter Container */
+    .filter-container {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      transition: var(--transition);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .filter-container:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .filter-title {
+      font-weight: 600;
+      color: var(--rhu-dark);
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .filter-btn {
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: var(--transition);
+      border: none;
+      color: white;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .filter-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .filter-btn.active {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      border: 2px solid white;
+    }
+
+    .filter-btn i {
+      margin-right: 8px;
+      font-size: 1.1rem;
+    }
+
+    /* Filter button colors */
+    .btn-active { 
+      background: linear-gradient(135deg, var(--rhu-primary) 0%, var(--rhu-accent) 100%);
+    }
+    .btn-assigned { 
+      background: linear-gradient(135deg, var(--dark) 0%, #2a4365 100%);
+    }
+    .btn-successful { 
+      background: linear-gradient(135deg, var(--rhu-success) 0%, #33e69a 100%);
+    }
+    .btn-failed { 
+      background: linear-gradient(135deg, var(--rhu-danger) 0%, #ff6b6b 100%);
+    }
+    .btn-returned { 
+      background: linear-gradient(135deg, var(--rhu-purple) 0%, #b79aeb 100%);
+    }
+    .btn-all { 
+      background: linear-gradient(135deg, #6c757d 0%, #8e99a5 100%);
+    }
+
+    /* Enhanced Search Container */
+    .search-container {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      transition: var(--transition);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .search-container:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      background: #f8fafc;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--rhu-primary);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+    }
+
+    .search-btn {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0 1.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(74, 111, 165, 0.2);
+    }
+
+    /* Enhanced Table Styling */
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .table {
+      margin-bottom: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .table thead {
+      background: linear-gradient(135deg, var(--rhu-dark) 0%, var(--rhu-primary) 100%);
+      color: white;
+    }
+
+    .table th {
+      padding: 1rem;
+      font-weight: 600;
+      border: none;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .table td {
+      padding: 1rem;
+      vertical-align: middle;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.9rem;
+    }
+
+    .table tbody tr {
+      transition: var(--transition);
+    }
+
+    .table tbody tr:hover {
+      background-color: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    /* Enhanced Status Badges */
+    .status-badge {
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+      text-align: center;
+      min-width: 100px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .bg-primary { background: linear-gradient(135deg, var(--rhu-primary) 0%, var(--rhu-accent) 100%) !important; }
+    .bg-warning { background: linear-gradient(135deg, var(--rhu-warning) 0%, #f8d568 100%) !important; color: #000 !important; }
+    .bg-secondary { background: linear-gradient(135deg, var(--secondary) 0%, #8a9bb9 100%) !important; }
+    .bg-dark { background: linear-gradient(135deg, var(--dark) 0%, #2a4365 100%) !important; }
+    .bg-success { background: linear-gradient(135deg, var(--rhu-success) 0%, #33e69a 100%) !important; }
+    .bg-danger { background: linear-gradient(135deg, var(--rhu-danger) 0%, #ff6b6b 100%) !important; }
+    .bg-returned { background: linear-gradient(135deg, var(--rhu-purple) 0%, #b79aeb 100%) !important; color: white !important; }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .btn-outline-primary {
+      border: 1px solid var(--rhu-primary);
+      color: var(--rhu-primary);
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--rhu-primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(74, 111, 165, 0.2);
+    }
+
+    .btn-outline-success {
+      border: 1px solid var(--rhu-success);
+      color: var(--rhu-success);
+    }
+
+    .btn-outline-success:hover {
+      background: var(--rhu-success);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 217, 126, 0.2);
+    }
+
+    .btn-outline-danger {
+      border: 1px solid var(--rhu-danger);
+      color: var(--rhu-danger);
+    }
+
+    .btn-outline-danger:hover {
+      background: var(--rhu-danger);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(230, 55, 87, 0.2);
+    }
+
+    /* Referrer type indicator */
+    .referrer-type {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Mobile Sidebar Toggle */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 1100;
+      background: var(--primary-gradient);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .sidebar-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* View Referral Modal Styles */
+    .referral-detail-section {
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      background: white;
+    }
+
+    .referral-detail-section h5 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.5rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    .patient-info-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 1rem;
+    }
+
+    .patient-avatar {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .patient-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .patient-id {
+      color: var(--secondary);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .priority-badge {
+      padding: 0.4em 0.8em;
+      font-size: 0.75em;
+      font-weight: 700;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .priority-good {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+    
+    .priority-serious {
+      background-color: #fff3e0;
+      color: #ef6c00;
+      border: 1px solid #ffe0b2;
+    }
+    
+    .priority-critical {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .filter-btn {
+        min-width: 110px;
+        padding: 0.7rem 1.2rem;
+      }
+    }
+    
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      
+      .main {
+        margin-left: 0;
+        padding: 1.2rem;
+      }
+      
+      .sidebar-toggle {
+        display: block;
+      }
+      
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      
+      .filter-buttons {
+        justify-content: center;
+      }
+      
+      .search-form {
+        flex-direction: column;
+      }
+      
+      .search-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.75rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .main {
+        padding: 1rem;
+      }
+      
+      .filter-btn {
+        min-width: 100px;
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .action-buttons .btn {
+        width: 100%;
+        margin-bottom: 0.25rem;
+      }
+      
+      .status-badge {
+        min-width: 80px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .filter-btn {
+        min-width: calc(50% - 0.4rem);
+      }
+      
+      .notification-dropdown {
+        position: fixed;
+        top: 70px !important;
+        right: 0.8rem !important;
+        left: 0.8rem !important;
+        max-width: calc(100% - 1.6rem);
+      }
+      
+      .profile-dropdown-menu {
+        position: fixed;
+        top: 70px !important;
+        right: 0.8rem !important;
+        left: 0.8rem !important;
+        max-width: calc(100% - 1.6rem);
+      }
+    }
+
+    /* Enhanced Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.2);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    /* Loading Animation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    /* Real-time indicator */
+    .real-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      background: var(--rhu-success);
+      color: white;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Print layout base styles (kept outside @media print so JS can measure/scale reliably) */
+    #printArea {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 198mm; /* A4 width (210mm) minus 6mm margins each side */
+      min-height: 285mm; /* A4 height (297mm) minus 6mm margins each side */
+      padding: 0;
+      margin: 0;
+      background: #fff;
+      color: #000;
+      font-size: 9.5px;
+      line-height: 1.08;
+      font-family: Inter, Poppins, Arial, sans-serif;
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    #printArea .print-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; width:100%; }
+    #printArea .print-header .print-title { flex:1; text-align:center; margin:0; line-height:1; }
+    #printArea .print-header .logo { width: 160px; height: 160px; max-width:160px; max-height:160px; display:block; object-fit:contain; flex: 0 0 160px; }
+    #printArea .print-header .logo-left { margin-right: 8px; margin-left:2px; width:92px; height:92px; flex: 0 0 92px; }
+    #printArea .print-header .logo-right { margin-left: 8px; margin-right:2px; width:160px; height:160px; flex: 0 0 160px; }
+    #printArea .print-title { flex:1; text-align:center; font-weight:700; font-size:15px; line-height:1.02; }
+    #printArea .print-title .line-small { font-size:11px; font-weight:600; }
+    #printArea .print-title .line-large { font-size:16px; font-weight:800; margin-top:4px; }
+
+    #printArea hr.print-hr { border: none; border-top: 2px solid #000; margin: 6px 0 8px; }
+
+    #printArea .pf-form { width: 100%; }
+    #printArea .pf-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    #printArea .pf-line {
+      border: 1px solid #111;
+      border-radius: 8px;
+      padding: 5px 8px;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #printArea .pf-line .pf-label { font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .2px; }
+    #printArea .pf-line .pf-value { flex: 1; text-align: left; border-bottom: 1px solid #777; min-height: 14px; }
+
+    /* Allow content to flow naturally to reduce blank gaps */
+    #printArea .pf-section { margin: 6px 0 8px; break-inside: auto; page-break-inside: auto; }
+    #printArea .pf-section-title {
+      padding: 0 2px 6px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      font-size: 10px;
+      border-bottom: 2px solid #111;
+    }
+    #printArea .pf-box { border: 1px solid #111; border-radius: 10px; padding: 8px; }
+
+    #printArea .pf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+    #printArea .pf-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 10px; }
+    #printArea .pf-field { border-bottom: 1px dashed #777; padding-bottom: 3px; min-height: 18px; }
+    #printArea .pf-field .pf-f-label { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; }
+    #printArea .pf-field .pf-f-value { font-size: 10px; white-space: pre-wrap; }
+
+    #printArea .pf-options { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 4px; }
+    #printArea .pf-opt { display: inline-flex; align-items: center; gap: 6px; }
+    #printArea .pf-boxmark { font-size: 12px; line-height: 1; width: 14px; display: inline-block; }
+    #printArea .pf-opt-label { font-size: 10px; }
+    #printArea .pf-note { font-size: 10px; white-space: pre-wrap; }
+
+    #printArea .pf-vitals { width: 100%; border-collapse: collapse; margin-top: 8px; border-radius: 10px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+    #printArea .pf-vitals th, #printArea .pf-vitals td { border: 1px solid #111; padding: 4px 6px; font-size: 9.5px; }
+    #printArea .pf-vitals th { text-transform: uppercase; font-weight: 900; letter-spacing: .3px; }
+
+    #printArea .pf-subtitle { margin-top: 2px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+
+    #printArea .print-table { width:100%; border-collapse: collapse; font-size: 11px; }
+    #printArea .print-table th, #printArea .print-table td { border: 1px solid #222; padding: 6px 8px; vertical-align: top; }
+    #printArea .print-table .label-col { width:30%; font-weight:700; }
+    #printArea .print-table .value-col { width:70%; }
+
+    /* Print styles - page + visibility rules */
+    @media print {
+      @page { size: A4 portrait; margin: 6mm; }
+
+      /* hide everything by default */
+      body * { visibility: hidden; }
+      /* show only the print area */
+      #printArea, #printArea * { visibility: visible; }
+
+      #printArea { width: 100%; min-height: auto; }
+
+      .no-print, .modal-footer, .btn { display:none !important; }
+
+      img { max-width:100%; height:auto; }
+    }
+    
+    /* Print button in modal */
+    .modal .btn-primary {
+      background: var(--primary-gradient);
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-weight: 500;
+    }
+    
+    .modal .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(74, 111, 165, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="rhu-logo">
+      <i class="fas fa-clinic-medical"></i>
+    </div>
+    <div>
+      <h3>RHU Portal</h3>
+      <span>{{ rhu if rhu else "RHU Management System" }}</span>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_dashboard') }}" class="nav-link" id="dashboard-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('referral_form') }}" class="nav-link" id="referral-form-link">
+        <i class="bi bi-file-earmark-plus"></i>
+        <span>Submit Referral</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_my_referrals') }}" class="nav-link active" id="my-referrals-link">
+        <i class="fas fa-file-medical"></i>
+        <span>My Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_discharged_patients') }}" class="nav-link" id="discharged-patients-link">
+        <i class="fas fa-user-check"></i>
+        <span>Discharged Patients</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_settings') }}" class="nav-link" id="settings-link">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_report') }}" class="nav-link" id="report-link">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Report</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Enhanced Topbar -->
+  <div class="topbar">
+    <div>
+      <h2>My Referrals</h2>
+      <p class="topbar-subtitle">
+        <i class="bi bi-folder me-1"></i>
+        Manage and track your patient referrals • 
+        <span class="fw-medium">{{ referrals|length if referrals else 0 }}</span> total referrals
+        <span class="real-time-badge ms-2">
+          <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+          Live Updates
+        </span>
+      </p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Enhanced Profile Dropdown -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+          <img src="{{ current_user.profile_picture if current_user and current_user.profile_picture else 'https://ui-avatars.com/api/?name=' ~ (current_user.first_name if current_user and current_user.first_name else 'User') ~ '+' ~ (current_user.last_name if current_user and current_user.last_name else '') ~ '&background=4a6fa5&color=ffffff&bold=true' }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" style="width: 56px; height: 56px; object-fit: cover; background: var(--primary-gradient) !important;">
+          <div class="d-none d-md-block">
+            <div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="x-small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <i class="bi bi-chevron-down text-muted"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header px-3 pt-2">
+            <div class="fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <div class="profile-dropdown-divider"></div>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+            <i class="bi bi-box-arrow-left"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-container fade-in-up" style="animation-delay: 0.3s">
+    <form class="search-form" id="searchForm">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search referrals by patient name, diagnosis, or status...">
+      <button type="submit" class="search-btn">
+        <i class="bi bi-search"></i> Search
+      </button>
+    </form> 
+  </div>
+
+  <!-- Enhanced Filter Buttons -->
+  <div class="filter-container fade-in-up" style="animation-delay: 0.4s">
+    <div class="filter-title"><i class="bi bi-funnel me-2"></i>Filter Referrals</div>
+    <div class="filter-buttons">
+      <a href="{{ url_for('rhu_my_referrals', status='active') }}" 
+        class="filter-btn btn-active {% if status == 'active' %}active{% endif %}">
+        <i class="bi bi-activity"></i> Active
+      </a>
+      <a href="{{ url_for('rhu_my_referrals', status='assigned') }}" 
+        class="filter-btn btn-assigned {% if status == 'assigned' %}active{% endif %}">
+        <i class="bi bi-person-check"></i> Assigned
+      </a>
+      <a href="{{ url_for('rhu_my_referrals', status='successful') }}" 
+        class="filter-btn btn-successful {% if status == 'successful' %}active{% endif %}">
+        <i class="bi bi-check-circle"></i> Successful
+      </a>
+      <a href="{{ url_for('rhu_my_referrals', status='failed') }}" 
+        class="filter-btn btn-failed {% if status == 'failed' %}active{% endif %}">
+        <i class="bi bi-x-circle"></i> Failed
+      </a>
+      <a href="{{ url_for('rhu_my_referrals', status='returned') }}" 
+        class="filter-btn btn-returned {% if status == 'returned' %}active{% endif %}">
+        <i class="bi bi-arrow-return-left"></i> Returned
+      </a>
+      <a href="{{ url_for('rhu_my_referrals', status='all') }}" 
+        class="filter-btn btn-all {% if not status or status == 'all' %}active{% endif %}">
+        <i class="bi bi-collection"></i> Show All
+      </a>
+    </div>
+  </div>
+
+  <!-- Referrals Table -->
+  <div class="card fade-in-up" style="animation-delay: 0.5s">
+    <div class="card-header">
+      <h5 class="card-title">
+        <i class="fas fa-file-medical"></i>
+        Patient Referrals
+        <span class="badge bg-primary ms-2" id="referralCount">{{ referrals|length if referrals else 0 }}</span>
+      </h5>
+      <div class="d-flex align-items-center gap-2">
+        <select id="sortByDate" class="form-select form-select-sm" style="width: 190px;" aria-label="Sort referrals by date">
+          <option value="date_desc" selected>Date: Newest first</option>
+          <option value="date_asc">Date: Oldest first</option>
+        </select>
+        <button class="btn btn-sm btn-outline-primary" onclick="refreshReferrals()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="referralsTable">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Patient Name</th>
+              <th>Referred By</th>
+              <th>Details</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in referrals %}
+            <tr>
+              <td class="text-muted small">P-{{ r.id }}</td>
+              <td class="fw-semibold">{{ r.patient_name }}</td>
+              <td>
+                {% if r.hospital_name %}
+                  {{ r.hospital_name }}
+                  <span class="referrer-type text-muted">Hospital</span>
+                {% else %}
+                  {{ r.user_name }}
+                  <span class="referrer-type text-muted">RHU User</span>
+                {% endif %}
+              </td>
+              <td class="text-muted small">{{ r.chief_complaint }} / {{ r.primary_diagnosis }}</td>
+              <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>
+                <span class="status-badge 
+                  {% if r.status == 'active' %} bg-primary text-white
+                  {% elif r.status == 'pending' %} bg-warning
+                  {% elif r.status == 'ongoing' %} bg-secondary
+                  {% elif r.status == 'assigned' %} bg-dark text-white
+                  {% elif r.status == 'successful' %} bg-success
+                  {% elif r.status == 'returned' %} bg-returned
+                  {% elif r.status in ['failed','cancelled'] %} bg-danger
+                  {% else %} bg-light text-dark {% endif %}">
+                  {{ 'Returned' if r.status == 'returned' else (r.status.replace('_',' ')|title if r.status else 'N/A') }}
+                </span>
+              </td>
+              <td class="text-center">
+                <div class="action-buttons">
+                  <!-- VIEW BUTTON - Available for all status -->
+                  <button type="button" class="btn btn-outline-primary btn-sm view-referral-btn"
+                    data-bs-toggle="modal" data-bs-target="#viewReferralModal"
+                    data-referral-id="{{ r.id }}"
+                    data-patient-name="{{ r.patient_name }}"
+                    data-patient-id="P-{{ r.id }}"
+                    data-age="{{ r.age if r.age else '45' }}"
+                    data-gender="{{ r.gender if r.gender else 'Male' }}"
+                    data-address="{{ r.patient_address if r.patient_address else '123 Main St, City' }}"
+                    data-contact="{{ r.contact if r.contact else '09123456789' }}"
+                    data-diagnosis="{{ r.chief_complaint }} / {{ r.primary_diagnosis }}"
+                    data-priority-level="{{ r.priority_level if r.priority_level else 'good' }}"
+                    data-referring-facility="{{ r.hospital_name if r.hospital_name else r.user_name }}"
+                    data-patient-location="{{ r.rhu_name if r.rhu_name else 'RHU' }}"
+                    data-created-at="{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}"
+                    data-status="{{ r.status }}"
+                    data-medical-history="{{ r.history_illness if r.history_illness else 'No detailed history provided' }}"
+                    data-allergies="{{ r.allergies if r.allergies else 'No known allergies' }}"
+                    data-medications="{{ r.medications if r.medications else 'No current medications' }}"
+                    data-vital-signs="{{ r.blood_pressure if r.blood_pressure else 'Not recorded' }} / {{ r.heart_rate if r.heart_rate else 'Not recorded' }} / {{ r.temperature if r.temperature else 'Not recorded' }}"
+                    data-bmi="{{ r.bmi if r.bmi else 'Not calculated' }}"
+                    data-philhealth="{{ r.philhealth if r.philhealth else 'Not provided' }}"
+                    data-urgent-case="{{ r.urgent_case if r.urgent_case else 'Not specified' }}"
+                    data-loc="{{ r.loc if r.loc else 'Alert and oriented' }}"
+                    data-skin-condition="{{ r.skin if r.skin else 'Normal' }}"
+                    data-recommendations="{{ r.recommendation if r.recommendation else 'None' }}"
+                    data-setup-required="{{ r.setup_required if r.setup_required else 'Not specified' }}"
+                    data-additional-notes="{{ r.additional_notes if r.additional_notes else 'None' }}"
+                    data-surname="{{ r.surname if r.surname else '' }}"
+                    data-first-name="{{ r.first_name if r.first_name else '' }}"
+                    data-middle-name="{{ r.middle_name if r.middle_name else '' }}"
+                    data-suffix-name="{{ r.suffix if r.suffix else '' }}"
+                    data-suffix-other="{{ r.suffix_other if r.suffix_other else '' }}"
+                    data-birthdate="{{ r.birthdate if r.birthdate else '' }}"
+                    data-civil-status="{{ r.civil_status if r.civil_status else '' }}"
+                    data-education="{{ r.education if r.education else '' }}"
+                    data-education-other="{{ r.education_other if r.education_other else '' }}"
+                    data-occupation="{{ r.occupation if r.occupation else '' }}"
+                    data-occupation-other="{{ r.occupation_other if r.occupation_other else '' }}"
+                    data-province="{{ r.province if r.province else '' }}"
+                    data-municipality="{{ r.municipality if r.municipality else '' }}"
+                    data-barangay="{{ r.barangay if r.barangay else '' }}"
+                    data-street-address="{{ r.street_address if r.street_address else '' }}"
+                    data-patient-contact="{{ r.patient_contact if r.patient_contact else '' }}"
+                    data-special-categories="{{ r.special_categories if r.special_categories else '' }}"
+                    data-source-info-name="{{ r.source_info_name if r.source_info_name else '' }}"
+                    data-relationship="{{ r.relationship if r.relationship else '' }}"
+                    data-complaint-duration="{{ r.complaint_duration if r.complaint_duration else '' }}"
+                    data-complaint-duration-other="{{ r.complaint_duration_other if r.complaint_duration_other else '' }}"
+                    data-primary-diagnosis="{{ r.primary_diagnosis if r.primary_diagnosis else '' }}"
+                    data-primary-diagnosis-other="{{ r.primary_diagnosis_other if r.primary_diagnosis_other else '' }}"
+                    data-secondary-diagnosis="{{ r.secondary_diagnosis if r.secondary_diagnosis else '' }}"
+                    data-secondary-diagnosis-other="{{ r.secondary_diagnosis_other if r.secondary_diagnosis_other else '' }}"
+                    data-philhealth="{{ r.philhealth if r.philhealth else '' }}"
+                    data-philhealth-status="{{ r.philhealth_status if r.philhealth_status else '' }}"
+                    data-philhealth-other="{{ r.philhealth_other if r.philhealth_other else '' }}"
+                    data-other-insurance="{{ r.other_insurance if r.other_insurance else '' }}"
+                    data-other-insurance-status="{{ r.insurance_status if r.insurance_status else '' }}"
+                    data-other-insurance-other="{{ r.other_insurance_other if r.other_insurance_other else '' }}"
+                    data-urgent-case="{{ r.urgent_case if r.urgent_case else '' }}"
+                    data-urgent-case-other="{{ r.urgent_case_other if r.urgent_case_other else '' }}"
+                    data-respiratory-rate="{{ r.respiratory_rate if r.respiratory_rate else '' }}"
+                    data-oxygen-saturation="{{ r.oxygen_saturation if r.oxygen_saturation else '' }}"
+                    data-height="{{ r.height if r.height else '' }}"
+                    data-weight="{{ r.weight if r.weight else '' }}"
+                    data-bmi="{{ r.bmi if r.bmi else '' }}"
+                    data-other-insurance="{{ r.other_insurance if r.other_insurance else '' }}"
+                    data-other-insurance-other="{{ r.other_insurance_other if r.other_insurance_other else '' }}"
+                    data-other-insurance-status="{{ r.insurance_status if r.insurance_status else '' }}"
+                    data-allergy-other="{{ r.allergy_other if r.allergy_other else '' }}"
+                    data-family-history="{{ r.family_history if r.family_history else '' }}"
+                    data-past-medical-history="{{ r.past_medical_history if r.past_medical_history else '' }}"
+                    data-past-medical-history-other="{{ r.past_medical_history_other if r.past_medical_history_other else '' }}"
+                    data-ward-specify="{{ r.ward_specify if r.ward_specify else '' }}"
+                    data-attachments="{{ r.attachments if r.attachments else '' }}"
+                    data-clinical-findings="{{ r.clinical_findings if r.clinical_findings else '' }}"
+                    data-extremities="{{ r.extremities if r.extremities else '' }}"
+                    data-extremities-other="{{ r.extremities_other if r.extremities_other else '' }}"
+                    data-icd-code="{{ r.icd_code if r.icd_code else '' }}"
+                    data-philhealth="{{ r.philhealth if r.philhealth else '' }}"
+                    data-philhealth-status="{{ r.philhealth_status if r.philhealth_status else '' }}"
+                    data-urgent-case-other="{{ r.urgent_case_other if r.urgent_case_other else '' }}"
+                    data-loc-other="{{ r.loc_other if r.loc_other else '' }}"
+                    data-recommendation-other="{{ r.recommendation_other if r.recommendation_other else '' }}"
+                    data-setup-required-other="{{ r.setup_required_other if r.setup_required_other else '' }}"
+                    data-referred-by="{{ r.referred_by if r.referred_by else r.user_name if r.user_name else '' }}"
+                    data-other-insurance-status="{{ r.insurance_status if r.insurance_status else '' }}"
+                    data-icd-code-display="{{ r.icd_code if r.icd_code else '' }}"
+                    data-chief-complaint="{{ r.chief_complaint if r.chief_complaint else '' }}"
+                    data-blood-pressure="{{ r.blood_pressure if r.blood_pressure else '' }}"
+                    data-heart-rate="{{ r.heart_rate if r.heart_rate else '' }}"
+                    data-temperature="{{ r.temperature if r.temperature else '' }}"
+                    data-history-illness="{{ r.history_illness if r.history_illness else '' }}"
+                    data-civil-status-other="{{ r.civil_status_other if r.civil_status_other else '' }}"
+                    data-complaint-duration-other="{{ r.complaint_duration_other if r.complaint_duration_other else '' }}"
+                    data-primary-diagnosis-other="{{ r.primary_diagnosis_other if r.primary_diagnosis_other else '' }}"
+                    data-secondary-diagnosis-other="{{ r.secondary_diagnosis_other if r.secondary_diagnosis_other else '' }}"
+                    data-allergy-other="{{ r.allergy_other if r.allergy_other else '' }}"
+                    data-recommendation="{{ r.recommendation if r.recommendation else '' }}"
+                    data-recommendation-other="{{ r.recommendation_other if r.recommendation_other else '' }}"
+                    data-skin="{{ r.skin if r.skin else '' }}">
+                    <i class="bi bi-eye"></i> View
+                  </button>
+                  
+                  <!-- ACTION BUTTONS BASED ON STATUS -->
+                  {% if r.status|lower == 'active' %}
+                    <a href="{{ url_for('rhu_assign_hospital', rhu_id=current_user.rhu_id, referral_id=r.id) }}" class="btn btn-outline-success btn-sm">Assign Hospital</a>
+                    <a href="{{ url_for('cancel_referral', id=r.id) }}" class="btn btn-outline-danger btn-sm">Cancel</a>
+                  {% elif r.status|lower == 'pending' %}
+                    <a href="{{ url_for('cancel_referral', id=r.id) }}" class="btn btn-outline-danger btn-sm">Cancel</a>
+                  {% elif r.status|lower == 'returned' %}
+                    <a href="{{ url_for('rhu_assign_hospital', rhu_id=current_user.rhu_id, referral_id=r.id) }}" class="btn btn-outline-success btn-sm">Assign Hospital</a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      {% if not referrals %}
+      <div class="text-center py-5">
+        <div class="mb-3">
+          <i class="bi bi-folder-x" style="font-size: 3rem; color: var(--rhu-light);"></i>
+        </div>
+        <h5 class="text-muted">No referrals found</h5>
+        <p class="text-muted mb-4">When you submit referrals, they will appear here.</p>
+        <a href="{{ url_for('referral_form') }}" class="btn btn-primary">
+          <i class="bi bi-file-earmark-plus me-2"></i>Submit First Referral
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    
+    {% if referrals and referrals|length > 10 %}
+    <div class="card-footer bg-transparent border-top">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="text-muted small">
+          Showing <span class="fw-medium">{{ referrals|length }}</span> referrals
+        </div>
+        <nav aria-label="Referral pagination">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item disabled">
+              <a class="page-link" href="#" tabindex="-1">Previous</a>
+            </li>
+            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            <li class="page-item">
+              <a class="page-link" href="#">Next</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- VIEW REFERRAL MODAL -->
+<div class="modal fade" id="viewReferralModal" tabindex="-1" aria-labelledby="viewReferralModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewReferralModalLabel">
+          <i class="bi bi-file-medical me-2"></i>Referral Details
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Patient Information Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-person me-2"></i>Patient Information</h5>
+          <div class="patient-info-header mb-4">
+            <div class="patient-avatar" id="viewPatientAvatar">
+              JD
+            </div>
+            <div>
+              <h4 class="patient-name" id="viewPatientName">Patient Name</h4>
+              <p class="patient-id" id="viewPatientId">Patient ID: P-001</p>
+            </div>
+          </div>
+          
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Surname</span>
+              <span class="detail-value" id="viewSurname">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">First Name</span>
+              <span class="detail-value" id="viewFirstName">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Middle Name</span>
+              <span class="detail-value" id="viewMiddleName">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Suffix</span>
+              <span class="detail-value" id="viewSuffixName">None</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Age</span>
+              <span class="detail-value" id="viewPatientAge">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Gender</span>
+              <span class="detail-value" id="viewPatientGender">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Birthdate</span>
+              <span class="detail-value" id="viewBirthdate">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Civil Status</span>
+              <span class="detail-value" id="viewCivilStatus">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Education</span>
+              <span class="detail-value" id="viewEducation">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Occupation</span>
+              <span class="detail-value" id="viewOccupation">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Contact Number</span>
+              <span class="detail-value" id="viewPatientContact">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Province</span>
+              <span class="detail-value" id="viewProvince">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Municipality/City</span>
+              <span class="detail-value" id="viewMunicipality">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Barangay</span>
+              <span class="detail-value" id="viewBarangay">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Special Categories</span>
+              <span class="detail-value" id="viewSpecialCategories">None</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Source of Info Name</span>
+              <span class="detail-value" id="viewSourceInfoName">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Relationship</span>
+              <span class="detail-value" id="viewRelationship">Not specified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medical Information Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-heart-pulse me-2"></i>Medical Information</h5>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Chief Complaint</span>
+              <span class="detail-value" id="viewChiefComplaint">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Duration of Complaint</span>
+              <span class="detail-value" id="viewComplaintDuration">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Primary Diagnosis</span>
+              <span class="detail-value" id="viewPrimaryDiagnosis">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Secondary Diagnosis</span>
+              <span class="detail-value" id="viewSecondaryDiagnosis">None</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Priority Level</span>
+              <span class="detail-value">
+                <span class="priority-badge priority-good" id="viewPriorityBadge">Good</span>
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">History of Illness</span>
+              <span class="detail-value" id="viewMedicalHistory">No detailed history provided</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Past Medical History</span>
+              <span class="detail-value" id="viewPastMedicalHistory">None</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Family Medical History</span>
+              <span class="detail-value" id="viewFamilyHistory">None</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Allergies</span>
+              <span class="detail-value" id="viewAllergies">No known allergies</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Current Medications</span>
+              <span class="detail-value" id="viewMedications">No current medications</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vital Signs Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-activity me-2"></i>Vital Signs</h5>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Blood Pressure</span>
+              <span class="detail-value" id="viewBloodPressure">Not recorded</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Heart Rate</span>
+              <span class="detail-value" id="viewHeartRate">Not recorded</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Respiratory Rate</span>
+              <span class="detail-value" id="viewRespiratoryRate">Not recorded</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Temperature</span>
+              <span class="detail-value" id="viewTemperature">Not recorded</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Oxygen Saturation</span>
+              <span class="detail-value" id="viewOxygenSaturation">Not recorded</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Height</span>
+              <span class="detail-value" id="viewHeight">Not recorded</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Weight</span>
+              <span class="detail-value" id="viewWeight">Not recorded</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">BMI</span>
+              <span class="detail-value" id="viewBMI">Not calculated</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Referral Information Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-building me-2"></i>Referral Information</h5>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Referred By</span>
+              <span class="detail-value" id="viewReferredBy">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">PhilHealth</span>
+              <span class="detail-value" id="viewPhilhealth">Not provided</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Other Insurance</span>
+              <span class="detail-value" id="viewOtherInsurance">None</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Urgent Case</span>
+              <span class="detail-value" id="viewUrgentCase">Not specified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assessment Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-clipboard2-pulse me-2"></i>Assessment</h5>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Level of Consciousness</span>
+              <span class="detail-value" id="viewLOC">Alert and oriented</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Skin/Extremities</span>
+              <span class="detail-value" id="viewSkinCondition">Normal</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Physician Recommendations</span>
+              <span class="detail-value" id="viewRecommendations">None</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Setup Required</span>
+              <span class="detail-value" id="viewSetupRequired">Not specified</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Ward Specification</span>
+              <span class="detail-value" id="viewWardSpecify">Not specified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status & Timeline Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-clock me-2"></i>Status & Timeline</h5>
+          <div class="detail-grid mb-4">
+            <div class="detail-item">
+              <span class="detail-label">Current Status</span>
+              <span class="detail-value">
+                <span class="badge bg-primary status-badge" id="viewCurrentStatus">Active</span>
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Date Created</span>
+              <span class="detail-value" id="viewCreatedAt">Not specified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Notes Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-journal-text me-2"></i>Additional Notes</h5>
+          <div class="detail-item">
+            <span class="detail-label">Clinical Notes</span>
+            <span class="detail-value" id="viewClinicalNotes">No additional notes provided</span>
+          </div>
+        </div>
+
+        <!-- Attachments Section -->
+        <div class="referral-detail-section">
+          <h5><i class="bi bi-paperclip me-2"></i>Attachments</h5>
+          <div class="detail-item">
+            <span class="detail-label">Supporting Documents</span>
+            <span class="detail-value" id="viewAttachments">No attachments</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-1"></i>Close
+        </button>
+        <button type="button" class="btn btn-primary" id="printReferral" onclick="printReferralDetails()">
+          <i class="bi bi-printer me-1"></i>Print Details
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<script>
+  // Profile dropdown functionality
+  function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profileToggle = document.querySelector('.profile-dropdown-toggle');
+    
+    if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Mobile sidebar toggle
+  document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('show');
+  });
+
+  // Close sidebar when clicking outside on mobile
+  document.addEventListener('click', function(event) {
+    const sidebar = document.querySelector('.sidebar');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+    
+    if (window.innerWidth < 992 && 
+        !sidebar.contains(event.target) && 
+        !toggleBtn.contains(event.target) &&
+        sidebar.classList.contains('show')) {
+      sidebar.classList.remove('show');
+    }
+  });
+
+  function applySearchFilter(term) {
+    const searchTerm = (term || '').toLowerCase();
+    const table = document.getElementById('referralsTable');
+    const tbody = table ? table.getElementsByTagName('tbody')[0] : null;
+    const rows = tbody ? tbody.getElementsByTagName('tr') : [];
+
+    for (let i = 0; i < rows.length; i++) {
+      const cols = rows[i].cells;
+      // Skip placeholder/empty rows (e.g., single-colspan message)
+      if (!cols || cols.length < 6) {
+        rows[i].style.display = '';
+        continue;
+      }
+
+      const patientId = (cols[0].textContent || '').toLowerCase();
+      const patientName = (cols[1].textContent || '').toLowerCase();
+      const referredBy = (cols[2].textContent || '').toLowerCase();
+      const details = (cols[3].textContent || '').toLowerCase();
+      const status = (cols[5].textContent || '').toLowerCase();
+
+      if (searchTerm === '' ||
+          patientId.includes(searchTerm) ||
+          patientName.includes(searchTerm) ||
+          referredBy.includes(searchTerm) ||
+          details.includes(searchTerm) ||
+          status.includes(searchTerm)) {
+        rows[i].style.display = '';
+      } else {
+        rows[i].style.display = 'none';
+      }
+    }
+  }
+
+  function parseReferralDateText(dateText) {
+    const text = (dateText || '').trim();
+    // Expected format: YYYY-MM-DD HH:MM
+    // Convert to ISO-like string for safer parsing.
+    const isoLike = text.replace(' ', 'T');
+    const ts = Date.parse(isoLike);
+    return Number.isFinite(ts) ? ts : 0;
+  }
+
+  function applyDateSortToTable() {
+    const select = document.getElementById('sortByDate');
+    const sortMode = select ? select.value : 'date_desc';
+
+    const table = document.getElementById('referralsTable');
+    const tbody = table ? table.querySelector('tbody') : null;
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const dataRows = rows.filter(tr => tr.querySelectorAll('td').length >= 6);
+    const nonDataRows = rows.filter(tr => tr.querySelectorAll('td').length < 6);
+
+    const getRowTs = (tr) => {
+      const tds = tr.querySelectorAll('td');
+      const dateCell = tds && tds[4] ? tds[4] : null;
+      return parseReferralDateText(dateCell ? dateCell.textContent : '');
+    };
+
+    dataRows.sort((a, b) => {
+      const ta = getRowTs(a);
+      const tb = getRowTs(b);
+      return sortMode === 'date_asc' ? (ta - tb) : (tb - ta);
+    });
+
+    tbody.innerHTML = '';
+    dataRows.forEach(tr => tbody.appendChild(tr));
+    nonDataRows.forEach(tr => tbody.appendChild(tr));
+  }
+
+  // Search functionality
+  document.getElementById('searchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    applySearchFilter(document.getElementById('searchInput').value);
+  });
+
+  // Sort by date
+  const sortByDateSelect = document.getElementById('sortByDate');
+  if (sortByDateSelect) {
+    sortByDateSelect.addEventListener('change', function() {
+      applyDateSortToTable();
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput && (searchInput.value || '').trim() !== '') {
+        applySearchFilter(searchInput.value);
+      }
+    });
+  }
+
+  // Live My Referrals refresh (no full page reload)
+  (function initLiveRhuMyReferralsPolling() {
+    const LIVE_POLL_MS = 2000;
+    const endpoint = "{{ url_for('rhu_my_referrals_rows') }}";
+    let lastHtml = null;
+
+    function getStatusParam() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('status') || 'all').toString();
+    }
+
+    function updateReferralCount() {
+      const badge = document.getElementById('referralCount');
+      if (!badge) return;
+
+      const table = document.getElementById('referralsTable');
+      const tbody = table ? table.querySelector('tbody') : null;
+      if (!tbody) return;
+
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const count = rows.filter(tr => tr.querySelectorAll('td').length >= 6).length;
+      badge.textContent = String(count);
+    }
+
+    async function pollRhuMyReferralsUpdates({ force = false } = {}) {
+      try {
+        if (!force) {
+          if (document.hidden) return;
+          if (document.querySelector('.modal.show')) return;
+        }
+
+        const table = document.getElementById('referralsTable');
+        const tbody = table ? table.querySelector('tbody') : null;
+        if (!tbody) return;
+
+        const status = getStatusParam();
+        const url = `${endpoint}?status=${encodeURIComponent(status)}&__ts=${Date.now()}`;
+
+        const resp = await fetch(url, {
+          method: 'GET',
+          headers: { 'Accept': 'text/html' },
+          cache: 'no-store'
+        });
+        if (!resp.ok) return;
+
+        const html = await resp.text();
+        if (lastHtml === null) lastHtml = tbody.innerHTML;
+        if (!force && html === lastHtml) return;
+
+        tbody.innerHTML = html;
+        lastHtml = html;
+        updateReferralCount();
+
+        // Re-apply sort after live refresh
+        applyDateSortToTable();
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput && (searchInput.value || '').trim() !== '') {
+          applySearchFilter(searchInput.value);
+        }
+      } catch (e) {
+        // fail silently; polling will try again
+      }
+    }
+
+    window.forceRhuMyReferralsRefresh = function () {
+      pollRhuMyReferralsUpdates({ force: true });
+    };
+
+    pollRhuMyReferralsUpdates();
+    // Ensure initial ordering follows the selected sort mode
+    applyDateSortToTable();
+    setInterval(pollRhuMyReferralsUpdates, LIVE_POLL_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) pollRhuMyReferralsUpdates();
+    });
+  })();
+
+  // Refresh referrals
+  function refreshReferrals() {
+    if (typeof window.forceRhuMyReferralsRefresh === 'function') {
+      window.forceRhuMyReferralsRefresh();
+      return;
+    }
+    window.location.reload();
+  }
+
+  // Function to generate patient initials for avatar
+  function generateInitials(name) {
+    if (!name) return 'PN';
+    return name.split(' ')
+              .map(word => word.charAt(0))
+              .join('')
+              .toUpperCase()
+              .substring(0, 2);
+  }
+
+  // VIEW REFERRAL MODAL FUNCTIONALITY
+  var viewReferralModal = document.getElementById('viewReferralModal');
+  if (viewReferralModal) {
+    viewReferralModal.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+      
+      // Get all data from button attributes
+      var referralId = button.getAttribute('data-referral-id');
+      var patientName = button.getAttribute('data-patient-name');
+      var patientId = button.getAttribute('data-patient-id');
+      var age = button.getAttribute('data-age');
+      var gender = button.getAttribute('data-gender');
+      var address = button.getAttribute('data-address');
+      var contact = button.getAttribute('data-contact');
+      var diagnosis = button.getAttribute('data-diagnosis');
+      var priorityLevel = button.getAttribute('data-priority-level');
+      var referringFacility = button.getAttribute('data-referring-facility');
+      var patientLocation = button.getAttribute('data-patient-location');
+      var created_at = button.getAttribute('data-created-at');
+      var status = button.getAttribute('data-status');
+      var vitalSigns = button.getAttribute('data-vital-signs');
+      var allergies = button.getAttribute('data-allergies');
+      var medications = button.getAttribute('data-medications');
+      
+      // New fields
+      var surname = button.getAttribute('data-surname');
+      var firstName = button.getAttribute('data-first-name');
+      var middleName = button.getAttribute('data-middle-name');
+      var suffixName = button.getAttribute('data-suffix-name');
+      var suffixOther = button.getAttribute('data-suffix-other');
+      var birthdate = button.getAttribute('data-birthdate');
+      var civilStatus = button.getAttribute('data-civil-status');
+      var education = button.getAttribute('data-education');
+      var educationOther = button.getAttribute('data-education-other');
+      var occupation = button.getAttribute('data-occupation');
+      var occupationOther = button.getAttribute('data-occupation-other');
+      var province = button.getAttribute('data-province');
+      var municipality = button.getAttribute('data-municipality');
+      var barangay = button.getAttribute('data-barangay');
+      var streetAddress = button.getAttribute('data-street-address');
+      var patientContact = button.getAttribute('data-patient-contact');
+      var specialCategories = button.getAttribute('data-special-categories');
+      var sourceInfoName = button.getAttribute('data-source-info-name');
+      var relationship = button.getAttribute('data-relationship');
+      var complaintDuration = button.getAttribute('data-complaint-duration');
+      var complaintDurationOther = button.getAttribute('data-complaint-duration-other');
+      var primaryDiagnosis = button.getAttribute('data-primary-diagnosis');
+      var secondaryDiagnosis = button.getAttribute('data-secondary-diagnosis');
+      var respiratoryRate = button.getAttribute('data-respiratory-rate');
+      var oxygenSaturation = button.getAttribute('data-oxygen-saturation');
+      var height = button.getAttribute('data-height');
+      var weight = button.getAttribute('data-weight');
+      var bmi = button.getAttribute('data-bmi');
+      var philhealth = button.getAttribute('data-philhealth');
+      var philhealthStatus = button.getAttribute('data-philhealth-status');
+      var philhealthOther = button.getAttribute('data-philhealth-other');
+      var otherInsurance = button.getAttribute('data-other-insurance');
+      var otherInsuranceOther = button.getAttribute('data-other-insurance-other');
+      var familyHistory = button.getAttribute('data-family-history');
+      var pastMedicalHistory = button.getAttribute('data-past-medical-history') || '';
+      var pastMedicalHistoryOther = button.getAttribute('data-past-medical-history-other') || '';
+      var urgentCase = button.getAttribute('data-urgent-case');
+
+      // Handle Past Medical History display (support 'Other' value)
+      var pastMedicalHistoryDisplay = 'No significant past medical history';
+      if (pastMedicalHistory && pastMedicalHistory.trim() !== '' && pastMedicalHistory.toLowerCase() !== 'none' && pastMedicalHistory.toLowerCase() !== 'null') {
+        var pastMedicalArray = pastMedicalHistory.split(',').map(s => s.trim());
+        if (pastMedicalArray.includes('Other') && pastMedicalHistoryOther) {
+          var indexOfOther = pastMedicalArray.indexOf('Other');
+          pastMedicalArray[indexOfOther] = pastMedicalHistoryOther;
+          pastMedicalHistoryDisplay = pastMedicalArray.join(', ');
+        } else {
+          pastMedicalHistoryDisplay = pastMedicalHistory;
+        }
+      }
+      var urgentCaseOther = button.getAttribute('data-urgent-case-other');
+      var loc = button.getAttribute('data-loc');
+      var locOther = button.getAttribute('data-loc-other');
+      var skinCondition = button.getAttribute('data-skin-condition') || button.getAttribute('data-skin');
+      var extremitiesOther = button.getAttribute('data-extremities-other');
+      var recommendations = button.getAttribute('data-recommendations') || button.getAttribute('data-recommendation');
+      var recommendationOther = button.getAttribute('data-recommendation-other');
+      var setupRequired = button.getAttribute('data-setup-required');
+      var setupRequiredOther = button.getAttribute('data-setup-required-other');
+      var wardSpecify = button.getAttribute('data-ward-specify');
+      var attachments = button.getAttribute('data-attachments');
+      var referredBy = button.getAttribute('data-referred-by');
+      var icdCode = button.getAttribute('data-icd-code');
+      var medicalHistory = button.getAttribute('data-medical-history') || button.getAttribute('data-history-illness');
+      var additionalNotes = button.getAttribute('data-additional-notes');
+      
+      // NEW FIELDS ADDED
+      var chiefComplaint = button.getAttribute('data-chief-complaint');
+      var bloodPressure = button.getAttribute('data-blood-pressure');
+      var heartRate = button.getAttribute('data-heart-rate');
+      var temperature = button.getAttribute('data-temperature');
+      var historyIllness = button.getAttribute('data-history-illness');
+      var civilStatusOther = button.getAttribute('data-civil-status-other');
+      var complaintDurationOther = button.getAttribute('data-complaint-duration-other');
+      var primaryDiagnosisOther = button.getAttribute('data-primary-diagnosis-other');
+      var secondaryDiagnosisOther = button.getAttribute('data-secondary-diagnosis-other');
+      var allergyOther = button.getAttribute('data-allergy-other');
+      var skinField = button.getAttribute('data-skin');
+      
+      // Update modal content
+      document.getElementById('viewPatientName').textContent = patientName || 'Not specified';
+      document.getElementById('viewPatientId').textContent = 'Patient ID: ' + (patientId || 'Not specified');
+      document.getElementById('viewPatientAge').textContent = (age || 'Not specified') + (age ? ' years old' : '');
+      document.getElementById('viewPatientGender').textContent = gender || 'Not specified';
+      document.getElementById('viewPatientContact').textContent = patientContact || contact || 'Not specified';
+      
+      // Generate and set avatar initials
+      var initials = generateInitials(patientName || 'Patient');
+      document.getElementById('viewPatientAvatar').textContent = initials;
+      
+      // Patient Information with "Other" value handling
+      document.getElementById('viewSurname').textContent = surname || 'Not specified';
+      document.getElementById('viewFirstName').textContent = firstName || 'Not specified';
+      document.getElementById('viewMiddleName').textContent = middleName || 'Not specified';
+      
+      // Suffix: Show "Other" value if suffix is "Other"
+      var suffixDisplay = (suffixName === 'Other' && suffixOther) ? suffixOther : (suffixName || 'None');
+      document.getElementById('viewSuffixName').textContent = suffixDisplay;
+      
+      document.getElementById('viewBirthdate').textContent = birthdate || 'Not specified';
+      
+      // Civil Status: Show "Other" value if selected
+      var civilStatusDisplay = (civilStatus === 'Other' && civilStatusOther) ? civilStatusOther : (civilStatus || 'Not specified');
+      document.getElementById('viewCivilStatus').textContent = civilStatusDisplay;
+      
+      // Education: Show "Other" value if education is "Other"
+      var educationDisplay = (education === 'Other' && educationOther) ? educationOther : (education || 'Not specified');
+      document.getElementById('viewEducation').textContent = educationDisplay;
+      
+      // Occupation: Show "Other" value if occupation is "Other"
+      var occupationDisplay = (occupation === 'Other' && occupationOther) ? occupationOther : (occupation || 'Not specified');
+      document.getElementById('viewOccupation').textContent = occupationDisplay;
+      
+      document.getElementById('viewProvince').textContent = province || 'Not specified';
+      document.getElementById('viewMunicipality').textContent = municipality || 'Not specified';
+      document.getElementById('viewBarangay').textContent = barangay || 'Not specified';
+      
+      // Parse and display Special Categories (comma-separated string or JSON array)
+      var specialCategoriesDisplay = 'None';
+      if (specialCategories && specialCategories.trim()) {
+        // Check if it's a JSON array
+        if (specialCategories.startsWith('[')) {
+          try {
+            var categories = JSON.parse(specialCategories);
+            if (Array.isArray(categories) && categories.length > 0) {
+              specialCategoriesDisplay = categories.join(', ');
+            }
+          } catch(e) {
+            specialCategoriesDisplay = specialCategories;
+          }
+        } else {
+          // It's a comma-separated string
+          specialCategoriesDisplay = specialCategories;
+        }
+      }
+      document.getElementById('viewSpecialCategories').textContent = specialCategoriesDisplay;
+      document.getElementById('viewSourceInfoName').textContent = sourceInfoName || 'Not specified';
+      document.getElementById('viewRelationship').textContent = relationship || 'Not specified';
+      
+      // Medical Information with "Other" value handling
+      var chiefComplaintDisplay = chiefComplaint || (diagnosis ? diagnosis.split(' / ')[0] : 'Not specified');
+      document.getElementById('viewChiefComplaint').textContent = chiefComplaintDisplay;
+      
+      // Duration of Complaint: Show "Other" value if selected
+      var complaintDurationDisplay = (complaintDuration === 'Other' && complaintDurationOther) ? complaintDurationOther : (complaintDuration || 'Not specified');
+      document.getElementById('viewComplaintDuration').textContent = complaintDurationDisplay;
+      
+      // Primary Diagnosis: Show "Other" value if selected
+      var primaryDiagnosisDisplay = (primaryDiagnosis === 'Other' && primaryDiagnosisOther) ? primaryDiagnosisOther : (primaryDiagnosis || 'Not specified');
+      document.getElementById('viewPrimaryDiagnosis').textContent = primaryDiagnosisDisplay;
+      
+      // Secondary Diagnosis: Show "Other" value if selected
+      var secondaryDiagnosisDisplay = secondaryDiagnosis || 'None';
+      if (secondaryDiagnosis === 'Other') {
+        secondaryDiagnosisDisplay = secondaryDiagnosisOther || 'Other (no details provided)';
+      }
+      document.getElementById('viewSecondaryDiagnosis').textContent = secondaryDiagnosisDisplay;
+      
+      document.getElementById('viewMedicalHistory').textContent = historyIllness || medicalHistory || 'No detailed history provided';
+      document.getElementById('viewPastMedicalHistory').textContent = pastMedicalHistoryDisplay;
+      document.getElementById('viewFamilyHistory').textContent = familyHistory || 'None';
+      document.getElementById('viewAllergies').textContent = (allergies === 'Other' && allergyOther) ? allergyOther : (allergies || 'No known allergies');
+      document.getElementById('viewMedications').textContent = medications || 'No current medications';
+      
+      // Update priority badge
+      var priorityBadge = document.getElementById('viewPriorityBadge');
+      var priorityText = (priorityLevel || 'good').charAt(0).toUpperCase() + (priorityLevel || 'good').slice(1);
+      priorityBadge.textContent = priorityText;
+      priorityBadge.className = 'priority-badge priority-' + (priorityLevel === 'critical' ? 'critical' : priorityLevel === 'serious' ? 'serious' : 'good');
+      
+      // Vital Signs
+      if (vitalSigns) {
+        const vitalParts = vitalSigns.split(' / ');
+        document.getElementById('viewBloodPressure').textContent = vitalParts[0] || bloodPressure || 'Not recorded';
+        document.getElementById('viewHeartRate').textContent = vitalParts[1] || heartRate || 'Not recorded';
+        document.getElementById('viewTemperature').textContent = vitalParts[2] || temperature || 'Not recorded';
+      } else {
+        document.getElementById('viewBloodPressure').textContent = bloodPressure || 'Not recorded';
+        document.getElementById('viewHeartRate').textContent = heartRate || 'Not recorded';
+        document.getElementById('viewTemperature').textContent = temperature || 'Not recorded';
+      }
+      document.getElementById('viewRespiratoryRate').textContent = respiratoryRate || 'Not recorded';
+      document.getElementById('viewOxygenSaturation').textContent = oxygenSaturation || 'Not recorded';
+      document.getElementById('viewHeight').textContent = height || 'Not recorded';
+      document.getElementById('viewWeight').textContent = weight || 'Not recorded';
+      document.getElementById('viewBMI').textContent = bmi || 'Not calculated';
+      
+      // Referral Information with "Other" value handling
+      document.getElementById('viewReferredBy').textContent = referredBy || referringFacility || 'Not specified';
+      
+      // PhilHealth: Show combined ID and parsed status (handle JSON and 'Other')
+      var philhealthDisplay = 'Not provided';
+      try { console.log('[ViewModal] Philhealth:', philhealth, 'Status raw:', philhealthStatus, 'Phil Other:', philhealthOther); } catch(e){}
+      if (philhealth) {
+        var philStatusText = '';
+        if (philhealthStatus && philhealthStatus.trim()) {
+          // support JSON array or plain string
+          if (philhealthStatus.startsWith('[')) {
+            try {
+              var statusArr = JSON.parse(philhealthStatus);
+              if (Array.isArray(statusArr) && statusArr.length > 0) {
+                philStatusText = statusArr.map(s => (s === 'Other' && (philhealthOther && philhealthOther.trim())) ? ('Other: ' + philhealthOther) : s).join(', ');
+              }
+            } catch (e) {
+              philStatusText = philhealthStatus;
+            }
+          } else {
+            philStatusText = philhealthStatus;
+          }
+        }
+        philhealthDisplay = philhealth + (philStatusText ? (' (' + philStatusText + ')') : '');
+      }
+      document.getElementById('viewPhilhealth').textContent = philhealthDisplay;
+      
+      // Other Insurance: show only the insurance name (do not show Insurance Status in the view)
+      var otherInsuranceDisplay = (otherInsurance || '').trim();
+      if (otherInsuranceDisplay.toLowerCase() === 'other' && otherInsuranceOther && otherInsuranceOther.trim()) {
+        otherInsuranceDisplay = 'Other: ' + otherInsuranceOther.trim();
+      }
+      otherInsuranceDisplay = otherInsuranceDisplay || 'None';
+      document.getElementById('viewOtherInsurance').textContent = otherInsuranceDisplay;
+      
+      // Urgent Case: Parse JSON array and show "Other" value if selected
+      var urgentCaseDisplay = 'Not specified';
+      if (urgentCase && urgentCase.trim() && urgentCase !== '[]') {
+        try {
+          var urgentCaseArray = JSON.parse(urgentCase);
+          if (Array.isArray(urgentCaseArray) && urgentCaseArray.length > 0) {
+            if (urgentCaseArray.includes('Other') && urgentCaseOther) {
+              urgentCaseDisplay = urgentCaseArray.filter(x => x !== 'Other').join(', ') + (urgentCaseArray.filter(x => x !== 'Other').length > 0 ? ', ' : '') + urgentCaseOther;
+            } else {
+              urgentCaseDisplay = urgentCaseArray.join(', ');
+            }
+          }
+        } catch(e) {
+          urgentCaseDisplay = urgentCase;
+        }
+      }
+      document.getElementById('viewUrgentCase').textContent = urgentCaseDisplay;
+      
+      // Level of Consciousness: Parse JSON array and show "Other" value if selected
+      var locDisplay = 'Alert and oriented';
+      if (loc && loc.trim() && loc !== '[]' && loc !== '[""]') {
+        try {
+          var locArray = JSON.parse(loc);
+          if (Array.isArray(locArray) && locArray.length > 0) {
+            if (locArray.includes('Other') && locOther) {
+              locDisplay = locArray.filter(x => x !== 'Other').join(', ') + (locArray.filter(x => x !== 'Other').length > 0 ? ', ' : '') + locOther;
+            } else {
+              locDisplay = locArray.join(', ');
+            }
+          }
+        } catch(e) {
+          locDisplay = loc;
+        }
+      }
+      document.getElementById('viewLOC').textContent = locDisplay;
+      
+      // Skin/Extremities: Parse JSON arrays from skin and extremities and show "Other" value if selected
+      var skinDisplay = 'Normal';
+      var extremitiesRaw = button.getAttribute('data-extremities') || '';
+      try {
+        // helper to parse JSON array or comma-separated list into array of strings
+        function parseList(raw) {
+          if (!raw || !raw.trim() || raw === '[]' || raw === '[""]') return [];
+          raw = raw.trim();
+          if (raw.startsWith('[')) {
+            try {
+              var arr = JSON.parse(raw);
+              if (Array.isArray(arr)) return arr.map(s => (s||'').toString().trim()).filter(Boolean);
+            } catch(e) {
+              // fall through to CSV parse
+            }
+          }
+          // comma-separated fallback
+          return raw.split(',').map(s => s.trim()).filter(Boolean);
+        }
+
+        var skinArr = parseList(skinCondition);
+        var extremitiesArr = parseList(extremitiesRaw);
+        var combinedArr = skinArr.concat(extremitiesArr);
+
+        // Debugging output for Skin/Extremities — will appear in browser console when modal opens
+        try { console.log('[ViewModal] Skin raw:', skinCondition, 'Extremities raw:', extremitiesRaw, 'Combined array:', combinedArr, 'Extremities other:', extremitiesOther); } catch(e){}
+
+        if (combinedArr.length > 0) {
+          // If 'Other(s)' present, prefer the explicit other text when available
+          if ((combinedArr.includes('Other') || combinedArr.includes('Others')) && extremitiesOther && extremitiesOther.trim()) {
+            // show non-Other items and then the provided other text
+            var nonOther = combinedArr.filter(x => x !== 'Other' && x !== 'Others');
+            skinDisplay = (nonOther.length > 0 ? (nonOther.join(', ') + ', ') : '') + extremitiesOther.trim();
+          } else if ((combinedArr.includes('Other') || combinedArr.includes('Others')) && combinedArr.length > 1) {
+            // 'Other' exists but no explicit other text — maybe the custom text was included as another array element; show all non-empty items excluding 'Other'
+            var nonOther2 = combinedArr.filter(x => x !== 'Other' && x !== 'Others');
+            skinDisplay = nonOther2.length > 0 ? nonOther2.join(', ') : 'Other (no details provided)';
+          } else {
+            // Normal case: show all values
+            skinDisplay = combinedArr.join(', ');
+          }
+        } else {
+          // fallback to single-value fields
+          skinDisplay = (skinCondition === 'Other' && extremitiesOther) ? extremitiesOther : (skinCondition || skinField || 'Normal');
+        }
+      } catch(e) {
+        skinDisplay = (skinCondition === 'Other' && extremitiesOther) ? extremitiesOther : (skinCondition || skinField || 'Normal');
+      }
+      document.getElementById('viewSkinCondition').textContent = skinDisplay;
+      
+      // Physician Recommendations: Parse JSON array and show "Other" value if selected
+      var recommendationsDisplay = 'None';
+      if (recommendations && recommendations.trim() && recommendations !== '[]' && recommendations !== '[""]') {
+        try {
+          var recommendationsArray = JSON.parse(recommendations);
+          if (Array.isArray(recommendationsArray) && recommendationsArray.length > 0) {
+            if (recommendationsArray.includes('Other') && recommendationOther) {
+              recommendationsDisplay = recommendationsArray.filter(x => x !== 'Other').join(', ') + (recommendationsArray.filter(x => x !== 'Other').length > 0 ? ', ' : '') + recommendationOther;
+            } else {
+              recommendationsDisplay = recommendationsArray.join(', ');
+            }
+          }
+        } catch(e) {
+          recommendationsDisplay = recommendations;
+        }
+      }
+      document.getElementById('viewRecommendations').textContent = recommendationsDisplay;
+      
+      // Setup Required: Parse JSON array and show "Other" value if selected
+      var setupRequiredDisplay = 'Not specified';
+      if (setupRequired && setupRequired.trim() && setupRequired !== '[]' && setupRequired !== '[""]') {
+        try {
+          var setupRequiredArray = JSON.parse(setupRequired);
+          if (Array.isArray(setupRequiredArray) && setupRequiredArray.length > 0) {
+            if (setupRequiredArray.includes('Other') && setupRequiredOther) {
+              setupRequiredDisplay = setupRequiredArray.filter(x => x !== 'Other').join(', ') + (setupRequiredArray.filter(x => x !== 'Other').length > 0 ? ', ' : '') + setupRequiredOther;
+            } else {
+              setupRequiredDisplay = setupRequiredArray.join(', ');
+            }
+          }
+        } catch(e) {
+          setupRequiredDisplay = setupRequired;
+        }
+      }
+      document.getElementById('viewSetupRequired').textContent = setupRequiredDisplay;
+      
+      document.getElementById('viewWardSpecify').textContent = wardSpecify || 'Not specified';
+      
+      // Status & Timeline
+      var statusBadge = document.getElementById('viewCurrentStatus');
+      var statusText = (status || 'active').charAt(0).toUpperCase() + (status || 'active').slice(1);
+      statusBadge.textContent = statusText;
+      statusBadge.className = 'badge status-badge ' + 
+        (status === 'active' ? 'bg-primary' : 
+         status === 'pending' ? 'bg-warning' : 
+         status === 'ongoing' ? 'bg-secondary' : 
+         status === 'assigned' ? 'bg-dark' : 
+         status === 'successful' ? 'bg-success' : 
+         status === 'returned' ? 'bg-returned' : 
+         status === 'failed' ? 'bg-danger' : 'bg-light');
+      
+      document.getElementById('viewCreatedAt').textContent = created_at || 'Not specified';
+      
+      // Additional Notes
+      document.getElementById('viewClinicalNotes').textContent = additionalNotes || 'No additional notes provided';
+      
+      // Attachments: parse JSON or CSV and display as links
+      try {
+        console.log('[ViewModal] Attachments raw:', attachments);
+      } catch(e) {}
+      var attachmentsParsed = attachments || '';
+      var attachmentsHtml = 'No attachments';
+      if (attachmentsParsed && attachmentsParsed.trim() && attachmentsParsed.toLowerCase() !== 'none') {
+        var attachmentList = [];
+        try {
+          var t = attachmentsParsed.trim();
+          if (t.startsWith('[')) {
+            var arr = JSON.parse(t);
+            if (Array.isArray(arr)) attachmentList = arr.map(a => (a||'').toString().trim()).filter(Boolean);
+          } else {
+            attachmentList = attachmentsParsed.split(',').map(a => a.trim()).filter(Boolean);
+          }
+        } catch(e) {
+          attachmentList = attachmentsParsed.split(',').map(a => a.trim()).filter(Boolean);
+        }
+
+        if (attachmentList.length > 0) {
+          attachmentsHtml = attachmentList.map(file => '<a href="/static/uploads/' + encodeURIComponent(file) + '" class="me-2" target="_blank"><i class="bi bi-download"></i> ' + file + '</a>').join('<br>');
+        }
+      }
+      document.getElementById('viewAttachments').innerHTML = attachmentsHtml;
+    });
+  }
+
+  // Print referral details function
+  function printReferralDetails() {
+    let printArea = document.getElementById('printArea');
+    if (!printArea) {
+      printArea = document.createElement('div');
+      printArea.id = 'printArea';
+      printArea.style.display = 'none';
+      document.body.appendChild(printArea);
+    }
+
+    const read = id => {
+      const el = document.getElementById(id);
+      return el ? el.textContent.trim() : '';
+    };
+
+    const escapeHtml = (value) => {
+      const s = (value ?? '').toString();
+      return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
+
+    const parseToList = (value) => {
+      const raw = (value ?? '').toString().trim();
+      if (!raw) return [];
+
+      // If the modal text still looks like a JSON array, parse it.
+      if (raw.startsWith('[') && raw.endsWith(']')) {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            return arr.map(v => (v ?? '').toString().trim()).filter(Boolean);
+          }
+        } catch (e) {
+          // fall through to splitting
+        }
+      }
+
+      // Split on commas/newlines/semicolons.
+      return raw
+        .split(/[\n,;]+/)
+        .map(v => v.trim())
+        .filter(Boolean);
+    };
+
+    const normalizeToken = (value) => (value || '').toString().trim().toLowerCase();
+
+    const listHas = (list, token) => {
+      const t = normalizeToken(token);
+      if (!t) return false;
+      // fuzzy match: handles values like "Emergency: ..." or "Alert and oriented (A/O)"
+      return list.some(v => normalizeToken(v).includes(t));
+    };
+
+    const boxmark = (selected) => selected ? '☑' : '☐';
+
+    const renderOption = (label, selected) => {
+      return `<span class="pf-opt"><span class="pf-boxmark">${boxmark(selected)}</span><span class="pf-opt-label">${escapeHtml(label)}</span></span>`;
+    };
+
+    const renderField = (label, value) => {
+      const safeValue = escapeHtml(value || '');
+      return `<div class="pf-field"><div class="pf-f-label">${escapeHtml(label)}</div><div class="pf-f-value">${safeValue || '&nbsp;'}</div></div>`;
+    };
+
+    const rightLogoPath = '/static/uploads/phologo.png';
+    const headerTemplate = `
+      <div class="print-header">
+        <img class="logo logo-left" src="/static/uploads/laguna_seal.png" alt="LGU Seal" />
+        <div class="print-title">
+          <div class="line-small">Republic of the Philippines</div>
+          <div class="line-small">Provincial Government of Laguna</div>
+          <div class="line-small"><strong>PROVINCIAL HEALTH OFFICE</strong></div>
+          <div class="line-large">HOSPITAL REFERRAL DETAILS</div>
+          <div class="line-small">{{ rhu if rhu else 'RHU Portal' }}</div>
+        </div>
+        <img class="logo logo-right" src="${rightLogoPath}" alt="PHO Logo" />
+      </div>
+      <hr class="print-hr" />
+    `;
+
+    // Build a form-like print layout (boxed sections + circle options)
+    let html = headerTemplate;
+
+    const patientName = read('viewPatientName');
+    const patientIdRaw = read('viewPatientId');
+    const patientId = patientIdRaw.replace(/^patient\s*id\s*:\s*/i, '').trim();
+    const age = read('viewPatientAge');
+    const gender = read('viewPatientGender');
+    const civilStatus = read('viewCivilStatus');
+    const education = read('viewEducation');
+    const occupation = read('viewOccupation');
+    const province = read('viewProvince');
+    const municipality = read('viewMunicipality');
+    const barangay = read('viewBarangay');
+    const street = read('viewStreetAddress');
+    const contact = read('viewPatientContact');
+
+    const specialCategories = parseToList(read('viewSpecialCategories'));
+    const urgentCaseText = read('viewUrgentCase');
+    const urgentCaseList = parseToList(urgentCaseText);
+    const locText = read('viewLOC');
+    const locList = parseToList(locText);
+
+    html += '<div class="pf-form">';
+    html += '<div class="pf-meta">';
+    html += `<div class="pf-line"><span class="pf-label">Date</span><span class="pf-value">&nbsp;</span></div>`;
+    html += `<div class="pf-line"><span class="pf-label">Time</span><span class="pf-value">&nbsp;</span></div>`;
+    html += '</div>';
+
+    // Patient section
+    html += '<div class="pf-section">';
+    html += '<div class="pf-section-title">Patient / Demographics</div>';
+    html += '<div class="pf-box">';
+    html += '<div class="pf-grid-2">';
+    html += renderField('Patient Name', patientName);
+    html += renderField('Patient ID', patientId);
+    html += renderField('Age', age);
+    html += renderField('Gender', gender);
+    html += renderField('Birthdate', read('viewBirthdate'));
+    html += renderField('Civil Status', civilStatus);
+    html += renderField('Education', education);
+    html += renderField('Occupation', occupation);
+    html += renderField('Contact', contact);
+    html += renderField('Source of Info Name', read('viewSourceInfoName'));
+    html += renderField('Relationship', read('viewRelationship'));
+    html += '</div>';
+
+    html += '<div class="pf-grid-2" style="margin-top:8px;">';
+    html += renderField('Street Address', street);
+    html += renderField('Barangay', barangay);
+    html += renderField('Municipality/City', municipality);
+    html += renderField('Province', province);
+    html += '</div>';
+
+    html += '<div style="margin-top:10px;">';
+    html += '<div class="pf-subtitle">Special Categories</div>';
+    html += '<div class="pf-options">';
+    html += renderOption('PWD', listHas(specialCategories, 'PWD'));
+    html += renderOption('OSCA', listHas(specialCategories, 'OSCA'));
+    html += renderOption('INDIGENT', listHas(specialCategories, 'Indigent'));
+    html += renderOption('SOLO PARENT', listHas(specialCategories, 'Solo Parent'));
+    const otherSpecial = specialCategories.find(v => /^other\s*:/i.test(v));
+    html += renderOption(otherSpecial ? otherSpecial : 'Other', Boolean(otherSpecial));
+    html += '</div>';
+    html += '</div>';
+
+    html += '</div></div></div>';
+
+    // Referral / Insurance
+    html += '<div class="pf-section">';
+    html += '<div class="pf-section-title">Referral / Insurance</div>';
+    html += '<div class="pf-box">';
+    html += '<div class="pf-grid-2">';
+    html += renderField('Referred By', read('viewReferredBy'));
+    html += renderField('PhilHealth', read('viewPhilhealth'));
+    html += renderField('Other Insurance', read('viewOtherInsurance'));
+    html += renderField('Ward Specify', read('viewWardSpecify'));
+    html += '</div>';
+
+    html += '</div></div></div>';
+
+    // Medical information
+    html += '<div class="pf-section">';
+    html += '<div class="pf-section-title">Medical Information</div>';
+    html += '<div class="pf-box">';
+    html += '<div class="pf-grid-2">';
+    html += renderField('Chief Complaint', read('viewChiefComplaint'));
+    html += renderField('Complaint Duration', read('viewComplaintDuration'));
+    html += renderField('Primary Diagnosis', read('viewPrimaryDiagnosis'));
+    html += renderField('Secondary Diagnosis', read('viewSecondaryDiagnosis'));
+    html += '</div>';
+    html += '<div style="margin-top:8px;">';
+    html += renderField('History of Present Illness', read('viewMedicalHistory'));
+    html += '</div>';
+    html += '<div class="pf-grid-2" style="margin-top:8px;">';
+    html += renderField('Past Medical History', read('viewPastMedicalHistory'));
+    html += renderField('Family History', read('viewFamilyHistory'));
+    html += renderField('Allergies', read('viewAllergies'));
+    html += renderField('Medications', read('viewMedications'));
+    html += '</div>';
+    html += '</div></div></div>';
+
+    // Situation / urgent
+    html += '<div class="pf-section">';
+    html += '<div class="pf-section-title">Urgent Case / Assessment</div>';
+    html += '<div class="pf-box">';
+
+    html += '<div class="pf-subtitle">Urgent Case</div>';
+    html += '<div class="pf-options">';
+    const urgentCaseOptions = [
+      'OPD',
+      'ELECTIVE SURGERY',
+      'REHABILITATION',
+      'TRANSFER FACILITY',
+      'CHECK UP/CONSULT',
+      'REQUEST 2ND OPINION',
+      'DEPARTMENT/REA',
+      // keep common legacy/alternate values supported by older data
+      'EMERGENCY',
+      'REQUEST ASSISTANCE',
+      'REQUEST'
+    ];
+
+    urgentCaseOptions.forEach(opt => {
+      html += renderOption(opt, listHas(urgentCaseList, opt));
+    });
+
+    const otherUrgent = urgentCaseList.find(v => /^other\s*:/i.test(v));
+    html += renderOption(otherUrgent ? otherUrgent : 'Other', Boolean(otherUrgent));
+
+    // Render any extra selections not covered above (checked)
+    const isCoveredUrgent = (value) => {
+      const v = normalizeToken(value);
+      if (!v) return true;
+      if (/^other\s*:/i.test(value)) return true;
+      return urgentCaseOptions.some(opt => v.includes(normalizeToken(opt)));
+    };
+    const urgentExtras = urgentCaseList.filter(v => !isCoveredUrgent(v));
+    urgentExtras.forEach(extra => {
+      html += renderOption(extra, true);
+    });
+    html += '</div>';
+
+    // Fallback: if nothing matched but text exists, print the raw selection.
+    const urgentMatched =
+      listHas(urgentCaseList, 'Emergency') ||
+      listHas(urgentCaseList, 'Request Assistance') ||
+      listHas(urgentCaseList, 'Request') ||
+      Boolean(otherUrgent);
+    if (!urgentMatched && urgentCaseText && normalizeToken(urgentCaseText) !== 'not specified') {
+      html += `<div class="pf-note" style="margin-top:4px;">Selected: ${escapeHtml(urgentCaseText)}</div>`;
+    }
+
+    html += '<div style="margin-top:12px;">';
+    html += '<div class="pf-subtitle">Level of Consciousness / Orientation</div>';
+    html += '<div class="pf-options">';
+    html += renderOption('Alert and oriented', listHas(locList, 'Alert and oriented'));
+    html += renderOption('Disoriented', listHas(locList, 'Disoriented'));
+    html += renderOption('Lethargic', listHas(locList, 'Lethargic'));
+    html += renderOption('Stuporous', listHas(locList, 'Stuporous'));
+    html += renderOption('Comatose', listHas(locList, 'Comatose'));
+    const otherLoc = locList.find(v => /^other\s*:/i.test(v)) || (listHas(locList, 'Other') ? 'Other' : '');
+    html += renderOption(otherLoc || 'Other', Boolean(otherLoc));
+    html += '</div>';
+
+    const locMatched =
+      listHas(locList, 'Alert and oriented') ||
+      listHas(locList, 'Disoriented') ||
+      listHas(locList, 'Lethargic') ||
+      listHas(locList, 'Stuporous') ||
+      listHas(locList, 'Comatose') ||
+      Boolean(otherLoc);
+    if (!locMatched && locText && normalizeToken(locText) !== 'not specified') {
+      html += `<div class="pf-note" style="margin-top:4px;">Selected: ${escapeHtml(locText)}</div>`;
+    }
+    html += '</div>';
+
+    html += '<div class="pf-grid-2" style="margin-top:10px;">';
+    html += renderField('Skin / Extremities', read('viewSkinCondition'));
+    html += renderField('Recommendations', read('viewRecommendations'));
+    html += renderField('Setup Required', read('viewSetupRequired'));
+    html += renderField('Clinical Notes', read('viewClinicalNotes'));
+    html += '</div>';
+
+    // Vitals table
+    html += '<table class="pf-vitals" style="margin-top:10px;">';
+    html += '<thead><tr>';
+    html += '<th>BP</th><th>HR</th><th>RR</th><th>TEMP</th><th>O2 SAT</th><th>HT</th><th>WT</th><th>BMI</th>';
+    html += '</tr></thead>';
+    html += '<tbody><tr>';
+    html += `<td>${escapeHtml(read('viewBloodPressure') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewHeartRate') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewRespiratoryRate') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewTemperature') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewOxygenSaturation') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewHeight') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewWeight') || '')}</td>`;
+    html += `<td>${escapeHtml(read('viewBMI') || '')}</td>`;
+    html += '</tr></tbody></table>';
+
+    html += '</div></div></div>';
+
+    html += '</div>'; // pf-form
+
+    // Render and print after images are ready
+    Promise.resolve().then(() => {
+      printArea.innerHTML = html;
+      printArea.style.display = 'block';
+
+      const fitPrintToSinglePage = () => {
+        try {
+          // Match @page margin: 6mm
+          const pageWidthMm = 210;
+          const pageHeightMm = 297;
+          const marginMm = 6 * 2;
+          const contentWidthMm = pageWidthMm - marginMm;
+          const contentHeightMm = pageHeightMm - marginMm;
+          const mmToPx = (mm) => (mm * 96) / 25.4;
+          const maxW = mmToPx(contentWidthMm);
+          const maxH = mmToPx(contentHeightMm);
+
+          // Reset any previous scaling before measuring
+          printArea.style.zoom = '1';
+          // Force layout
+          void printArea.offsetHeight;
+
+          const baseW = printArea.scrollWidth;
+          const baseH = printArea.scrollHeight;
+          if (!baseW || !baseH) return;
+
+          let scale = Math.min(maxW / baseW, maxH / baseH);
+          // Clamp: keep readable while still fitting
+          scale = Math.max(0.6, Math.min(scale, 1.15));
+
+          printArea.style.zoom = scale.toFixed(3);
+          void printArea.offsetHeight;
+
+          // Second pass: ensure we didn't overflow due to reflow
+          const h2 = printArea.scrollHeight;
+          const w2 = printArea.scrollWidth;
+          if (h2 > maxH + 1 || w2 > maxW + 1) {
+            const scale2 = Math.min(maxW / w2, maxH / h2);
+            const finalScale = Math.max(0.55, Math.min(scale * scale2, 1.15));
+            printArea.style.zoom = finalScale.toFixed(3);
+          }
+        } catch (e) {
+          // best-effort only
+        }
+      };
+
+      const cleanupPrint = () => {
+        printArea.style.zoom = '';
+        printArea.style.display = 'none';
+      };
+
+      // Wait for any images in the print area to finish loading before printing
+      const imgs = printArea.querySelectorAll('img');
+      if (imgs.length === 0) {
+        // No images — print immediately
+        fitPrintToSinglePage();
+        window.print();
+        setTimeout(cleanupPrint, 500);
+      } else {
+        let remaining = imgs.length;
+        const done = () => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            fitPrintToSinglePage();
+            window.print();
+            setTimeout(cleanupPrint, 500);
+          }
+        };
+
+        imgs.forEach(img => {
+          // If already complete (cached), count it as done
+          if (img.complete) {
+            done();
+          } else {
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          }
+        });
+
+        // Safety fallback in case load/error never fire
+        setTimeout(() => {
+          if (remaining > 0) {
+            fitPrintToSinglePage();
+            window.print();
+            setTimeout(cleanupPrint, 500);
+          }
+        }, 3000);
+      }
+    });
+  }
+
+  // Initialize animations
+  document.addEventListener('DOMContentLoaded', function() {
+    // Add fade-in animation to elements
+    const cards = document.querySelectorAll('.card, .filter-container, .search-container');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(15px)';
+      
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, index * 100);
+    });
+    
+    // Add hover effects for cards
+    const interactiveCards = document.querySelectorAll('.card, .filter-btn');
+    interactiveCards.forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        if (!this.classList.contains('filter-btn') || !this.classList.contains('active')) {
+          this.style.transform = 'translateY(-3px)';
+        }
+      });
+      
+      card.addEventListener('mouseleave', function() {
+        if (!this.classList.contains('filter-btn') || !this.classList.contains('active')) {
+          this.style.transform = 'translateY(0)';
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

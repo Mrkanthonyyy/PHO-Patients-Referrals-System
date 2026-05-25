@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - User Management | {{ current_user.username if current_user else "Admin" }}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --primary-light: #4caf50;
+            --primary-gradient: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            --secondary: #4a6fa5;
+            --success: #10b981;
+            --info: #2196f3;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --purple: #9c27b0;
+            --light: #f8fbf9;
+            --dark: #263238;
+            --gray: #78909c;
+            --sidebar-width: 280px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+            
+            --admin-primary: #2e7d32;
+            --admin-secondary: #1b5e20;
+            --admin-accent: #4caf50;
+            --admin-light: #e8f5e9;
+            --admin-dark: #1b5e20;
+            --admin-danger: #f44336;
+            --admin-warning: #ff9800;
+            --admin-success: #4caf50;
+            --admin-info: #2196f3;
+            --admin-purple: #9c27b0;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background-color: #f8fbf9;
+            color: #263238;
+            overflow-x: hidden;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Enhanced Sidebar - EXACTLY same as dashboard */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--admin-dark) 0%, var(--admin-primary) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow-xl);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header .admin-logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--admin-primary);
+            font-weight: bold;
+            margin-bottom: 1rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            border: 3px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-header span {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            color: rgba(255,255,255,0.9);
+            font-weight: 400;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin: 0.2rem 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            transition: var(--transition);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: white;
+            transform: translateX(-10px);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding-left: 1.2rem;
+        }
+
+        .nav-link:hover::before, .nav-link.active::before {
+            transform: translateX(0);
+        }
+
+        .nav-link i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main {
+            flex-grow: 1;
+            background: linear-gradient(135deg, #f8fbf9 0%, #f1f8e9 100%);
+            padding: 1.5rem;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Enhanced Topbar - EXACTLY same as dashboard */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .topbar h2 {
+            font-weight: 700;
+            color: var(--admin-dark);
+            margin: 0;
+            font-size: 1.6rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .topbar-subtitle {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            font-weight: 400;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Enhanced Notification Badge */
+        .notification-badge {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: var(--transition);
+            cursor: pointer;
+            background: white;
+            box-shadow: var(--shadow-md);
+            z-index: 1001;
+        }
+
+        .notification-badge:hover {
+            background: var(--admin-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: linear-gradient(135deg, var(--admin-danger) 0%, #ff6b6b 100%);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            border: 3px solid white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Enhanced Notification Dropdown */
+        .notification-dropdown {
+            position: absolute;
+            right: 0;
+            top: 110%;
+            background: white;
+            min-width: 350px;
+            max-width: 380px;
+            box-shadow: var(--shadow-xl);
+            border-radius: 15px;
+            padding: 0;
+            z-index: 1002;
+            display: none;
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.2s, transform 0.2s;
+            max-height: 400px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .notification-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            color: var(--dark);
+            background: linear-gradient(to right, #f8fafc, white);
+            font-size: 0.95rem;
+        }
+
+        .notification-item {
+            padding: 0.9rem 1.5rem;
+            border-bottom: 1px solid #f8fafc;
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+
+        .notification-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: white;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .notification-text {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            color: var(--gray);
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Enhanced Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 6px 14px 6px 10px;
+            border-radius: 12px;
+            transition: var(--transition);
+            background: white;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .profile-dropdown-toggle:hover {
+            background: var(--admin-light);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-1px);
+        }
+
+        .profile-dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            min-width: 240px;
+            box-shadow: var(--shadow-xl);
+            border-radius: 15px;
+            padding: 0.8rem 0;
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.2s, transform 0.2s;
+            overflow: hidden;
+        }
+
+        .profile-dropdown-menu.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .profile-dropdown-item {
+            padding: 0.7rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .profile-dropdown-item:hover {
+            background: #f8fafc;
+            padding-left: 1.5rem;
+        }
+
+        .profile-dropdown-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+            margin: 0.4rem 1.2rem;
+        }
+
+        /* Enhanced Cards - Matching dashboard */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: var(--transition);
+            overflow: hidden;
+            margin-bottom: 0;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.2rem 1.5rem 0.8rem 1.5rem;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--admin-dark);
+            font-size: 1rem;
+        }
+
+        .card-title i {
+            font-size: 1.1rem;
+            color: var(--admin-primary);
+        }
+
+        .card-body {
+            padding: 1.2rem 1.5rem 0 1.5rem;
+        }
+
+        /* Enhanced Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 14px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.8rem;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon.all { background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); }
+        .stat-icon.admin { background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); }
+        .stat-icon.rhu { background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); }
+        .stat-icon.driver { background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); }
+        .stat-icon.hospital { background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 0.6rem 1.2rem;
+            font-weight: 500;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(46, 125, 50, 0.3);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #607d8b;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #546e7a;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* Enhanced Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            padding: 0.5rem;
+            margin: 0 1.5rem 1.5rem 1.5rem;
+            gap: 0.5rem;
+            border: 1px solid rgba(0,0,0,0.03);
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: transparent;
+            font-size: 0.9rem;
+        }
+
+        .tab:hover {
+            background: var(--admin-light);
+            color: var(--admin-primary);
+        }
+
+        .tab.active {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Enhanced Table */
+        .table-container {
+            margin: 0 1.5rem 0.5rem 1.5rem;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--admin-dark);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(46, 125, 50, 0.1);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: #f8fbf9;
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0;
+            margin-bottom: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pagination-info {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .pagination-btn {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: var(--admin-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+            font-weight: 500;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: var(--admin-light);
+            border-color: var(--admin-primary);
+            transform: translateY(-1px);
+        }
+
+        .pagination-btn.active {
+            background: var(--admin-primary);
+            color: white;
+            border-color: var(--admin-primary);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            color: #999;
+        }
+
+        .rows-per-page {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-left: 0.5rem;
+        }
+
+        .rows-per-page select {
+            padding: 0.4rem 0.6rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: var(--dark);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .rows-per-page select:hover {
+            border-color: var(--admin-primary);
+        }
+
+        /* Role Badges */
+        .role-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .role-admin { background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); color: white; }
+        .role-rhu { background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); color: white; }
+        .role-driver { background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); color: white; }
+        .role-hospital { background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); color: white; }
+
+        /* Action Buttons in Table */
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-edit, .btn-delete, .btn-restore {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: var(--admin-light);
+            color: var(--admin-primary);
+        }
+
+        .btn-edit:hover {
+            background: var(--admin-primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ffebee;
+            color: var(--admin-danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--admin-danger);
+            color: white;
+        }
+
+        .btn-restore {
+            background: #e8f5e9;
+            color: var(--admin-primary);
+        }
+
+        .btn-restore:hover {
+            background: var(--admin-primary);
+            color: white;
+        }
+
+        /* User Image */
+        .user-image {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Enhanced Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .close {
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            line-height: 1;
+        }
+
+        .close:hover {
+            transform: scale(1.1);
+            color: rgba(255,255,255,0.8);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Form Styles */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--admin-dark);
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            top: 2.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .dropdown-container {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 4px solid var(--admin-primary);
+        }
+
+        /* Real-time indicator */
+        .real-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            background: var(--admin-success);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+
+
+        /* Mobile Sidebar Toggle */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 1.2rem;
+            left: 1.2rem;
+            z-index: 1100;
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 8px 12px;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+            
+            .main {
+                margin-left: 0;
+                padding: 1.2rem;
+            }
+            
+            .sidebar-toggle {
+                display: block;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 1 calc(33.333% - 0.5rem);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .main {
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .notification-dropdown {
+                min-width: 280px;
+                max-width: 300px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            
+            .tab {
+                flex: 1 1 100%;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            table {
+                min-width: 800px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .notification-dropdown {
+                position: fixed;
+                top: 70px !important;
+                right: 0.8rem !important;
+                left: 0.8rem !important;
+                max-width: calc(100% - 1.6rem);
+            }
+            
+            .profile-dropdown-menu {
+                position: fixed;
+                top: 70px !important;
+                right: 0.8rem !important;
+                left: 0.8rem !important;
+                max-width: calc(100% - 1.6rem);
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+        }
+
+        /* Enhanced Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+    <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="admin-logo">
+      <i class="fas fa-user-shield"></i>
+    </div>
+    <div>
+      <h3>{{ current_user.full_name }}</h3>
+      <span>Administrator</span>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('usermanagement') }}" class="nav-link active">
+        <i class="fas fa-users"></i>
+        <span>User Management</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('admin_hospitals') }}" class="nav-link">
+        <i class="fas fa-hospital"></i>
+        <span>Hospitals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('admin_rhu_list') }}" class="nav-link">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>RHUs</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('admin_reports') }}" class="nav-link">
+        <i class="fas fa-chart-bar"></i>
+        <span>Reports</span>
+      </a>
+    </li>
+        <li class="nav-item">
+            <a href="{{ url_for('admin_settings') }}" class="nav-link">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+    <!-- Enhanced Topbar - EXACT copy from dashboard -->
+    <div class="topbar">
+        <div>
+            <h2>User Management</h2>
+            <p class="topbar-subtitle">
+                <i class="bi bi-people me-1"></i>
+                Manage Users • Control Access & Permissions
+                <span class="real-time-badge ms-2">
+                    <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                    {{ total_users }} Active Users
+                </span>
+            </p>
+        </div>
+        
+        <div class="topbar-actions">
+            <!-- Enhanced Profile Dropdown -->
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+                    <div class="rounded-circle bg-primary bg-gradient d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                        {% set admin_initials = (((current_user.first_name if current_user and current_user.first_name else '')[:1]) ~ ((current_user.last_name if current_user and current_user.last_name else '')[:1]))|upper %}
+                        {% set admin_fallback_src = 'https://ui-avatars.com/api/?name=' ~ (admin_initials if admin_initials else 'A') ~ '&background=2e7d32&color=ffffff&size=120&rounded=true&bold=true' %}
+                        {% set admin_avatar_src = current_user.profile_picture if current_user and current_user.profile_picture else (url_for('static', filename='uploads/' ~ current_user.profile_image) if current_user and current_user.profile_image else admin_fallback_src) %}
+                        <img src="{{ admin_avatar_src }}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    </div>
+                    <div class="d-none d-md-block">
+                        <div class="small fw-bold">{{ current_user.username if current_user else "Admin" }}</div>
+                        <div class="x-small text-muted">{{ current_user.email if current_user else "admin@pho.com" }}</div>
+                    </div>
+                    <i class="bi bi-chevron-down text-muted"></i>
+                </div>
+                <div class="profile-dropdown-menu" id="profileDropdown">
+                    <div class="profile-dropdown-header px-3 pt-2">
+                        <div class="fw-bold">{{ current_user.username if current_user else "Admin" }}</div>
+                        <div class="small text-muted">Administrator</div>
+                    </div>
+                    <div class="profile-dropdown-divider"></div>
+                    <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-left"></i> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button class="btn btn-primary" onclick="openModal('addUserModal')">
+            <i class="fas fa-user-plus"></i> Add New User
+        </button>
+        <button id="viewArchivedUsersBtn" class="btn btn-secondary" onclick="openModal('archivedUsersModal')">
+            <i class="fas fa-archive"></i> View Archived Users
+        </button>
+    </div>
+
+    <!-- Stats Cards - Enhanced -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon all">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">{{ admin_count|default(0) + rhu_count|default(0) + driver_count|default(0) + hospital_count|default(0) }}</div>
+            <div class="stat-label">Total Accounts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon admin">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-value">{{ admin_count|default(0) }}</div>
+            <div class="stat-label">Admin Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon rhu">
+                <i class="fas fa-city"></i>
+            </div>
+            <div class="stat-value">{{ rhu_count|default(0) }}</div>
+            <div class="stat-label">RHU Accounts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon driver">
+                <i class="fas fa-car"></i>
+            </div>
+            <div class="stat-value">{{ driver_count|default(0) }}</div>
+            <div class="stat-label">Driver Accounts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon hospital">
+                <i class="fas fa-hospital"></i>
+            </div>
+            <div class="stat-value">{{ hospital_count|default(0) }}</div>
+            <div class="stat-label">Hospital Accounts</div>
+        </div>
+    </div>
+
+    <!-- User Management Card -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="fas fa-list"></i>
+                User Management & Access Control
+            </h5>
+        </div>
+        
+        <!-- Enhanced Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="openTab(event, 'all-users')">
+                <i class="fas fa-users"></i> All Users
+            </div>
+            <div class="tab" onclick="openTab(event, 'admin-users')">
+                <i class="fas fa-user-shield"></i> Admin
+            </div>
+            <div class="tab" onclick="openTab(event, 'rhu-users')">
+                <i class="fas fa-city"></i> RHU
+            </div>
+            <div class="tab" onclick="openTab(event, 'driver-users')">
+                <i class="fas fa-car"></i> Driver
+            </div>
+            <div class="tab" onclick="openTab(event, 'hospital-users')">
+                <i class="fas fa-hospital"></i> Hospital
+            </div>
+        </div>
+        
+        <!-- All Users Tab -->
+        <div id="all-users" class="tab-content active">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Affiliation</th>
+                            <th>Profile</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-users-table">
+                        {% for u in users %}
+                        <tr class="user-row">
+                            <td>#{{ u[0] }}</td>
+                            <td>{{ u[1] }} {{ u[2] }}</td>
+                            <td>{{ u[3] }}</td>
+                            <td>
+                                {% if u[4] == 'admin' %}
+                                    <span class="role-badge role-admin"><i class="fas fa-shield-alt"></i> Admin</span>
+                                {% elif u[4] == 'rhu' %}
+                                    <span class="role-badge role-rhu"><i class="fas fa-city"></i> RHU</span>
+                                {% elif u[4] == 'driver' %}
+                                    <span class="role-badge role-driver"><i class="fas fa-car"></i> Driver</span>
+                                {% elif u[4] == 'hospital' %}
+                                    <span class="role-badge role-hospital"><i class="fas fa-hospital"></i> Hospital</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u[4] == 'rhu' and u[5] %}
+                                    {{ u[5] }}
+                                {% elif u[4] == 'hospital' and u[6] %}
+                                    {{ u[6] }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u[8] %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ u[8]) }}" class="user-image">
+                                {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold text-muted">{{ u[1][0] }}{{ u[2][0] }}</span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ u[7] }}</td>
+                            <td class="actions">
+                                <button type="button" class="btn-edit"
+                                    data-user-id="{{ u[0] }}"
+                                    data-first-name="{{ u[1] }}"
+                                    data-last-name="{{ u[2] }}"
+                                    data-email="{{ u[3] }}"
+                                    data-role="{{ u[4] }}"
+                                    data-rhu-name="{{ u[5] if u[5] else '' }}"
+                                    data-hospital-name="{{ u[6] if u[6] else '' }}"
+                                    onclick="openEditUserModal(this)">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <a href="{{ url_for('archived_users', user_id=u[0]) }}" onclick="return archiveUser(this.href)" class="btn-delete">
+                                    <i class="fas fa-archive"></i> Archive
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="pagination-container" id="all-users-pagination">
+                <div class="pagination-info">
+                    Showing <span id="all-users-start">1</span>-<span id="all-users-end">10</span> of <span id="all-users-total">0</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="all-users-prev" onclick="prevPage('all-users')">← Prev</button>
+                    <div id="all-users-pages" style="display: flex; gap: 0.25rem;"></div>
+                    <button class="pagination-btn" id="all-users-next" onclick="nextPage('all-users')">Next →</button>
+                </div>
+                <div class="rows-per-page">
+                    <label>Per page:</label>
+                    <select id="all-users-pagesize" onchange="changePageSize('all-users')">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Users Tab -->
+        <div id="admin-users" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Profile</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-table">
+                        {% for u in users if u[4] == 'admin' %}
+                        <tr class="user-row">
+                            <td>#{{ u[0] }}</td>
+                            <td>{{ u[1] }} {{ u[2] }}</td>
+                            <td>{{ u[3] }}</td>
+                            <td>
+                                {% if u[8] %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ u[8]) }}" class="user-image">
+                                {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold text-muted">{{ u[1][0] }}{{ u[2][0] }}</span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ u[7] }}</td>
+                            <td class="actions">
+                                <button type="button" class="btn-edit"
+                                    data-user-id="{{ u[0] }}"
+                                    data-first-name="{{ u[1] }}"
+                                    data-last-name="{{ u[2] }}"
+                                    data-email="{{ u[3] }}"
+                                    data-role="{{ u[4] }}"
+                                    data-rhu-name="{{ u[5] if u[5] else '' }}"
+                                    data-hospital-name="{{ u[6] if u[6] else '' }}"
+                                    onclick="openEditUserModal(this)">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <a href="{{ url_for('archived_users', user_id=u[0]) }}" onclick="return archiveUser(this.href)" class="btn-delete">
+                                    <i class="fas fa-archive"></i> Archive
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="pagination-container" id="admin-users-pagination">
+                <div class="pagination-info">
+                    Showing <span id="admin-users-start">1</span>-<span id="admin-users-end">10</span> of <span id="admin-users-total">0</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="admin-users-prev" onclick="prevPage('admin-users')">← Prev</button>
+                    <div id="admin-users-pages" style="display: flex; gap: 0.25rem;"></div>
+                    <button class="pagination-btn" id="admin-users-next" onclick="nextPage('admin-users')">Next →</button>
+                </div>
+                <div class="rows-per-page">
+                    <label>Per page:</label>
+                    <select id="admin-users-pagesize" onchange="changePageSize('admin-users')">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- RHU Users Tab -->
+        <div id="rhu-users" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>RHU</th>
+                            <th>Profile</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rhu-users-table">
+                        {% for u in users if u[4] == 'rhu' %}
+                        <tr class="user-row">
+                            <td>#{{ u[0] }}</td>
+                            <td>{{ u[1] }} {{ u[2] }}</td>
+                            <td>{{ u[3] }}</td>
+                            <td>{{ u[5] if u[5] else '-' }}</td>
+                            <td>
+                                {% if u[8] %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ u[8]) }}" class="user-image">
+                                {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold text-muted">{{ u[1][0] }}{{ u[2][0] }}</span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ u[7] }}</td>
+                            <td class="actions">
+                                <button type="button" class="btn-edit"
+                                    data-user-id="{{ u[0] }}"
+                                    data-first-name="{{ u[1] }}"
+                                    data-last-name="{{ u[2] }}"
+                                    data-email="{{ u[3] }}"
+                                    data-role="{{ u[4] }}"
+                                    data-rhu-name="{{ u[5] if u[5] else '' }}"
+                                    data-hospital-name="{{ u[6] if u[6] else '' }}"
+                                    onclick="openEditUserModal(this)">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <a href="{{ url_for('archived_users', user_id=u[0]) }}" onclick="return archiveUser(this.href)" class="btn-delete">
+                                    <i class="fas fa-archive"></i> Archive
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="pagination-container" id="rhu-users-pagination">
+                <div class="pagination-info">
+                    Showing <span id="rhu-users-start">1</span>-<span id="rhu-users-end">10</span> of <span id="rhu-users-total">0</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="rhu-users-prev" onclick="prevPage('rhu-users')">← Prev</button>
+                    <div id="rhu-users-pages" style="display: flex; gap: 0.25rem;"></div>
+                    <button class="pagination-btn" id="rhu-users-next" onclick="nextPage('rhu-users')">Next →</button>
+                </div>
+                <div class="rows-per-page">
+                    <label>Per page:</label>
+                    <select id="rhu-users-pagesize" onchange="changePageSize('rhu-users')">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Driver Users Tab -->
+        <div id="driver-users" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Profile</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="driver-users-table">
+                        {% for u in users if u[4] == 'driver' %}
+                        <tr class="user-row">
+                            <td>#{{ u[0] }}</td>
+                            <td>{{ u[1] }} {{ u[2] }}</td>
+                            <td>{{ u[3] }}</td>
+                            <td>
+                                {% if u[8] %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ u[8]) }}" class="user-image">
+                                {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold text-muted">{{ u[1][0] }}{{ u[2][0] }}</span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ u[7] }}</td>
+                            <td class="actions">
+                                <button type="button" class="btn-edit"
+                                    data-user-id="{{ u[0] }}"
+                                    data-first-name="{{ u[1] }}"
+                                    data-last-name="{{ u[2] }}"
+                                    data-email="{{ u[3] }}"
+                                    data-role="{{ u[4] }}"
+                                    data-rhu-name="{{ u[5] if u[5] else '' }}"
+                                    data-hospital-name="{{ u[6] if u[6] else '' }}"
+                                    onclick="openEditUserModal(this)">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <a href="{{ url_for('archived_users', user_id=u[0]) }}" onclick="return archiveUser(this.href)" class="btn-delete">
+                                    <i class="fas fa-archive"></i> Archive
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="pagination-container" id="driver-users-pagination">
+                <div class="pagination-info">
+                    Showing <span id="driver-users-start">1</span>-<span id="driver-users-end">10</span> of <span id="driver-users-total">0</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="driver-users-prev" onclick="prevPage('driver-users')">← Prev</button>
+                    <div id="driver-users-pages" style="display: flex; gap: 0.25rem;"></div>
+                    <button class="pagination-btn" id="driver-users-next" onclick="nextPage('driver-users')">Next →</button>
+                </div>
+                <div class="rows-per-page">
+                    <label>Per page:</label>
+                    <select id="driver-users-pagesize" onchange="changePageSize('driver-users')">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+        
+        <!-- Hospital Users Tab -->
+        <div id="hospital-users" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Hospital</th>
+                            <th>Profile</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hospital-users-table">
+                        {% for u in users if u[4] == 'hospital' %}
+                        <tr class="user-row">
+                            <td>#{{ u[0] }}</td>
+                            <td>{{ u[1] }} {{ u[2] }}</td>
+                            <td>{{ u[3] }}</td>
+                            <td>{{ u[6] if u[6] else '-' }}</td>
+                            <td>
+                                {% if u[8] %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ u[8]) }}" class="user-image">
+                                {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold text-muted">{{ u[1][0] }}{{ u[2][0] }}</span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ u[7] }}</td>
+                            <td class="actions">
+                                <button type="button" class="btn-edit"
+                                    data-user-id="{{ u[0] }}"
+                                    data-first-name="{{ u[1] }}"
+                                    data-last-name="{{ u[2] }}"
+                                    data-email="{{ u[3] }}"
+                                    data-role="{{ u[4] }}"
+                                    data-rhu-name="{{ u[5] if u[5] else '' }}"
+                                    data-hospital-name="{{ u[6] if u[6] else '' }}"
+                                    onclick="openEditUserModal(this)">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <a href="{{ url_for('archived_users', user_id=u[0]) }}" onclick="return archiveUser(this.href)" class="btn-delete">
+                                    <i class="fas fa-archive"></i> Archive
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="pagination-container" id="hospital-users-pagination">
+                <div class="pagination-info">
+                    Showing <span id="hospital-users-start">1</span>-<span id="hospital-users-end">10</span> of <span id="hospital-users-total">0</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="hospital-users-prev" onclick="prevPage('hospital-users')">← Prev</button>
+                    <div id="hospital-users-pages" style="display: flex; gap: 0.25rem;"></div>
+                    <button class="pagination-btn" id="hospital-users-next" onclick="nextPage('hospital-users')">Next →</button>
+                </div>
+                <div class="rows-per-page">
+                    <label>Per page:</label>
+                    <select id="hospital-users-pagesize" onchange="changePageSize('hospital-users')">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal - Inline -->
+<div id="editUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-edit"></i> Edit User</h2>
+            <span class="close" onclick="closeModal('editUserModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="editUserForm" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_first_name">First Name</label>
+                        <input type="text" id="edit_first_name" name="first_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_last_name">Last Name</label>
+                        <input type="text" id="edit_last_name" name="last_name" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_email">Email Address</label>
+                        <input type="email" id="edit_email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_role">User Role</label>
+                        <select id="edit_role" name="role" onchange="showEditDropdown(this.value)" required>
+                            <option value="admin">Admin</option>
+                            <option value="rhu">RHU</option>
+                            <option value="driver">Driver</option>
+                            <option value="hospital">Hospital</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dropdown-container" id="edit_rhu_dropdown" style="display:none;">
+                    <label for="edit_rhu_id">Select RHU</label>
+                    <select name="rhu_id" id="edit_rhu_id" class="form-control">
+                        <option value="">-- Choose RHU --</option>
+                        {% for r in rhu_list %}
+                            <option value="{{ r[0] }}">{{ r[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="dropdown-container" id="edit_hospital_dropdown" style="display:none;">
+                    <label for="edit_hospital_id">Select Hospital</label>
+                    <select name="hospital_id" id="edit_hospital_id" class="form-control">
+                        <option value="">-- Choose Hospital --</option>
+                        {% for h in hospital_list %}
+                            <option value="{{ h[0] }}">{{ h[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal - Enhanced -->
+<div id="addUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-plus"></i> Add New User</h2>
+            <span class="close" onclick="closeModal('addUserModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" placeholder="Enter first name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" placeholder="Enter last name" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="user@example.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">User Role</label>
+                        <select id="role" name="role" onchange="showDropdown(this.value)" required>
+                            <option value="">-- Select Role --</option>
+                            <option value="admin">Admin</option>
+                            <option value="rhu">RHU</option>
+                            <option value="driver">Driver</option>
+                            <option value="hospital">Hospital</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group password-container">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required>
+                        <span class="toggle-password" onclick="togglePassword('password')">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    
+                    <div class="form-group password-container">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm password" required>
+                        <span class="toggle-password" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- RHU Dropdown -->
+                <div class="dropdown-container" id="rhu_dropdown" style="display:none;">
+                    <label for="rhu_id">Select RHU</label>
+                    <select name="rhu_id" id="rhu_id" class="form-control">
+                        <option value="">-- Choose RHU --</option>
+                        {% for r in rhu_list %}
+                            <option value="{{ r[0] }}">{{ r[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Hospital Dropdown -->
+                <div class="dropdown-container" id="hospital_dropdown" style="display:none;">
+                    <label for="hospital_id">Select Hospital</label>
+                    <select name="hospital_id" id="hospital_id" class="form-control">
+                        <option value="">-- Choose Hospital --</option>
+                        {% for h in hospital_list %}
+                            <option value="{{ h[0] }}">{{ h[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="profile">Profile Image</label>
+                    <input type="file" id="profile" name="profile" accept="image/*" class="form-control">
+                    <small class="text-muted">Optional: Upload a profile picture</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">
+                    <i class="fas fa-plus-circle"></i> Create User Account
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Archived Users Modal - Enhanced -->
+<div id="archivedUsersModal" class="modal">
+    <div class="modal-content" style="max-width: 1000px;">
+        <div class="modal-header">
+            <h2><i class="fas fa-archive"></i> Archived Users</h2>
+            <span class="close" onclick="closeModal('archivedUsersModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="table-container" style="margin: 0; max-height: 500px; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Affiliation</th>
+                            <th>Archived</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in archived_users %}
+                        <tr>
+                            <td>#{{ u[0] }}</td>
+                            <td>{{ u[1] }} {{ u[2] }}</td>
+                            <td>{{ u[3] }}</td>
+                            <td>
+                                {% if u[4] == 'admin' %}
+                                    <span class="role-badge role-admin">Admin</span>
+                                {% elif u[4] == 'rhu' %}
+                                    <span class="role-badge role-rhu">RHU</span>
+                                {% elif u[4] == 'driver' %}
+                                    <span class="role-badge role-driver">Driver</span>
+                                {% elif u[4] == 'hospital' %}
+                                    <span class="role-badge role-hospital">Hospital</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u[4] == 'rhu' and u[5] %}
+                                    {{ u[5] }}
+                                {% elif u[4] == 'hospital' and u[6] %}
+                                    {{ u[6] }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ u[9] }}</td>
+                            <td class="actions">
+                                <a href="{{ url_for('restore_user', user_id=u[0]) }}" onclick="return confirm('Restore this user?')" class="btn-restore">
+                                    <i class="fas fa-undo"></i> Restore
+                                </a>
+                                <a href="{{ url_for('permanent_delete_user', user_id=u[0]) }}" onclick="return confirm('Permanently delete this user? This cannot be undone.')" class="btn-delete">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ DASHBOARD COMPATIBLE SCRIPTS ============
+    
+    // Notification Dropdown
+    function toggleNotificationDropdown(event) {
+        event.stopPropagation();
+        const dropdown = document.getElementById('notificationDropdown');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        if (profileDropdown) profileDropdown.classList.remove('show');
+        dropdown.classList.toggle('show');
+    }
+
+    // Profile Dropdown
+    function toggleProfileDropdown(event) {
+        event.stopPropagation();
+        const dropdown = document.getElementById('profileDropdown');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        
+        if (notificationDropdown) notificationDropdown.classList.remove('show');
+        dropdown.classList.toggle('show');
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const notificationToggle = document.querySelector('.notification-badge');
+        const profileToggle = document.querySelector('.profile-dropdown-toggle');
+        
+        if (notificationToggle && notificationDropdown) {
+            if (!notificationToggle.contains(event.target) && !notificationDropdown.contains(event.target)) {
+                notificationDropdown.classList.remove('show');
+            }
+        }
+        
+        if (profileToggle && profileDropdown) {
+            if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        }
+    });
+
+    // Mobile sidebar toggle
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.toggle('show');
+            });
+        }
+
+        const shouldOpenArchivedByQuery = "{{ request.args.get('open_archived', '') }}" === "1";
+        const shouldOpenArchivedByStorage = sessionStorage.getItem('openArchivedUsersModal') === '1';
+        const shouldOpenArchived = shouldOpenArchivedByQuery || shouldOpenArchivedByStorage;
+        if (shouldOpenArchived) {
+            const viewArchivedBtn = document.getElementById('viewArchivedUsersBtn');
+            if (viewArchivedBtn) {
+                viewArchivedBtn.click();
+            } else {
+                openModal('archivedUsersModal');
+            }
+            sessionStorage.removeItem('openArchivedUsersModal');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.querySelector('.sidebar-toggle');
+            
+            if (window.innerWidth < 992 && sidebar && toggleBtn) {
+                if (!sidebar.contains(event.target) && !toggleBtn.contains(event.target) && sidebar.classList.contains('show')) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+    });
+
+    // Mark all notifications as read
+    function markAllAsRead() {
+        const badge = document.querySelector('.badge-count');
+        if (badge) {
+            badge.style.display = 'none';
+        }
+        // In a real application, you would send a request to mark notifications as read
+    }
+
+    // ============ USER MANAGEMENT SCRIPTS ============
+    
+    // Tab functionality
+    function openTab(event, tabId) {
+        // Hide all tab contents
+        const tabContents = document.getElementsByClassName('tab-content');
+        for (let i = 0; i < tabContents.length; i++) {
+            tabContents[i].classList.remove('active');
+        }
+        
+        // Remove active class from all tabs
+        const tabs = document.getElementsByClassName('tab');
+        for (let i = 0; i < tabs.length; i++) {
+            tabs[i].classList.remove('active');
+        }
+        
+        // Show current tab and add active class to the button
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Modal functions
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = 'block';
+        document.body.style.overflow = 'hidden'; // Prevent scrolling
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+        document.body.style.overflow = 'auto'; // Enable scrolling
+    }
+
+    // Show dropdown based on role selection
+    function showDropdown(role) {
+        const rhuDropdown = document.getElementById('rhu_dropdown');
+        const hospitalDropdown = document.getElementById('hospital_dropdown');
+        
+        if (rhuDropdown) {
+            rhuDropdown.style.display = (role === 'rhu') ? 'block' : 'none';
+        }
+        if (hospitalDropdown) {
+            hospitalDropdown.style.display = (role === 'hospital') ? 'block' : 'none';
+        }
+    }
+
+    function showEditDropdown(role) {
+        const rhuDropdown = document.getElementById('edit_rhu_dropdown');
+        const hospitalDropdown = document.getElementById('edit_hospital_dropdown');
+
+        if (rhuDropdown) {
+            rhuDropdown.style.display = (role === 'rhu') ? 'block' : 'none';
+        }
+        if (hospitalDropdown) {
+            hospitalDropdown.style.display = (role === 'hospital') ? 'block' : 'none';
+        }
+    }
+
+    function selectOptionByText(selectEl, labelText) {
+        if (!selectEl || !labelText) return;
+        const wanted = String(labelText).trim().toLowerCase();
+        for (const opt of selectEl.options) {
+            if (String(opt.textContent || '').trim().toLowerCase() === wanted) {
+                selectEl.value = opt.value;
+                return;
+            }
+        }
+    }
+
+    function openEditUserModal(buttonEl) {
+        if (!buttonEl) return;
+
+        const userId = buttonEl.dataset.userId;
+        const firstName = buttonEl.dataset.firstName || '';
+        const lastName = buttonEl.dataset.lastName || '';
+        const email = buttonEl.dataset.email || '';
+        const role = buttonEl.dataset.role || 'admin';
+        const rhuName = buttonEl.dataset.rhuName || '';
+        const hospitalName = buttonEl.dataset.hospitalName || '';
+
+        const form = document.getElementById('editUserForm');
+        if (!form || !userId) return;
+
+        const actionTemplate = "{{ url_for('edit_user', user_id=0) }}";
+        // Ensure we replace the placeholder user id inside paths like /users/0/edit
+        form.action = actionTemplate.replace('/0/', `/${userId}/`);
+
+        document.getElementById('edit_first_name').value = firstName;
+        document.getElementById('edit_last_name').value = lastName;
+        document.getElementById('edit_email').value = email;
+        document.getElementById('edit_role').value = role;
+
+        const rhuSelect = document.getElementById('edit_rhu_id');
+        const hospitalSelect = document.getElementById('edit_hospital_id');
+        if (rhuSelect) rhuSelect.value = '';
+        if (hospitalSelect) hospitalSelect.value = '';
+
+        showEditDropdown(role);
+        if (role === 'rhu') {
+            selectOptionByText(rhuSelect, rhuName);
+        } else if (role === 'hospital') {
+            selectOptionByText(hospitalSelect, hospitalName);
+        }
+
+        openModal('editUserModal');
+    }
+
+    function archiveUser(targetUrl) {
+        if (!confirm('Archive this user?')) {
+            return false;
+        }
+
+        sessionStorage.setItem('openArchivedUsersModal', '1');
+        window.location.href = targetUrl;
+        return false;
+    }
+
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const icon = field.nextElementSibling.querySelector('i');
+        
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            field.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    // ============ PAGINATION FUNCTIONS ============
+    
+    const paginationState = {
+        'all-users': { page: 1, pageSize: 10, totalPages: 1 },
+        'admin-users': { page: 1, pageSize: 10, totalPages: 1 },
+        'rhu-users': { page: 1, pageSize: 10, totalPages: 1 },
+        'driver-users': { page: 1, pageSize: 10, totalPages: 1 },
+        'hospital-users': { page: 1, pageSize: 10, totalPages: 1 }
+    };
+
+    function setupPagination(tableId, pageSize = 10) {
+        const tableBody = document.getElementById(tableId + '-table');
+        if (!tableBody) return;
+
+        const rows = tableBody.querySelectorAll('.user-row');
+        const totalRows = rows.length;
+        const totalPages = Math.ceil(totalRows / pageSize);
+
+        paginationState[tableId].pageSize = pageSize;
+        paginationState[tableId].totalPages = totalPages;
+        paginationState[tableId].page = 1;
+
+        document.getElementById(tableId + '-total').textContent = totalRows;
+        renderPages(tableId);
+        showPage(tableId, 1);
+    }
+
+    function renderPages(tableId) {
+        const pagesContainer = document.getElementById(tableId + '-pages');
+        const state = paginationState[tableId];
+        pagesContainer.innerHTML = '';
+
+        const maxButtons = 5;
+        let startPage = Math.max(1, state.page - Math.floor(maxButtons / 2));
+        let endPage = Math.min(state.totalPages, startPage + maxButtons - 1);
+
+        if (endPage - startPage < maxButtons - 1) {
+            startPage = Math.max(1, endPage - maxButtons + 1);
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'pagination-btn' + (i === state.page ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => goToPage(tableId, i);
+            pagesContainer.appendChild(btn);
+        }
+    }
+
+    function showPage(tableId, pageNum) {
+        const tableBody = document.getElementById(tableId + '-table');
+        const state = paginationState[tableId];
+        
+        if (!tableBody || pageNum < 1 || pageNum > state.totalPages) return;
+
+        state.page = pageNum;
+        const rows = tableBody.querySelectorAll('.user-row');
+        const start = (pageNum - 1) * state.pageSize;
+        const end = start + state.pageSize;
+
+        rows.forEach((row, index) => {
+            row.style.display = (index >= start && index < end) ? '' : 'none';
+        });
+
+        // Update pagination info
+        const actualEnd = Math.min(end, rows.length);
+        document.getElementById(tableId + '-start').textContent = start + 1;
+        document.getElementById(tableId + '-end').textContent = actualEnd;
+        document.getElementById(tableId + '-total').textContent = rows.length;
+
+        // Update buttons
+        document.getElementById(tableId + '-prev').disabled = pageNum === 1;
+        document.getElementById(tableId + '-next').disabled = pageNum === state.totalPages;
+
+        renderPages(tableId);
+    }
+
+    function nextPage(tableId) {
+        const state = paginationState[tableId];
+        if (state.page < state.totalPages) {
+            showPage(tableId, state.page + 1);
+        }
+    }
+
+    function prevPage(tableId) {
+        const state = paginationState[tableId];
+        if (state.page > 1) {
+            showPage(tableId, state.page - 1);
+        }
+    }
+
+    function goToPage(tableId, pageNum) {
+        showPage(tableId, pageNum);
+    }
+
+    function changePageSize(tableId) {
+        const select = document.getElementById(tableId + '-pagesize');
+        const pageSize = parseInt(select.value);
+        setupPagination(tableId, pageSize);
+    }
+
+    // Initialize pagination on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize pagination for all tables
+        ['all-users', 'admin-users', 'rhu-users', 'driver-users', 'hospital-users'].forEach(tableId => {
+            setupPagination(tableId, 10);
+        });
+    });
+
+    // Prevent dropdown from closing when clicking inside
+    document.addEventListener('click', function(event) {
+        const dropdowns = document.querySelectorAll('.notification-dropdown, .profile-dropdown-menu');
+        dropdowns.forEach(dropdown => {
+            if (dropdown.contains(event.target)) {
+                event.stopPropagation();
+            }
+        });
+    });
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

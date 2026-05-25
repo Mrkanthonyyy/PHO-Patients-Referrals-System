@@ -1,0 +1,12 @@
+{% macro referral_address(r) -%}
+{%- if r and r.patient_address -%}
+{{ r.patient_address }}
+{%- elif r and r.present_address -%}
+{{ r.present_address }}
+{%- else -%}
+{%- set parts = [r.street_address if r else None, r.barangay if r else None, r.municipality if r else None, r.province if r else None] | select | list -%}
+{{ parts|join(', ') if parts|length else '' }}
+{%- endif -%}
+{%- endmacro %}
+
+{% include '_hospital_incoming_incoming_rows.html' %}

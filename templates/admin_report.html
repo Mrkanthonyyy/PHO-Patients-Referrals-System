@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Facility Report | {{ current_user.username if current_user else "Admin" }}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --primary-light: #4caf50;
+            --primary-gradient: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            --secondary: #4a6fa5;
+            --success: #10b981;
+            --info: #2196f3;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --purple: #9c27b0;
+            --light: #f8fbf9;
+            --dark: #263238;
+            --gray: #78909c;
+            --sidebar-width: 280px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+            
+            --admin-primary: #2e7d32;
+            --admin-secondary: #1b5e20;
+            --admin-accent: #4caf50;
+            --admin-light: #e8f5e9;
+            --admin-dark: #1b5e20;
+            --admin-danger: #f44336;
+            --admin-warning: #ff9800;
+            --admin-success: #4caf50;
+            --admin-info: #2196f3;
+            --admin-purple: #9c27b0;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fbf9 0%, #f1f8e9 100%);
+            color: #263238;
+            overflow-x: hidden;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Enhanced Sidebar - EXACT copy from dashboard */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--admin-dark) 0%, var(--admin-primary) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow-xl);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header .admin-logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--admin-primary);
+            font-weight: bold;
+            margin-bottom: 1rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            border: 3px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-header span {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            color: rgba(255,255,255,0.9);
+            font-weight: 400;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin: 0.2rem 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            transition: var(--transition);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: white;
+            transform: translateX(-10px);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding-left: 1.2rem;
+        }
+
+        .nav-link:hover::before, .nav-link.active::before {
+            transform: translateX(0);
+        }
+
+        .nav-link i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main {
+            flex-grow: 1;
+            background: linear-gradient(135deg, #f8fbf9 0%, #f1f8e9 100%);
+            padding: 1.5rem;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Enhanced Topbar - EXACT copy from dashboard */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .topbar h2 {
+            font-weight: 700;
+            color: var(--admin-dark);
+            margin: 0;
+            font-size: 1.6rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .topbar-subtitle {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            font-weight: 400;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Enhanced Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 6px 14px 6px 10px;
+            border-radius: 12px;
+            transition: var(--transition);
+            background: white;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .profile-dropdown-toggle:hover {
+            background: var(--admin-light);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-1px);
+        }
+
+        .profile-dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            min-width: 240px;
+            box-shadow: var(--shadow-xl);
+            border-radius: 15px;
+            padding: 0.8rem 0;
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.2s, transform 0.2s;
+            overflow: hidden;
+        }
+
+        .profile-dropdown-menu.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .profile-dropdown-item {
+            padding: 0.7rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .profile-dropdown-item:hover {
+            background: #f8fafc;
+            padding-left: 1.5rem;
+        }
+
+        .profile-dropdown-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+            margin: 0.4rem 1.2rem;
+        }
+
+        /* Enhanced Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: var(--transition);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.2rem 1.5rem;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--admin-dark);
+            font-size: 1rem;
+        }
+
+        .card-title i {
+            font-size: 1.1rem;
+            color: var(--admin-primary);
+        }
+
+        .card-body {
+            padding: 1.2rem 1.5rem;
+        }
+
+        /* Enhanced Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 14px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.8rem;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon.total { background: linear-gradient(135deg, #607d8b 0%, #90a4ae 100%); }
+        .stat-icon.hospitals { background: linear-gradient(135deg, var(--admin-info) 0%, #64b5f6 100%); }
+        .stat-icon.rhus { background: linear-gradient(135deg, var(--admin-purple) 0%, #ba68c8 100%); }
+        .stat-icon.beds { background: linear-gradient(135deg, #9c27b0 0%, #ba68c8 100%); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 0.6rem 1.2rem;
+            font-weight: 500;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(46, 125, 50, 0.3);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #607d8b;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #546e7a;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* Enhanced Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .summary-card i {
+            font-size: 2rem;
+            color: var(--admin-primary);
+            margin-bottom: 0.8rem;
+        }
+
+        .summary-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .summary-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .report-tabs {
+            background: white;
+            border-radius: 14px;
+            padding: 0.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+            margin-bottom: 1.5rem;
+        }
+
+        .report-tabs-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .report-tabs-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .report-tabs .nav-link {
+            color: #334155;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0.6rem 0.9rem;
+            border: none;
+        }
+
+        .report-tabs .nav-link.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            padding: 0.8rem 1rem 1rem;
+        }
+
+        /* Enhanced Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 14px;
+            margin-top: 1rem;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .summary-table thead th {
+            background: #f8fafc;
+            padding: 1rem 1.2rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--admin-dark);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(46, 125, 50, 0.1);
+        }
+
+        .summary-table tbody td {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+
+        .summary-table tbody tr {
+            transition: var(--transition);
+        }
+
+        .summary-table tbody tr:hover {
+            background: #f8fbf9;
+        }
+        
+        #printArea {
+            display: none;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 198mm;
+            min-height: 285mm;
+            padding: 0;
+            margin: 0;
+            background: #fff;
+            color: #000;
+            font-size: 9.5px;
+            line-height: 1.08;
+            font-family: Inter, Poppins, Arial, sans-serif;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        #printArea .print-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+        
+        #printArea .print-header .print-title {
+            flex: 1;
+            text-align: center;
+            margin: 0;
+            line-height: 1;
+        }
+        
+        #printArea .print-header .logo {
+            width: 160px;
+            height: 160px;
+            max-width: 160px;
+            max-height: 160px;
+            display: block;
+            object-fit: contain;
+            flex: 0 0 160px;
+        }
+        
+        #printArea .print-header .logo-left {
+            margin-right: 8px;
+            margin-left: 2px;
+            width: 92px;
+            height: 92px;
+            flex: 0 0 92px;
+        }
+        
+        #printArea .print-header .logo-right {
+            margin-left: 8px;
+            margin-right: 2px;
+            width: 160px;
+            height: 160px;
+            flex: 0 0 160px;
+        }
+        
+        #printArea .print-title {
+            flex: 1;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.02;
+        }
+        
+        #printArea .print-title .line-small {
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        #printArea .print-title .line-large {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+        
+        #printArea hr.print-hr {
+            border: none;
+            border-top: 2px solid #000;
+            margin: 6px 0 8px;
+        }
+        
+        #printArea .pf-form { width: 100%; }
+        #printArea .pf-section { margin: 6px 0 8px; break-inside: auto; page-break-inside: auto; }
+        #printArea .pf-section-title {
+            padding: 0 2px 6px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            font-size: 10px;
+            border-bottom: 2px solid #111;
+            margin-bottom: 8px;
+        }
+        #printArea .pf-box { border: 1px solid #111; border-radius: 10px; padding: 8px; }
+        #printArea .pf-note { font-size: 10px; white-space: pre-wrap; }
+        
+        #printArea .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        
+        #printArea .print-table th,
+        #printArea .print-table td {
+            border: 1px solid #222;
+            padding: 6px 8px;
+            vertical-align: top;
+        }
+        
+        #printArea .print-table th {
+            background: #f8fafc;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: .3px;
+        }
+
+        .badge-count {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: var(--admin-light);
+            color: var(--admin-primary);
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-view, .btn-download {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-view {
+            background: var(--admin-light);
+            color: var(--admin-primary);
+        }
+
+        .btn-view:hover {
+            background: var(--admin-primary);
+            color: white;
+        }
+
+        .btn-download {
+            background: #e8f5e9;
+            color: var(--admin-primary);
+        }
+
+        .btn-download:hover {
+            background: var(--admin-primary);
+            color: white;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--admin-dark);
+            font-size: 0.85rem;
+        }
+
+        .filter-select {
+            padding: 0.6rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 14px;
+            padding: 1.2rem;
+            height: 300px;
+            position: relative;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 650px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .close {
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            line-height: 1;
+        }
+
+        .close:hover {
+            transform: scale(1.1);
+            color: rgba(255,255,255,0.8);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--admin-dark);
+            font-size: 0.9rem;
+        }
+
+        .form-select, .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-select:focus, .form-input:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        small {
+            display: block;
+            margin-top: 0.3rem;
+            color: var(--gray);
+            font-size: 0.75rem;
+        }
+
+        /* Real-time indicator */
+        .real-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            background: var(--admin-success);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Fade In Animation */
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Sidebar Toggle */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 1.2rem;
+            left: 1.2rem;
+            z-index: 1100;
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 8px 12px;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .summary-cards {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+            
+            .main {
+                margin-left: 0;
+                padding: 1.2rem;
+            }
+            
+            .sidebar-toggle {
+                display: block;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            @page { size: A4 portrait; margin: 6mm; }
+
+            body {
+                background: white !important;
+                display: block !important;
+            }
+
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+
+            .sidebar,
+            .topbar,
+            .action-buttons,
+            .stats-grid,
+            .summary-cards,
+            .filter-section,
+            .card:not(.report-print-card),
+            .generate-report-modal,
+            .sidebar-toggle,
+            .no-print {
+                display: none !important;
+            }
+
+            .main {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+            }
+
+            .report-tabs {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .report-tabs .nav,
+            .report-tabs .nav-link {
+                display: none !important;
+            }
+
+            .report-tabs .tab-content,
+            .report-tabs .tab-pane {
+                display: none !important;
+            }
+
+            .table-wrap {
+                padding: 0 !important;
+            }
+
+            .summary-table {
+                border: 1px solid #000;
+            }
+
+            .summary-table thead th,
+            .summary-table tbody td {
+                border-color: #000 !important;
+                color: #000 !important;
+            }
+
+            .summary-table thead th {
+                background: #f8fafc !important;
+            }
+
+            .badge-count,
+            .btn-view,
+            .btn-download,
+            .action-cell {
+                display: none !important;
+            }
+
+            #printArea {
+                display: block !important;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .no-print, .modal-footer, .btn { display:none !important; }
+
+            img { max-width:100%; height:auto; }
+        }
+
+        /* Enhanced Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 8px;
+        }
+
+            ::-webkit-scrollbar-thumb {
+                background: rgba(0, 0, 0, 0.1);
+                border-radius: 8px;
+                border: 2px solid transparent;
+                background-clip: padding-box;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(0, 0, 0, 0.2);
+                border: 2px solid transparent;
+                background-clip: padding-box;
+            }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+    <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar - EXACT copy from dashboard -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="admin-logo">
+            <i class="fas fa-user-shield"></i>
+        </div>
+        <div>
+            <h3>{{ current_user.username if current_user else "Admin" }}</h3>
+            <span>Administrator</span>
+        </div>
+    </div>
+    
+    <ul class="nav-menu">
+        <li class="nav-item">
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ url_for('usermanagement') }}" class="nav-link">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ url_for('admin_hospitals') }}" class="nav-link">
+                <i class="fas fa-hospital"></i>
+                <span>Hospitals</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ url_for('admin_rhu_list') }}" class="nav-link">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>RHUs</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ url_for('admin_reports') }}" class="nav-link active">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin_settings') }}" class="nav-link">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+    <!-- Enhanced Topbar - EXACT copy from dashboard -->
+    <div class="topbar">
+        <div>
+            <h2>Facility Report</h2>
+            <p class="topbar-subtitle">
+                <i class="bi bi-file-earmark-bar-graph me-1"></i>
+                Hospitals • RHUs • Users
+                <span class="real-time-badge ms-2">
+                    <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                    Live Data
+                </span>
+            </p>
+        </div>
+        
+        <div class="topbar-actions">
+            
+            <!-- Enhanced Profile Dropdown -->
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+                    <div class="rounded-circle bg-primary bg-gradient d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                        {% set admin_initials = (((current_user.first_name if current_user and current_user.first_name else '')[:1]) ~ ((current_user.last_name if current_user and current_user.last_name else '')[:1]))|upper %}
+                        {% set admin_fallback_src = 'https://ui-avatars.com/api/?name=' ~ (admin_initials if admin_initials else 'A') ~ '&background=2e7d32&color=ffffff&size=120&rounded=true&bold=true' %}
+                        {% set admin_avatar_src = current_user.profile_picture if current_user and current_user.profile_picture else (url_for('static', filename='uploads/' ~ current_user.profile_image) if current_user and current_user.profile_image else admin_fallback_src) %}
+                        <img src="{{ admin_avatar_src }}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    </div>
+                    <div class="d-none d-md-block">
+                        <div class="small fw-bold">{{ current_user.username if current_user else "Admin" }}</div>
+                        <div class="x-small text-muted">{{ current_user.email if current_user else "admin@pho.com" }}</div>
+                    </div>
+                    <i class="bi bi-chevron-down text-muted"></i>
+                </div>
+                <div class="profile-dropdown-menu" id="profileDropdown">
+                    <div class="profile-dropdown-header px-3 pt-2">
+                        <div class="fw-bold">{{ current_user.username if current_user else "Admin" }}</div>
+                        <div class="small text-muted">Administrator</div>
+                    </div>
+                    <div class="profile-dropdown-divider"></div>
+                    <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-left"></i> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section fade-in-up" style="animation-delay: 0.2s">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label class="filter-label">Report Type</label>
+                <select class="filter-select" id="reportType">
+                    <option value="all">All Reports</option>
+                    <option value="hospital">Hospital Reports</option>
+                    <option value="rhu">RHU Reports</option>
+                    <option value="capacity">Capacity Reports</option>
+                    <option value="staff">Staff Reports</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Date Range</label>
+                <select class="filter-select" id="dateRange">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="quarter">This Quarter</option>
+                    <option value="year">This Year</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Status</label>
+                <select class="filter-select" id="reportStatus">
+                    <option value="all">All Status</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="failed">Failed</option>
+                </select>
+            </div>
+        </div>
+        <div class="filter-actions">
+            <button class="btn-view" onclick="applyFilters()" style="padding: 0.6rem 1.2rem;">
+                <i class="fas fa-filter"></i> Apply Filters
+            </button>
+            <button class="btn-download" onclick="clearFilters()" style="padding: 0.6rem 1.2rem; background: #607d8b; color: white;">
+                <i class="fas fa-times"></i> Clear Filters
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Tabs -->
+    <div class="report-tabs fade-in-up" style="animation-delay: 0.7s">
+        <div class="report-tabs-header">
+            <ul class="nav nav-pills gap-2" id="adminReportTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="hospital-list-tab" data-bs-toggle="pill" data-bs-target="#hospital-list-pane" type="button" role="tab" aria-controls="hospital-list-pane" aria-selected="true">
+                        Hospitals
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="rhu-list-tab" data-bs-toggle="pill" data-bs-target="#rhu-list-pane" type="button" role="tab" aria-controls="rhu-list-pane" aria-selected="false">
+                        RHUs
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="user-list-tab" data-bs-toggle="pill" data-bs-target="#user-list-pane" type="button" role="tab" aria-controls="user-list-pane" aria-selected="false">
+                        Users
+                    </button>
+                </li>
+            </ul>
+
+            <div class="report-tabs-actions no-print">
+                <button class="btn btn-primary" onclick="printReportPage()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <div class="tab-content" id="adminReportTabsContent">
+            <div class="tab-pane fade show active" id="hospital-list-pane" role="tabpanel" aria-labelledby="hospital-list-tab" tabindex="0">
+                <div class="table-wrap">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Hospital</th>
+                                <th>Total</th>
+                                <th>Incoming</th>
+                                <th>Admitted</th>
+                                <th>Discharged</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if hospital_summary %}
+                                {% for hosp in hospital_summary %}
+                                <tr>
+                                    <td style="font-weight:600; color:var(--admin-primary);">{{ hosp.name }}</td>
+                                    <td><span class="badge-count">{{ hosp.total_referrals }}</span></td>
+                                    <td><span class="badge-count">{{ hosp.incoming_referrals }}</span></td>
+                                    <td><span class="badge-count">{{ hosp.admitted_referrals }}</span></td>
+                                    <td><span class="badge-count">{{ hosp.discharged_referrals }}</span></td>
+                                    <td>
+                                        <div class="action-cell">
+                                            <a class="btn-view" href="{{ url_for('admin_hospitals') }}#hospital-{{ hosp.id }}">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" style="padding: 40px; text-align: center; color: var(--gray);">
+                                        <i class="fas fa-inbox" style="font-size: 48px; opacity: 0.3; display: block; margin-bottom: 12px;"></i>
+                                        No hospitals found
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="rhu-list-pane" role="tabpanel" aria-labelledby="rhu-list-tab" tabindex="0">
+                <div class="table-wrap">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>RHU</th>
+                                <th>Total</th>
+                                <th>Active</th>
+                                <th>Discharged</th>
+                                <th>Last Referral</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if rhu_summary %}
+                                {% for rhu in rhu_summary %}
+                                <tr>
+                                    <td style="font-weight:600; color:var(--admin-primary);">{{ rhu.name }}</td>
+                                    <td><span class="badge-count">{{ rhu.total_referrals }}</span></td>
+                                    <td><span class="badge-count">{{ rhu.active_referrals }}</span></td>
+                                    <td><span class="badge-count">{{ rhu.discharged_referrals }}</span></td>
+                                    <td style="color: var(--gray);">{{ rhu.last_referral_at or 'N/A' }}</td>
+                                    <td>
+                                        <div class="action-cell">
+                                            <a class="btn-view" href="{{ url_for('admin_rhu_list') }}#rhu-{{ rhu.id }}">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" style="padding: 40px; text-align: center; color: var(--gray);">
+                                        <i class="fas fa-inbox" style="font-size: 48px; opacity: 0.3; display: block; margin-bottom: 12px;"></i>
+                                        No RHUs found
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="user-list-pane" role="tabpanel" aria-labelledby="user-list-tab" tabindex="0">
+                <div class="table-wrap">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Facility</th>
+                                <th>Created</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if users_summary %}
+                                {% for user in users_summary %}
+                                <tr>
+                                    <td style="font-weight:600; color:var(--admin-primary);">{{ user.full_name }}</td>
+                                    <td style="color: var(--gray);">{{ user.email }}</td>
+                                    <td><span class="badge-count">{{ user.role|upper if user.role else 'USER' }}</span></td>
+                                    <td style="color: var(--gray);">{{ user.facility }}</td>
+                                    <td style="color: var(--gray);">{{ user.created_at_display or 'N/A' }}</td>
+                                    <td><span class="badge-count" style="background:#e8f5e9; color:#2e7d32;">Active</span></td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" style="padding: 40px; text-align: center; color: var(--gray);">
+                                        <i class="fas fa-inbox" style="font-size: 48px; opacity: 0.3; display: block; margin-bottom: 12px;"></i>
+                                        No active users found
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="printArea" aria-hidden="true"></div>
+
+</div>
+
+<!-- Generate Report Modal -->
+<div id="generateReportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-plus"></i> Generate New Report</h2>
+            <span class="close" onclick="closeModal('generateReportModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form class="modal-form" id="reportForm">
+                <div class="form-group">
+                    <label class="filter-label">Report Type *</label>
+                    <select class="form-select" id="newReportType" required>
+                        <option value="">Select Report Type</option>
+                        <option value="hospital_list">Hospital List Report</option>
+                        <option value="rhu_list">RHU List Report</option>
+                        <option value="capacity_summary">Capacity Summary</option>
+                        <option value="staff_summary">Staff Summary</option>
+                        <option value="facility_status">Facility Status Report</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="filter-label">Date Range</label>
+                    <select class="form-select" id="newDateRange">
+                        <option value="all">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="filter-label">Output Format *</label>
+                    <select class="form-select" id="reportFormat" required>
+                        <option value="pdf">PDF Document</option>
+                        <option value="excel">Excel Spreadsheet</option>
+                        <option value="csv">CSV File</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="filter-label">Include Inactive Facilities</label>
+                    <select class="form-select" id="includeInactive">
+                        <option value="no">No</option>
+                        <option value="yes">Yes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="filter-label">Select RHU (for RHU-specific reports)</label>
+                    <select class="form-select" id="modalRhuSelect">
+                        <option value="">Select an RHU (optional)</option>
+                        {% if rhu_summary %}
+                            {% for rhu in rhu_summary %}
+                                <option value="{{ rhu.id }}">{{ rhu.name }}</option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                    <small>If left empty, general reports will be generated.</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="filter-label">Select Hospital (for Hospital-specific reports)</label>
+                    <select class="form-select" id="modalHospitalSelect">
+                        <option value="">Select a Hospital (optional)</option>
+                        {% if hospital_summary %}
+                            {% for hosp in hospital_summary %}
+                                <option value="{{ hosp.id }}">{{ hosp.name }}</option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                    <small>If left empty, general reports will be generated.</small>
+                </div>
+            </form>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="generateReport()" style="padding: 0.8rem 1.8rem;">
+                    <i class="fas fa-play"></i> Generate Report
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal('generateReportModal')" style="padding: 0.8rem 1.8rem;">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<script>
+    // ============ DASHBOARD COMPATIBLE SCRIPTS ============
+    
+    // Profile Dropdown
+    function toggleProfileDropdown(event) {
+        event.stopPropagation();
+        const dropdown = document.getElementById('profileDropdown');
+        dropdown.classList.toggle('show');
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        const profileDropdown = document.getElementById('profileDropdown');
+        const profileToggle = document.querySelector('.profile-dropdown-toggle');
+        
+        if (profileToggle && profileDropdown) {
+            if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        }
+    });
+
+    // Mobile sidebar toggle
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.toggle('show');
+            });
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.querySelector('.sidebar-toggle');
+            
+            if (window.innerWidth < 992 && sidebar && toggleBtn) {
+                if (!sidebar.contains(event.target) && !toggleBtn.contains(event.target) && sidebar.classList.contains('show')) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+    });
+
+    // ============ REPORTS SCRIPTS ============
+
+    function getActiveReportTabInfo() {
+        const activeTab = document.querySelector('#adminReportTabs .nav-link.active');
+        const targetSelector = activeTab ? activeTab.getAttribute('data-bs-target') : '#hospital-list-pane';
+        const activePane = targetSelector ? document.querySelector(targetSelector) : null;
+        const titleMap = {
+            '#hospital-list-pane': 'Hospital Summary',
+            '#rhu-list-pane': 'RHU Summary',
+            '#user-list-pane': 'User Summary'
+        };
+
+        return {
+            title: titleMap[targetSelector] || 'Facility Summary',
+            label: activeTab ? activeTab.textContent.trim() : 'Hospitals',
+            pane: activePane
+        };
+    }
+
+    function buildPrintableTable(pane) {
+        const sourceTable = pane ? pane.querySelector('table.summary-table') : null;
+
+        if (!sourceTable) {
+            return '<div class="pf-section"><div class="pf-section-title">No Data</div><div class="pf-box"><div class="pf-note">Nothing to print for the selected tab.</div></div></div>';
+        }
+
+        const printableTable = sourceTable.cloneNode(true);
+        printableTable.classList.remove('summary-table');
+        printableTable.classList.add('print-table');
+
+        printableTable.querySelectorAll('span.badge-count').forEach((badge) => {
+            badge.replaceWith(document.createTextNode(badge.textContent.trim()));
+        });
+
+        const headerRow = printableTable.querySelector('thead tr');
+        if (headerRow) {
+            const lastHeader = headerRow.querySelector('th:last-child');
+            if (lastHeader && /actions?/i.test(lastHeader.textContent.trim())) {
+                lastHeader.remove();
+            }
+        }
+
+        printableTable.querySelectorAll('tbody tr').forEach((row) => {
+            const actionCell = row.querySelector('.action-cell');
+            if (actionCell) {
+                const actionTd = actionCell.closest('td');
+                if (actionTd) {
+                    actionTd.remove();
+                }
+            }
+        });
+
+        const section = document.createElement('div');
+        section.className = 'pf-section';
+        section.innerHTML = '';
+        const title = document.createElement('div');
+        title.className = 'pf-section-title';
+        title.textContent = getActiveReportTabInfo().title;
+        const box = document.createElement('div');
+        box.className = 'pf-box';
+        section.appendChild(title);
+        box.appendChild(printableTable);
+        section.appendChild(box);
+
+        return section.outerHTML;
+    }
+
+    function renderPrintArea() {
+        const printArea = document.getElementById('printArea');
+        const activeInfo = getActiveReportTabInfo();
+        const sectionHtml = buildPrintableTable(activeInfo.pane);
+
+        printArea.innerHTML = `
+            <div class="print-header">
+                <img class="logo logo-left" src="/static/uploads/laguna_seal.png" alt="LGU Seal" />
+                <div class="print-title">
+                    <div class="line-small">Republic of the Philippines</div>
+                    <div class="line-small">Provincial Government of Laguna</div>
+                    <div class="line-small"><strong>PROVINCIAL HEALTH OFFICE</strong></div>
+                    <div class="line-large">${activeInfo.title}</div>
+                    <div class="line-small">${activeInfo.label}</div>
+                </div>
+                <img class="logo logo-right" src="/static/uploads/phologo.png" alt="PHO Logo" />
+            </div>
+            <hr class="print-hr" />
+            ${sectionHtml}
+        `;
+    }
+
+    function waitForPrintImages(root) {
+        const images = Array.from(root.querySelectorAll('img'));
+        return Promise.all(images.map((image) => {
+            if (image.complete) {
+                return Promise.resolve();
+            }
+
+            return new Promise((resolve) => {
+                image.addEventListener('load', resolve, { once: true });
+                image.addEventListener('error', resolve, { once: true });
+            });
+        }));
+    }
+    
+    // Open generate report modal
+    function openGenerateReportModal() {
+        document.getElementById('generateReportModal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+        // Reset form
+        document.getElementById('reportForm').reset();
+    }
+
+    async function printReportPage() {
+        renderPrintArea();
+
+        const printArea = document.getElementById('printArea');
+        await waitForPrintImages(printArea);
+
+        window.addEventListener('afterprint', function handleAfterPrint() {
+            window.removeEventListener('afterprint', handleAfterPrint);
+            if (printArea) {
+                printArea.innerHTML = '';
+            }
+        });
+
+        window.print();
+    }
+    
+    // Generate new report - call backend for RHU-specific reports
+    function generateReport() {
+        const reportType = document.getElementById('newReportType').value;
+        const dateRange = document.getElementById('newDateRange').value;
+        const format = document.getElementById('reportFormat').value;
+        const includeInactive = document.getElementById('includeInactive').value;
+        const selectedRhu = document.getElementById('modalRhuSelect');
+        const selectedHospital = document.getElementById('modalHospitalSelect');
+
+        if (!reportType) {
+            alert('⚠️ Please select a report type');
+            return;
+        }
+
+        // Show loading state
+        const generateBtn = document.querySelector('.modal-actions .btn-primary');
+        const originalText = generateBtn ? generateBtn.innerHTML : '';
+        if (generateBtn) {
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            generateBtn.disabled = true;
+        }
+
+        // If the user selected an RHU, call the RHU-specific generator
+        if (selectedRhu && selectedRhu.value) {
+            const rhuId = selectedRhu.value;
+            setTimeout(() => {
+                window.location.href = `/admin/reports/generate_rhu/${rhuId}`;
+            }, 500);
+            return;
+        }
+
+        // If the user selected a Hospital, call the Hospital-specific generator
+        if (selectedHospital && selectedHospital.value) {
+            const hospitalId = selectedHospital.value;
+            setTimeout(() => {
+                window.location.href = `/admin/reports/generate_hospital/${hospitalId}`;
+            }, 500);
+            return;
+        }
+
+        // Otherwise, for non-RHU/general reports
+        setTimeout(() => {
+            // Reset button
+            if (generateBtn) {
+                generateBtn.innerHTML = originalText;
+                generateBtn.disabled = false;
+            }
+
+            // Close modal
+            closeModal('generateReportModal');
+
+            // Show success message
+            alert(`✅ ${reportType.replace(/_/g, ' ').toUpperCase()} report generated successfully!\n\nFormat: ${format.toUpperCase()}\nDate Range: ${dateRange}\nInactive Facilities: ${includeInactive === 'yes' ? 'Included' : 'Excluded'}`);
+
+        }, 1200);
+    }
+    
+    // Apply filters
+    function applyFilters() {
+        const reportType = document.getElementById('reportType').value;
+        const dateRange = document.getElementById('dateRange').value;
+        const reportStatus = document.getElementById('reportStatus').value;
+        
+        alert(`🔍 Filtering reports...\nType: ${reportType}\nDate: ${dateRange}\nStatus: ${reportStatus}`);
+        // In real implementation, this would filter the reports list
+    }
+    
+    // Clear filters
+    function clearFilters() {
+        document.getElementById('reportType').value = 'all';
+        document.getElementById('dateRange').value = 'all';
+        document.getElementById('reportStatus').value = 'all';
+        alert('🧹 Filters cleared!');
+    }
+    
+    // Close modal
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.card, .stat-card, .summary-card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(15px)';
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+
+    // Prevent dropdown from closing when clicking inside
+    document.addEventListener('click', function(event) {
+        const dropdowns = document.querySelectorAll('.profile-dropdown-menu');
+        dropdowns.forEach(dropdown => {
+            if (dropdown.contains(event.target)) {
+                event.stopPropagation();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

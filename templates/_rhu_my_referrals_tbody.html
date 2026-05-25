@@ -1,0 +1,151 @@
+{% for r in referrals %}
+<tr>
+  <td class="text-muted small">P-{{ r.id }}</td>
+  <td class="fw-semibold">{{ r.patient_name }}</td>
+  <td>
+    {% if r.hospital_name %}
+      {{ r.hospital_name }}
+      <span class="referrer-type text-muted">Hospital</span>
+    {% else %}
+      {{ r.user_name }}
+      <span class="referrer-type text-muted">RHU User</span>
+    {% endif %}
+  </td>
+  <td class="text-muted small">{{ r.chief_complaint }} / {{ r.primary_diagnosis }}</td>
+  <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+  <td>
+    <span class="status-badge 
+      {% if r.status == 'active' %} bg-primary text-white
+      {% elif r.status == 'pending' %} bg-warning
+      {% elif r.status == 'ongoing' %} bg-secondary
+      {% elif r.status == 'assigned' %} bg-dark text-white
+      {% elif r.status == 'successful' %} bg-success
+      {% elif r.status == 'returned' %} bg-returned
+      {% elif r.status in ['failed','cancelled'] %} bg-danger
+      {% else %} bg-light text-dark {% endif %}">
+      {{ 'Returned' if r.status == 'returned' else (r.status.replace('_',' ')|title if r.status else 'N/A') }}
+    </span>
+  </td>
+  <td class="text-center">
+    <div class="action-buttons">
+      <button type="button" class="btn btn-outline-primary btn-sm view-referral-btn"
+        data-bs-toggle="modal" data-bs-target="#viewReferralModal"
+        data-referral-id="{{ r.id }}"
+        data-patient-name="{{ r.patient_name }}"
+        data-patient-id="P-{{ r.id }}"
+        data-age="{{ r.age if r.age else '45' }}"
+        data-gender="{{ r.gender if r.gender else 'Male' }}"
+        data-address="{{ r.patient_address if r.patient_address else '123 Main St, City' }}"
+        data-contact="{{ r.contact if r.contact else '09123456789' }}"
+        data-diagnosis="{{ r.chief_complaint }} / {{ r.primary_diagnosis }}"
+        data-priority-level="{{ r.priority_level if r.priority_level else 'good' }}"
+        data-referring-facility="{{ r.hospital_name if r.hospital_name else r.user_name }}"
+        data-patient-location="{{ r.rhu_name if r.rhu_name else 'RHU' }}"
+        data-created-at="{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}"
+        data-status="{{ r.status }}"
+        data-medical-history="{{ r.history_illness if r.history_illness else 'No detailed history provided' }}"
+        data-allergies="{{ r.allergies if r.allergies else 'No known allergies' }}"
+        data-medications="{{ r.medications if r.medications else 'No current medications' }}"
+        data-vital-signs="{{ r.blood_pressure if r.blood_pressure else 'Not recorded' }} / {{ r.heart_rate if r.heart_rate else 'Not recorded' }} / {{ r.temperature if r.temperature else 'Not recorded' }}"
+        data-bmi="{{ r.bmi if r.bmi else 'Not calculated' }}"
+        data-philhealth="{{ r.philhealth if r.philhealth else 'Not provided' }}"
+        data-urgent-case="{{ r.urgent_case if r.urgent_case else 'Not specified' }}"
+        data-loc="{{ r.loc if r.loc else 'Alert and oriented' }}"
+        data-skin-condition="{{ r.skin if r.skin else 'Normal' }}"
+        data-recommendations="{{ r.recommendation if r.recommendation else 'None' }}"
+        data-setup-required="{{ r.setup_required if r.setup_required else 'Not specified' }}"
+        data-additional-notes="{{ r.additional_notes if r.additional_notes else 'None' }}"
+        data-surname="{{ r.surname if r.surname else '' }}"
+        data-first-name="{{ r.first_name if r.first_name else '' }}"
+        data-middle-name="{{ r.middle_name if r.middle_name else '' }}"
+        data-suffix-name="{{ r.suffix if r.suffix else '' }}"
+        data-suffix-other="{{ r.suffix_other if r.suffix_other else '' }}"
+        data-birthdate="{{ r.birthdate if r.birthdate else '' }}"
+        data-civil-status="{{ r.civil_status if r.civil_status else '' }}"
+        data-education="{{ r.education if r.education else '' }}"
+        data-education-other="{{ r.education_other if r.education_other else '' }}"
+        data-occupation="{{ r.occupation if r.occupation else '' }}"
+        data-occupation-other="{{ r.occupation_other if r.occupation_other else '' }}"
+        data-province="{{ r.province if r.province else '' }}"
+        data-municipality="{{ r.municipality if r.municipality else '' }}"
+        data-barangay="{{ r.barangay if r.barangay else '' }}"
+        data-street-address="{{ r.street_address if r.street_address else '' }}"
+        data-patient-contact="{{ r.patient_contact if r.patient_contact else '' }}"
+        data-special-categories="{{ r.special_categories if r.special_categories else '' }}"
+        data-source-info-name="{{ r.source_info_name if r.source_info_name else '' }}"
+        data-relationship="{{ r.relationship if r.relationship else '' }}"
+        data-complaint-duration="{{ r.complaint_duration if r.complaint_duration else '' }}"
+        data-complaint-duration-other="{{ r.complaint_duration_other if r.complaint_duration_other else '' }}"
+        data-primary-diagnosis="{{ r.primary_diagnosis if r.primary_diagnosis else '' }}"
+        data-primary-diagnosis-other="{{ r.primary_diagnosis_other if r.primary_diagnosis_other else '' }}"
+        data-secondary-diagnosis="{{ r.secondary_diagnosis if r.secondary_diagnosis else '' }}"
+        data-secondary-diagnosis-other="{{ r.secondary_diagnosis_other if r.secondary_diagnosis_other else '' }}"
+        data-philhealth="{{ r.philhealth if r.philhealth else '' }}"
+        data-philhealth-status="{{ r.philhealth_status if r.philhealth_status else '' }}"
+        data-philhealth-other="{{ r.philhealth_other if r.philhealth_other else '' }}"
+        data-other-insurance="{{ r.other_insurance if r.other_insurance else '' }}"
+        data-other-insurance-status="{{ r.insurance_status if r.insurance_status else '' }}"
+        data-other-insurance-other="{{ r.other_insurance_other if r.other_insurance_other else '' }}"
+        data-urgent-case="{{ r.urgent_case if r.urgent_case else '' }}"
+        data-urgent-case-other="{{ r.urgent_case_other if r.urgent_case_other else '' }}"
+        data-respiratory-rate="{{ r.respiratory_rate if r.respiratory_rate else '' }}"
+        data-oxygen-saturation="{{ r.oxygen_saturation if r.oxygen_saturation else '' }}"
+        data-height="{{ r.height if r.height else '' }}"
+        data-weight="{{ r.weight if r.weight else '' }}"
+        data-bmi="{{ r.bmi if r.bmi else '' }}"
+        data-other-insurance="{{ r.other_insurance if r.other_insurance else '' }}"
+        data-other-insurance-other="{{ r.other_insurance_other if r.other_insurance_other else '' }}"
+        data-other-insurance-status="{{ r.insurance_status if r.insurance_status else '' }}"
+        data-allergy-other="{{ r.allergy_other if r.allergy_other else '' }}"
+        data-family-history="{{ r.family_history if r.family_history else '' }}"
+        data-past-medical-history="{{ r.past_medical_history if r.past_medical_history else '' }}"
+        data-past-medical-history-other="{{ r.past_medical_history_other if r.past_medical_history_other else '' }}"
+        data-ward-specify="{{ r.ward_specify if r.ward_specify else '' }}"
+        data-attachments="{{ r.attachments if r.attachments else '' }}"
+        data-clinical-findings="{{ r.clinical_findings if r.clinical_findings else '' }}"
+        data-extremities="{{ r.extremities if r.extremities else '' }}"
+        data-extremities-other="{{ r.extremities_other if r.extremities_other else '' }}"
+        data-icd-code="{{ r.icd_code if r.icd_code else '' }}"
+        data-philhealth="{{ r.philhealth if r.philhealth else '' }}"
+        data-philhealth-status="{{ r.philhealth_status if r.philhealth_status else '' }}"
+        data-urgent-case-other="{{ r.urgent_case_other if r.urgent_case_other else '' }}"
+        data-loc-other="{{ r.loc_other if r.loc_other else '' }}"
+        data-recommendation-other="{{ r.recommendation_other if r.recommendation_other else '' }}"
+        data-setup-required-other="{{ r.setup_required_other if r.setup_required_other else '' }}"
+        data-referred-by="{{ r.referred_by if r.referred_by else r.user_name if r.user_name else '' }}"
+        data-other-insurance-status="{{ r.insurance_status if r.insurance_status else '' }}"
+        data-icd-code-display="{{ r.icd_code if r.icd_code else '' }}"
+        data-chief-complaint="{{ r.chief_complaint if r.chief_complaint else '' }}"
+        data-blood-pressure="{{ r.blood_pressure if r.blood_pressure else '' }}"
+        data-heart-rate="{{ r.heart_rate if r.heart_rate else '' }}"
+        data-temperature="{{ r.temperature if r.temperature else '' }}"
+        data-history-illness="{{ r.history_illness if r.history_illness else '' }}"
+        data-civil-status-other="{{ r.civil_status_other if r.civil_status_other else '' }}"
+        data-complaint-duration-other="{{ r.complaint_duration_other if r.complaint_duration_other else '' }}"
+        data-primary-diagnosis-other="{{ r.primary_diagnosis_other if r.primary_diagnosis_other else '' }}"
+        data-secondary-diagnosis-other="{{ r.secondary_diagnosis_other if r.secondary_diagnosis_other else '' }}"
+        data-allergy-other="{{ r.allergy_other if r.allergy_other else '' }}"
+        data-recommendation="{{ r.recommendation if r.recommendation else '' }}"
+        data-recommendation-other="{{ r.recommendation_other if r.recommendation_other else '' }}"
+        data-skin="{{ r.skin if r.skin else '' }}">
+        <i class="bi bi-eye"></i> View
+      </button>
+      
+      {% if r.status|lower == 'active' %}
+        <a href="{{ url_for('rhu_assign_hospital', rhu_id=current_user.rhu_id, referral_id=r.id) }}" class="btn btn-outline-success btn-sm">Assign Hospital</a>
+        <a href="{{ url_for('cancel_referral', id=r.id) }}" class="btn btn-outline-danger btn-sm">Cancel</a>
+      {% elif r.status|lower == 'pending' %}
+        <a href="{{ url_for('cancel_referral', id=r.id) }}" class="btn btn-outline-danger btn-sm">Cancel</a>
+      {% elif r.status|lower == 'returned' %}
+        <a href="{{ url_for('rhu_assign_hospital', rhu_id=current_user.rhu_id, referral_id=r.id) }}" class="btn btn-outline-success btn-sm">Assign Hospital</a>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% else %}
+<tr>
+  <td colspan="7">
+    <div class="text-center py-4 text-muted">No referrals found</div>
+  </td>
+</tr>
+{% endfor %}

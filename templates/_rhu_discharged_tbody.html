@@ -1,0 +1,115 @@
+{# Reusable <tr> rows for RHU discharged tables (Recent + All). Expects: patients (list), empty_message (string) #}
+{% for r in patients %}
+<tr>
+  <td class="text-muted small">P-{{ r.referral_id }}</td>
+  <td class="fw-semibold">{{ r.patient_name }}</td>
+  <td class="text-muted small">{{ r.chief_complaint }} / {{ r.primary_diagnosis }}</td>
+  <td>
+    {% if r.discharged_at %}
+      {{ r.discharged_at|safe_dt("%Y-%m-%d %H:%M") }}
+    {% elif (r.status or '')|lower == 'assigned' %}
+      <span class="text-warning fw-semibold">Pending discharge</span>
+    {% else %}
+      <span class="text-muted">Not available</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if r.hospital_name %}
+      <span class="text-success">{{ r.hospital_name }}</span>
+    {% else %}
+      <span class="text-muted">Not specified</span>
+    {% endif %}
+  </td>
+  <td class="text-center">
+    <div class="action-buttons">
+      {% set locked_status = ((r.status or '')|lower in ['assigned', 'accepted', 'admitted']) %}
+      {% set already_linked = locked_status and not r.discharged_at %}
+      <button type="button" class="btn btn-outline-primary btn-sm view-discharged-btn"
+        data-bs-toggle="modal" data-bs-target="#viewDischargedModal"
+        data-referral-id="{{ r.referral_id }}"
+        data-patient-name="{{ r.patient_name }}"
+        data-patient-id="P-{{ r.referral_id }}"
+        data-age="{{ r.age if r.age else '45' }}"
+        data-gender="{{ r.gender if r.gender else 'Male' }}"
+        data-address="{{ r.present_address if r.present_address else '123 Main St, City' }}"
+        data-contact="{{ r.patient_contact if r.patient_contact else '09123456789' }}"
+        data-diagnosis="{{ r.chief_complaint }} / {{ r.primary_diagnosis }}"
+        data-priority-level="{{ r.priority_level }}"
+        data-referring-facility="{% if r.hospital_name %}{{ r.hospital_name }}{% elif r.rhu_name %}{{ r.rhu_name }}{% else %}Unknown{% endif %}"
+        data-patient-location="{% if r.rhu_name %}{{ r.rhu_name }}{% elif r.hospital_name %}{{ r.hospital_name }}{% elif r.clinic_name %}{{ r.clinic_name }}{% else %}Home Address{% endif %}"
+        data-created-at="{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}"
+        data-accepted-at=""
+        data-admitted-at=""
+        data-discharged-at="{{ r.discharged_at.strftime('%Y-%m-%d %H:%M') if r.discharged_at else '' }}"
+        data-bed-type="{{ r.bed_type if r.bed_type else '' }}"
+        data-status="{{ (r.status if r.status else ('discharged' if r.discharged_at else 'assigned'))|lower }}"
+        data-medical-history="{{ r.history_illness if r.history_illness else 'No detailed history provided' }}"
+        data-allergies="{{ r.allergies if r.allergies else 'No known allergies' }}"
+        data-medications="{{ r.medications if r.medications else 'No current medications' }}"
+        data-vital-signs="{{ r.blood_pressure if r.blood_pressure else 'Not recorded' }} / {{ r.heart_rate if r.heart_rate else 'Not recorded' }} / {{ r.temperature if r.temperature else 'Not recorded' }}"
+        data-bmi="{{ r.bmi if r.bmi else 'Not calculated' }}"
+        data-philhealth="{{ r.philhealth if r.philhealth else 'Not provided' }}"
+        data-philhealth-status="{{ r.philhealth_status if r.philhealth_status else '' }}"
+        data-philhealth-other="{{ r.philhealth_other if r.philhealth_other else '' }}"
+        data-urgent-case="{{ r.urgent_case if r.urgent_case else 'Not specified' }}"
+        data-loc="{{ r.loc if r.loc else 'Alert and oriented' }}"
+        data-skin-condition="{{ r.skin if r.skin else 'Normal' }}"
+        data-recommendations="{{ r.recommendation if r.recommendation else 'None' }}"
+        data-setup-required="{{ r.setup_required if r.setup_required else 'Not specified' }}"
+        data-additional-notes="{{ r.additional_notes if r.additional_notes else 'None' }}"
+        data-surname="{{ r.surname if r.surname else '' }}"
+        data-first-name="{{ r.first_name if r.first_name else '' }}"
+        data-middle-name="{{ r.middle_name if r.middle_name else '' }}"
+        data-suffix-name="{{ r.suffix if r.suffix else '' }}"
+        data-birthdate="{{ r.birthdate if r.birthdate else '' }}"
+        data-civil-status="{{ r.civil_status if r.civil_status else '' }}"
+        data-education="{{ r.education if r.education else '' }}"
+        data-occupation="{{ r.occupation if r.occupation else '' }}"
+        data-province="{{ r.province if r.province else '' }}"
+        data-municipality="{{ r.municipality if r.municipality else '' }}"
+        data-barangay="{{ r.barangay if r.barangay else '' }}"
+        data-street-address="{{ r.street_address if r.street_address else '' }}"
+        data-patient-contact="{{ r.patient_contact if r.patient_contact else '' }}"
+        data-pwd="{{ r.special_categories if "PWD" in (r.special_categories or "") else "" }}"
+        data-osca="{{ r.special_categories if "OSCA" in (r.special_categories or "") else "" }}"
+        data-indigent="{{ r.special_categories if "INDIGENT" in (r.special_categories or "") else "" }}"
+        data-solo="{{ r.special_categories if "SOLO" in (r.special_categories or "") else "" }}"
+        data-other-category=""
+        data-source-info-name="{{ r.source_info_name if r.source_info_name else '' }}"
+        data-relationship="{{ r.relationship if r.relationship else '' }}"
+        data-complaint-duration="{{ r.complaint_duration if r.complaint_duration else '' }}"
+        data-secondary-diagnosis="{{ r.secondary_diagnosis if r.secondary_diagnosis else '' }}"
+        data-respiratory-rate="{{ r.respiratory_rate if r.respiratory_rate else '' }}"
+        data-oxygen-saturation="{{ r.oxygen_saturation if r.oxygen_saturation else '' }}"
+        data-height="{{ r.height if r.height else '' }}"
+        data-weight="{{ r.weight if r.weight else '' }}"
+        data-other-insurance="{{ r.other_insurance if r.other_insurance else '' }}"
+        data-insurance-status="{{ r.insurance_status if r.insurance_status else '' }}"
+        data-family-history="{{ r.family_history if r.family_history else '' }}"
+        data-past-medical-history="{{ r.past_medical_history if r.past_medical_history else '' }}"
+        data-ward-specify="{{ r.ward_specify if r.ward_specify else '' }}"
+        data-attachments="{{ r.attachments if r.attachments else '' }}"
+        data-discharge-method="{{ r.discharge_method if r.discharge_method else '{}' }}">
+        <i class="bi bi-eye"></i> View
+      </button>
+      {% if already_linked %}
+      <button type="button" class="btn btn-outline-secondary btn-sm" disabled title="Already referred to a hospital">
+        <i class="bi bi-lock"></i> Already Referred
+      </button>
+      {% else %}
+      <a href="{{ url_for('rhu_refer_to_hospital', rhu_id=current_user.rhu_id, referral_id=r.referral_id) }}"
+         class="btn btn-outline-success btn-sm">
+         <i class="bi bi-hospital"></i> Refer to Hospital
+      </a>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% else %}
+<tr>
+  <td colspan="6" class="empty-state">
+    <i class="bi bi-person-check"></i>
+    <div>{{ empty_message or 'No discharged patients found.' }}</div>
+  </td>
+</tr>
+{% endfor %}

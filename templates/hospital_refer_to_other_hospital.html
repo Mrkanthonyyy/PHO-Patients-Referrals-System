@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refer to Other Hospital - {{ hospital.name if hospital else 'Hospital Portal' }}</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Choices.js (searchable select) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+
+  <style>
+    :root {
+      --primary: #0d6e6e;
+      --primary-light: #e6f7f7;
+      --primary-gradient: linear-gradient(135deg, #0d6e6e 0%, #4fc3c3 100%);
+      --secondary: #4a6fa5;
+      --success: #10b981;
+      --info: #3b82f6;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --light: #f8fafc;
+      --dark: #1e293b;
+      --gray: #64748b;
+      --sidebar-width: 280px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+      
+      --hospital-primary: #0d6e6e;
+      --hospital-secondary: #0b5e5e;
+      --hospital-accent: #4fc3c3;
+      --hospital-light: #e0f7f7;
+      --hospital-dark: #054545;
+      --hospital-danger: #ef4444;
+      --hospital-warning: #f59e0b;
+      --hospital-success: #10b981;
+      --hospital-info: #3b82f6;
+      --hospital-purple: #8b5cf6;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #334155;
+      overflow-x: hidden;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    body.embed-mode {
+      display: block;
+      min-height: auto;
+    }
+
+    body.embed-mode .sidebar,
+    body.embed-mode .sidebar-toggle,
+    body.embed-mode .topbar {
+      display: none !important;
+    }
+
+    body.embed-mode .main {
+      margin-left: 0 !important;
+      min-height: auto;
+      padding: 1rem !important;
+    }
+
+    /* Enhanced Sidebar - Matching Dashboard */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--hospital-dark) 0%, var(--hospital-primary) 100%);
+      color: white;
+      padding: 2rem 0;
+      box-shadow: var(--shadow-xl);
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header .hospital-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--hospital-primary);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-header h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin: 0.2rem 1rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      transition: var(--transition);
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: white;
+      transform: translateX(-10px);
+      transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding-left: 1.2rem;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      transform: translateX(0);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    /* Enhanced Topbar - Matching Dashboard */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .topbar h2 {
+      font-weight: 700;
+      color: var(--hospital-dark);
+      margin: 0;
+      font-size: 1.6rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-subtitle {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Enhanced Notification Badge - Matching Dashboard */
+    .notification-badge {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      transition: var(--transition);
+      cursor: pointer;
+      background: white;
+      box-shadow: var(--shadow-md);
+      z-index: 1001;
+    }
+
+    .notification-badge:hover {
+      background: var(--hospital-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: linear-gradient(135deg, var(--hospital-danger) 0%, #ff6b6b 100%);
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border: 3px solid white;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Enhanced Notification Dropdown - Matching Dashboard */
+    .notification-dropdown {
+      position: absolute;
+      right: 0;
+      top: 110%;
+      background: white;
+      min-width: 350px;
+      max-width: 380px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0;
+      z-index: 1002;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      max-height: 400px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .notification-dropdown.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .notification-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-weight: 600;
+      color: var(--dark);
+      background: linear-gradient(to right, #f8fafc, white);
+      font-size: 0.95rem;
+    }
+
+    .notification-item {
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid #f8fafc;
+      transition: var(--transition);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .notification-item:hover {
+      background: #f8fafc;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: white;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-title {
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .notification-text {
+      color: var(--gray);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .notification-time {
+      color: var(--gray);
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Enhanced Profile Dropdown - Matching Dashboard */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+      z-index: 1300;
+    }
+
+    .profile-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 8px 16px 8px 8px;
+      border-radius: 12px;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .profile-dropdown-details {
+      line-height: 1.08;
+    }
+
+    .profile-dropdown-details .small.fw-bold {
+      font-size: 0.92rem;
+    }
+
+    .profile-dropdown-details .x-small.text-muted {
+      font-size: 0.72rem;
+      margin-top: 0.12rem;
+    }
+
+    .profile-dropdown-toggle:hover {
+      background: var(--hospital-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background: white;
+      min-width: 240px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0.8rem 0;
+      z-index: 3000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .profile-dropdown-menu.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-dropdown-item {
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .profile-dropdown-item:hover {
+      background: #f8fafc;
+      padding-left: 1.5rem;
+    }
+
+    .profile-dropdown-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+      margin: 0.4rem 1.2rem;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex-grow: 1;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      padding: 1.5rem;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Mobile Sidebar Toggle */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 1100;
+      background: var(--primary-gradient);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .sidebar-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* Enhanced Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    /* Allow dropdowns (Choices.js) to extend outside this card */
+    .card.allow-overflow {
+      overflow: visible;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+      background: white;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 1.2rem 1.5rem;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--hospital-dark);
+      font-size: 1rem;
+    }
+
+    .card-title i {
+      font-size: 1.1rem;
+      color: var(--hospital-primary);
+    }
+
+    /* Patient Information Card */
+    .patient-info-card {
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      background: white;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .patient-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .patient-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+      box-shadow: 0 4px 8px rgba(13, 110, 110, 0.2);
+    }
+
+    .patient-details {
+      flex-grow: 1;
+    }
+
+    .patient-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--hospital-dark);
+      margin-bottom: 5px;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .patient-id {
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .patient-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      padding: 0.8rem;
+      background: #f8fafc;
+      border-radius: 10px;
+      border-left: 4px solid var(--hospital-primary);
+    }
+
+    .info-label {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .info-value {
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    /* Enhanced Bed Capacity Display */
+    .bed-capacity-details {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .bed-category-card {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(0,0,0,0.05);
+      transition: var(--transition);
+    }
+
+    .bed-category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bed-category-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .category-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .emergency-icon {
+      background: linear-gradient(135deg, var(--hospital-danger) 0%, #f87171 100%);
+    }
+
+    .icu-icon {
+      background: linear-gradient(135deg, var(--hospital-warning) 0%, #fbbf24 100%);
+    }
+
+    .ward-icon {
+      background: linear-gradient(135deg, var(--hospital-info) 0%, #60a5fa 100%);
+    }
+
+    .category-progress {
+      height: 8px;
+      border-radius: 4px;
+      background-color: #e2e8f0;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+
+    .category-progress-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .capacity-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 0.8rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .stat-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    /* Overall Capacity Information */
+    .capacity-info {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .capacity-bar {
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: #e2e8f0;
+    }
+
+    .progress-bar {
+      border-radius: 6px;
+      transition: width 0.6s ease;
+    }
+
+    /* Textarea Styling */
+    .form-control {
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      border-color: var(--hospital-primary);
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 110, 0.1);
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 10px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 500;
+      transition: var(--transition);
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      box-shadow: 0 4px 12px rgba(13, 110, 110, 0.2);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(13, 110, 110, 0.3);
+      color: white;
+    }
+
+    .btn-outline-secondary {
+      border: 2px solid #cbd5e1;
+      color: #64748b;
+    }
+
+    .btn-outline-secondary:hover {
+      background: #f1f5f9;
+      color: var(--dark);
+      transform: translateY(-2px);
+    }
+
+    /* Form Controls */
+    .form-select-lg {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .form-select-lg:focus {
+      border-color: var(--hospital-primary);
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 110, 0.1);
+      outline: none;
+    }
+
+    /* Choices.js styling to match Bootstrap look */
+    .choices {
+      margin-bottom: 0;
+    }
+
+    .choices__inner {
+      min-height: calc(1.5em + 1.5rem);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      font-size: 1rem;
+    }
+
+    .choices.is-focused .choices__inner,
+    .choices.is-open .choices__inner {
+      border-color: var(--hospital-primary);
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 110, 0.1);
+    }
+
+    .choices__list--dropdown,
+    .choices__list[aria-expanded] {
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      z-index: 1105;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .choices__list--dropdown .choices__item--selectable.is-highlighted,
+    .choices__list[aria-expanded] .choices__item--selectable.is-highlighted {
+      background: var(--hospital-light);
+    }
+
+    .choices__input {
+      font-size: 0.95rem;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.2);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      
+      .main {
+        margin-left: 0;
+        padding: 1.2rem;
+      }
+      
+      .sidebar-toggle {
+        display: block;
+      }
+      
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      
+      .capacity-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .main {
+        padding: 1rem;
+      }
+      
+      .patient-info-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .patient-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .notification-dropdown {
+        min-width: 280px;
+        max-width: 300px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .patient-info-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .notification-dropdown {
+          position: fixed;
+          top: 70px !important;
+          right: 0.8rem !important;
+          left: 0.8rem !important;
+          max-width: calc(100% - 1.6rem);
+      }
+      
+      .profile-dropdown-menu {
+          position: fixed;
+          top: 70px !important;
+          right: 0.8rem !important;
+          left: 0.8rem !important;
+          max-width: calc(100% - 1.6rem);
+      }
+    }
+  </style>
+</head>
+<body class="{% if embed_mode %}embed-mode{% endif %}">
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar - Matching Dashboard -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="hospital-logo">
+      <i class="fas fa-hospital-alt"></i>
+    </div>
+    <div>
+      <h3>{{ hospital.name if hospital else "Hospital" }}</h3>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_dashboard', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_incoming', hospital_id=hospital_id) }}{% if embed_mode %}?embed=1{% endif %}" class="nav-link active">
+        <i class="bi bi-people"></i>
+        <span>Incoming Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_referral_form', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-file-earmark-plus"></i>
+        <span>Submit Referral</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_my_referrals', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-file-medical"></i>
+        <span>My Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_discharged_patients', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-user-check"></i>
+        <span>Discharged Patients</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_manage_beds', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="fas fa-bed"></i>
+        <span>Bed Availability</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_settings', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('hospital_report', hospital_id=hospital_id) }}" class="nav-link">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Report</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Enhanced Topbar - Matching Dashboard -->
+  <div class="topbar">
+    <div>
+      <h2><i class="bi bi-hospital me-2"></i>Refer to Other Hospital</h2>
+      <p class="topbar-subtitle">
+        <i class="bi bi-clock-history me-1"></i>
+        Select a hospital to refer this patient • Priority: 
+        {% if referral and referral.priority_level == 'critical' %}
+          <span class="badge bg-danger ms-1">Critical</span>
+        {% elif referral and referral.priority_level == 'serious' %}
+          <span class="badge bg-warning ms-1">Serious</span>
+        {% elif referral and referral.priority_level == 'good' %}
+          <span class="badge bg-success ms-1">Good</span>
+        {% else %}
+          <span class="badge bg-secondary ms-1">N/A</span>
+        {% endif %}
+      </p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Enhanced Profile Dropdown - Matching Dashboard -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+          {% set profile_initials = (((current_user.first_name if current_user and current_user.first_name else '')[:1]) ~ ((current_user.last_name if current_user and current_user.last_name else '')[:1]))|upper %}
+          {% set profile_avatar_src = current_user.profile_picture if current_user and current_user.profile_picture else ('https://ui-avatars.com/api/?name=' ~ (profile_initials if profile_initials else 'U') ~ '&background=0d6e6e&color=ffffff&size=120&rounded=true&bold=true') %}
+          <img src="{{ profile_avatar_src }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" style="width:56px;height:56px;object-fit:cover;flex-shrink:0;">
+          <div class="d-none d-md-block profile-dropdown-details">
+            <div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="x-small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+          </div>
+          <i class="bi bi-chevron-down text-muted"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header px-3 pt-2">
+            <div class="fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+          </div>
+          <div class="profile-dropdown-divider"></div>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+            <i class="bi bi-box-arrow-left"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Information Card -->
+  <div class="patient-info-card fade-in-up" style="animation-delay: 0.1s">
+    <div class="patient-header">
+      <div class="patient-avatar">
+        <i class="fas fa-user-injured"></i>
+      </div>
+      <div class="patient-details">
+        {% if referral %}
+          {% set _first = (referral.first_name or '')|trim %}
+          {% set _middle = (referral.middle_name or '')|trim %}
+          {% set _last = (referral.surname or '')|trim %}
+          {% set _suffix_raw = (referral.suffix or '')|trim %}
+          {% set _suffix_other = (referral.suffix_other or '')|trim %}
+          {% set _suffix = '' %}
+          {% if _suffix_raw and _suffix_raw|lower not in ['none', 'null'] %}
+            {% if _suffix_raw|lower == 'other' and _suffix_other %}
+              {% set _suffix = _suffix_other %}
+            {% else %}
+              {% set _suffix = _suffix_raw %}
+            {% endif %}
+          {% endif %}
+          {% set _base_name = (_first ~ ' ' ~ _middle ~ ' ' ~ _last)|replace('  ', ' ')|replace('  ', ' ')|trim %}
+          {% set _display_name = (_base_name ~ (' ' ~ _suffix if _suffix else ''))|trim %}
+          <div class="patient-name">{{ _display_name if _display_name else (referral.patient_name or "Patient Name") }}</div>
+        {% else %}
+          <div class="patient-name">Patient Name</div>
+        {% endif %}
+        <div class="patient-id">Referral ID: {{ referral.id if referral else "N/A" }}</div>
+      </div>
+    </div>
+    
+    <div class="patient-info-grid">
+      <div class="info-item">
+        <span class="info-label">Chief Complaint</span>
+        <span class="info-value">{{ referral.chief_complaint if referral else "N/A" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Primary Diagnosis</span>
+        <span class="info-value">{{ referral.primary_diagnosis if referral else "N/A" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Priority Level</span>
+        <span class="info-value">
+          {% if referral and referral.priority_level == 'critical' %}
+            <span class="badge bg-danger">Critical</span>
+          {% elif referral and referral.priority_level == 'serious' %}
+            <span class="badge bg-warning">Serious</span>
+          {% elif referral and referral.priority_level == 'good' %}
+            <span class="badge bg-success">Good</span>
+          {% else %}
+            N/A
+          {% endif %}
+        </span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Referred By</span>
+        <span class="info-value">
+          {% if referral %}
+            {% set _ref_facility = (referral.rhu_name or referral.hospital_name or '')|trim %}
+            {% set _ref_person = (referral.referred_by or '')|trim %}
+            {% if _ref_facility and _ref_person %}
+              {{ _ref_facility }} - {{ _ref_person }}
+            {% else %}
+              {{ _ref_facility or _ref_person or 'N/A' }}
+            {% endif %}
+          {% else %}
+            N/A
+          {% endif %}
+        </span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Date Referred</span>
+        <span class="info-value">{{ referral.created_at|safe_dt if referral else "N/A" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Refer Hospital Card -->
+  <div class="card allow-overflow fade-in-up" style="animation-delay: 0.2s">
+    <form id="referOtherForm" method="POST" action="{{ url_for('refer_to_other_hospital') }}">
+      {% if embed_mode %}
+      <input type="hidden" name="embed" value="1">
+      {% endif %}
+      <!-- Select Hospital with Capacity Info -->
+      <div class="mb-4">
+        <h5 class="card-title">
+          <i class="bi bi-building"></i>
+          <span>Select Referral Hospital</span>
+        </h5>
+        <select id="hospitalSelect" class="form-select form-select-lg rounded-3" name="target_hospital" required>
+          <option value="" disabled selected>-- Choose a hospital --</option>
+          {% for h in hospitals %}
+          <option value="{{ h.id }}"
+                  data-capacity="{{ h.total_beds }}"
+                  data-occupied="{{ h.occupied_beds }}"
+                  data-available="{{ h.available_beds }}"
+                  data-percent="{{ h.occupancy_rate }}"
+                  data-emergency-beds="{{ h.emergency_beds }}"
+                  data-emergency-occupied="{{ h.emergency_occupied }}"
+                  data-icu-beds="{{ h.icu_beds }}"
+                  data-icu-occupied="{{ h.icu_occupied }}"
+                  data-ward-beds="{{ h.ward_beds }}"
+                  data-ward-occupied="{{ h.ward_occupied }}">
+            {{ h.name }} ({{ h.occupied_beds }}/{{ h.total_beds }} beds occupied)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Overall Capacity Information Card -->
+      <div id="hospitalCapacityInfo" class="capacity-info" style="display:none;">
+        <h5 class="mb-3"><i class="bi bi-clipboard-data me-2"></i>Hospital Capacity Overview</h5>
+        
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <div class="card bg-light border-0 h-100">
+              <div class="card-body text-center">
+                <h6 class="card-title text-muted">Total Beds</h6>
+                <h3 id="capTotal" class="text-primary">0</h3>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-light border-0 h-100">
+              <div class="card-body text-center">
+                <h6 class="card-title text-muted">Occupied</h6>
+                <h3 id="capOccupied" class="text-warning">0</h3>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-light border-0 h-100">
+              <div class="card-body text-center">
+                <h6 class="card-title text-muted">Available</h6>
+                <h3 id="capAvailable" class="text-success">0</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mb-2 d-flex justify-content-between">
+          <span>Capacity Utilization</span>
+          <span id="capPercentText">0%</span>
+        </div>
+        <div class="progress capacity-bar">
+          <div id="capBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Detailed Bed Capacity Information -->
+      <div id="bedCapacityDetails" class="bed-capacity-details" style="display:none;">
+        <h5 class="mb-3"><i class="fas fa-bed me-2"></i>Detailed Bed Capacity</h5>
+        
+        <!-- Emergency Room -->
+        <div class="bed-category-card">
+          <div class="bed-category-header">
+            <div class="category-icon emergency-icon">
+              <i class="fas fa-ambulance"></i>
+            </div>
+            <div>
+              <h6 class="mb-0">Emergency Room</h6>
+            </div>
+          </div>
+          <div class="capacity-stats">
+            <div class="stat-item">
+              <div class="stat-value" id="emergencyTotal">0</div>
+              <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="emergencyOccupied">0</div>
+              <div class="stat-label">Occupied</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="emergencyAvailable">0</div>
+              <div class="stat-label">Available</div>
+            </div>
+          </div>
+          <div class="category-progress">
+            <div id="emergencyProgressBar" class="category-progress-bar" style="width: 0%; background: linear-gradient(135deg, var(--hospital-danger) 0%, #f87171 100%);"></div>
+          </div>
+        </div>
+
+        <!-- ICU -->
+        <div class="bed-category-card">
+          <div class="bed-category-header">
+            <div class="category-icon icu-icon">
+              <i class="fas fa-heartbeat"></i>
+            </div>
+            <div>
+              <h6 class="mb-0">Intensive Care Unit</h6>
+            </div>
+          </div>
+          <div class="capacity-stats">
+            <div class="stat-item">
+              <div class="stat-value" id="icuTotal">0</div>
+              <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="icuOccupied">0</div>
+              <div class="stat-label">Occupied</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="icuAvailable">0</div>
+              <div class="stat-label">Available</div>
+            </div>
+          </div>
+          <div class="category-progress">
+            <div id="icuProgressBar" class="category-progress-bar" style="width: 0%; background: linear-gradient(135deg, var(--hospital-warning) 0%, #fbbf24 100%);"></div>
+          </div>
+        </div>
+
+        <!-- Ward -->
+        <div class="bed-category-card">
+          <div class="bed-category-header">
+            <div class="category-icon ward-icon">
+              <i class="fas fa-procedures"></i>
+            </div>
+            <div>
+              <h6 class="mb-0">General Ward</h6>
+            </div>
+          </div>
+          <div class="capacity-stats">
+            <div class="stat-item">
+              <div class="stat-value" id="wardTotal">0</div>
+              <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="wardOccupied">0</div>
+              <div class="stat-label">Occupied</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="wardAvailable">0</div>
+              <div class="stat-label">Available</div>
+            </div>
+          </div>
+          <div class="category-progress">
+            <div id="wardProgressBar" class="category-progress-bar" style="width: 0%; background: linear-gradient(135deg, var(--hospital-info) 0%, #60a5fa 100%);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reason for Referral -->
+      <div class="mb-4">
+        <h5 class="card-title">
+          <i class="bi bi-chat-left-text"></i>
+          <span>Reason for Referral</span>
+        </h5>
+        <textarea class="form-control" id="referralReason" name="referral_reason" rows="3" required placeholder="Please provide the reason for referring this patient to another hospital..."></textarea>
+      </div>
+
+      <!-- Hidden fields -->
+      <input type="hidden" name="referral_id" value="{{ referral.id if referral else '' }}">
+      <input type="hidden" name="hospital_id" value="{{ hospital_id }}">
+
+      <!-- Buttons -->
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{{ url_for('hospital_incoming', hospital_id=hospital_id) }}{% if embed_mode %}?embed=1{% endif %}#accepted" class="btn btn-outline-secondary px-4" onclick="switchToAcceptedTab()">
+          <i class="bi bi-arrow-left-circle me-1"></i> Cancel
+        </a>
+        <button type="button" class="btn btn-primary px-4" id="referPatientBtn">
+          <i class="fas fa-paper-plane me-1"></i> Refer Patient
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- REFER CONFIRMATION MODAL - Modern Design -->
+<div class="modal fade" id="referConfirmModal" tabindex="-1" aria-labelledby="referConfirmModalLabel" aria-hidden="true" style="z-index: 2000;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+    <div class="modal-content" style="border: none; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.18); overflow: hidden;">
+      <!-- Confirmation Header with Gradient -->
+      <div style="background: linear-gradient(135deg, #0d6e6e 0%, #4fc3c3 100%); padding: 0; position: relative; overflow: hidden;">
+        <div style="position: absolute; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; top: -100px; right: -100px;"></div>
+        <div style="position: absolute; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%; bottom: -75px; left: -75px;"></div>
+        
+        <div style="position: relative; z-index: 1; padding: 2rem 2rem; text-align: center;">
+          <div style="width: 70px; height: 70px; margin: 0 auto 1rem; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards; box-shadow: 0 8px 20px rgba(13, 110, 110, 0.3);">
+            <i class="fas fa-question" style="font-size: 2rem; color: var(--hospital-primary); animation: scaleCheck 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.2s forwards; transform: scale(0);"></i>
+          </div>
+          
+          <h2 style="color: white; font-size: 1.6rem; font-weight: 700; margin: 0; letter-spacing: -0.5px; animation: fadeInUp 0.6s ease-out 0.3s both;">
+            Confirm Referral
+          </h2>
+          <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem; margin: 0.5rem 0 0 0; font-weight: 300; animation: fadeInUp 0.6s ease-out 0.4s both;">
+            Please review the referral details before confirming
+          </p>
+        </div>
+      </div>
+
+      <!-- Confirmation Body -->
+      <div style="padding: 2rem; background: #f8fafc;">
+        <!-- Patient Information -->
+        <div style="background: white; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; border-left: 4px solid var(--hospital-primary); animation: slideInUp 0.6s ease-out 0.5s both;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.8rem;">
+            <i class="fas fa-user-injured" style="font-size: 1.1rem; color: var(--hospital-primary);"></i>
+            <span style="font-size: 0.85rem; color: #6b7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Patient</span>
+          </div>
+          <p style="margin: 0; font-size: 1rem; color: var(--dark); font-weight: 600;" id="confirmReferPatient">-</p>
+        </div>
+
+        <!-- Hospital Information -->
+        <div style="background: white; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; border-left: 4px solid var(--hospital-accent); animation: slideInUp 0.6s ease-out 0.55s both;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.8rem;">
+            <i class="fas fa-hospital-alt" style="font-size: 1.1rem; color: var(--hospital-accent);"></i>
+            <span style="font-size: 0.85rem; color: #6b7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Referring To</span>
+          </div>
+          <p style="margin: 0; font-size: 1rem; color: var(--dark); font-weight: 600;" id="confirmReferHospital">-</p>
+        </div>
+
+        <!-- Reason Section -->
+        <div style="background: white; border-radius: 12px; padding: 1.2rem; border-left: 4px solid var(--hospital-success); animation: slideInUp 0.6s ease-out 0.6s both;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.8rem;">
+            <i class="fas fa-comment-dots" style="font-size: 1.1rem; color: var(--hospital-success);"></i>
+            <span style="font-size: 0.85rem; color: #6b7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Reason for Referral</span>
+          </div>
+          <p style="margin: 0; font-size: 0.95rem; color: var(--dark); line-height: 1.5;" id="confirmReferReason">-</p>
+        </div>
+
+        <!-- Warning Alert -->
+        <div style="background: rgba(248, 113, 113, 0.08); border-left: 4px solid #ef4444; border-radius: 8px; padding: 1rem; margin-top: 1.5rem; animation: slideInUp 0.6s ease-out 0.65s both;">
+          <div style="display: flex; gap: 10px;">
+            <i class="fas fa-exclamation-circle" style="color: #ef4444; flex-shrink: 0; margin-top: 2px;"></i>
+            <p style="margin: 0; font-size: 0.9rem; color: #7f1d1d;">This action will initiate a referral request. The receiving hospital will review and respond accordingly.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirmation Footer -->
+      <div style="padding: 1.5rem; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; animation: slideInUp 0.6s ease-out 0.7s both;">
+        <button type="button" class="btn btn-outline-secondary" style="flex: 1; border: 2px solid #cbd5e1; color: #64748b; font-weight: 600;" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i> Cancel
+        </button>
+        <button type="button" class="btn btn-primary" style="flex: 1; background: var(--primary-gradient); border: none; font-weight: 600;" id="confirmReferBtn">
+          <i class="fas fa-check me-2"></i> Confirm Referral
+        </button>
+      </div>
+
+      <!-- Decorative Element -->
+      <div style="height: 4px; background: linear-gradient(to right, rgba(13, 110, 110, 0) 0%, var(--hospital-primary) 50%, rgba(13, 110, 110, 0) 100%);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REFER SUCCESS MODAL - Modern Design -->
+<div class="modal fade" id="referSuccessModal" tabindex="-1" aria-hidden="true" style="z-index: 2000;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+    <div class="modal-content" style="border: none; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.15); overflow: hidden;">
+      <!-- Success Header with Gradient -->
+      <div style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%); padding: 0; position: relative; overflow: hidden;">
+        <div style="position: absolute; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; top: -100px; right: -100px;"></div>
+        <div style="position: absolute; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%; bottom: -75px; left: -75px;"></div>
+        
+        <div style="position: relative; z-index: 1; padding: 3rem 2rem; text-align: center;">
+          <!-- Success Checkmark Animation -->
+          <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);">
+            <i class="fas fa-check" style="font-size: 2.5rem; color: #10b981; animation: scaleCheck 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.2s forwards; transform: scale(0);"></i>
+          </div>
+          
+          <h2 style="color: white; font-size: 1.8rem; font-weight: 700; margin: 0; letter-spacing: -0.5px; animation: fadeInUp 0.6s ease-out 0.3s both;">
+            Referral Sent!
+          </h2>
+          <p style="color: rgba(255,255,255,0.95); font-size: 0.95rem; margin: 0.5rem 0 0 0; font-weight: 300; animation: fadeInUp 0.6s ease-out 0.4s both;">
+            Patient referral has been successfully submitted
+          </p>
+        </div>
+      </div>
+
+      <!-- Success Body -->
+      <div style="padding: 2rem; background: #f8fafc;">
+        <!-- Status Card -->
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #10b981; margin-bottom: 1.5rem; animation: slideInUp 0.6s ease-out 0.5s both;">
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="width: 36px; height: 36px; background: rgba(16, 185, 129, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <i class="fas fa-paper-plane" style="color: #10b981; font-size: 1.2rem;"></i>
+            </div>
+            <div>
+              <p style="margin: 0; font-size: 0.85rem; color: #6b7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Referral Status</p>
+              <p style="margin: 0.25rem 0 0 0; font-size: 1rem; color: var(--dark); font-weight: 600;">Successfully Sent</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <p style="color: #475569; font-size: 0.95rem; line-height: 1.6; margin: 0; text-align: center; animation: fadeIn 0.6s ease-out 0.6s both;">
+          The receiving hospital has been notified of the referral. You can track the status in your referrals list.
+        </p>
+      </div>
+
+      <!-- Success Footer -->
+      <div style="padding: 1.5rem; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; animation: slideInUp 0.6s ease-out 0.7s both;">
+        <button type="button" class="btn btn-primary" style="flex: 1; background: var(--primary-gradient); border: none; font-weight: 600;" data-bs-dismiss="modal" id="successCloseBtn">
+          <i class="fas fa-check me-2"></i> Done
+        </button>
+      </div>
+
+      <!-- Decorative Element -->
+      <div style="height: 4px; background: linear-gradient(to right, rgba(16, 185, 129, 0) 0%, #10b981 50%, rgba(16, 185, 129, 0) 100%);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Animations CSS -->
+<style>
+  @keyframes popIn {
+    0% {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes scaleCheck {
+    0% {
+      transform: scale(0) rotate(-45deg);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideInUp {
+    0% {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInUp {
+    0% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+</style>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<!-- Choices.js -->
+<script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
+<script>
+  // Profile dropdown functionality - Matching Dashboard
+  function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profileToggle = document.querySelector('.profile-dropdown-toggle');
+
+    if (!profileDropdown || !profileToggle) return;
+
+    if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Mobile sidebar toggle
+  document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('show');
+  });
+
+  // Close sidebar when clicking outside on mobile
+  document.addEventListener('click', function(event) {
+    const sidebar = document.querySelector('.sidebar');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+    
+    if (window.innerWidth < 992 && 
+        !sidebar.contains(event.target) && 
+        !toggleBtn.contains(event.target) &&
+        sidebar.classList.contains('show')) {
+      sidebar.classList.remove('show');
+    }
+  });
+
+  // Hospital capacity display functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    // Refer confirmation modal
+    try {
+      const form = document.getElementById('referOtherForm');
+      const openBtn = document.getElementById('referPatientBtn');
+      const confirmBtn = document.getElementById('confirmReferBtn');
+      const modalEl = document.getElementById('referConfirmModal');
+
+      if (form && openBtn && confirmBtn && modalEl && window.bootstrap && bootstrap.Modal) {
+        const modal = new bootstrap.Modal(modalEl);
+
+        openBtn.addEventListener('click', function() {
+          if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+          }
+
+          const patientName = (document.querySelector('.patient-name')?.textContent || '').trim() || 'Patient';
+          const hospitalSelect = document.getElementById('hospitalSelect');
+          const selectedHospitalText = hospitalSelect && hospitalSelect.selectedIndex >= 0
+            ? (hospitalSelect.options[hospitalSelect.selectedIndex].textContent || '')
+            : '';
+          const toHospital = selectedHospitalText.split('(')[0].trim() || 'Selected Hospital';
+          const reason = (document.getElementById('referralReason')?.value || '').trim() || 'N/A';
+
+          const patientEl = document.getElementById('confirmReferPatient');
+          const hospEl = document.getElementById('confirmReferHospital');
+          const reasonEl = document.getElementById('confirmReferReason');
+          if (patientEl) patientEl.textContent = patientName;
+          if (hospEl) hospEl.textContent = toHospital;
+          if (reasonEl) reasonEl.textContent = reason;
+
+          modal.show();
+        });
+
+        confirmBtn.addEventListener('click', function() {
+          confirmBtn.disabled = true;
+          const successModal = document.getElementById('referSuccessModal');
+          const successCloseBtn = document.getElementById('successCloseBtn');
+          
+          if (successModal && window.bootstrap && bootstrap.Modal) {
+            const bsSuccessModal = new bootstrap.Modal(successModal);
+            
+            // Hide confirmation modal
+            modal.hide();
+            
+            // Show success modal after a short delay
+            setTimeout(() => {
+              bsSuccessModal.show();
+            }, 300);
+            
+            // Auto-close and redirect after 4 seconds
+            const autoCloseTimer = setTimeout(() => {
+              bsSuccessModal.hide();
+            }, 4000);
+            
+            // Handle manual close button click
+            successCloseBtn.addEventListener('click', () => {
+              clearTimeout(autoCloseTimer);
+              bsSuccessModal.hide();
+            }, { once: true });
+            
+            // Handle modal close and redirect
+            successModal.addEventListener('hidden.bs.modal', function() {
+              form.submit();
+            }, { once: true });
+          } else {
+            // Fallback: just submit if modals aren't available
+            form.submit();
+          }
+        });
+      }
+    } catch (e) {
+      // no-op
+    }
+
+    const hospitalSelect = document.getElementById('hospitalSelect');
+    const capacityInfo = document.getElementById('hospitalCapacityInfo');
+    const bedCapacityDetails = document.getElementById('bedCapacityDetails');
+
+    // Make hospital select searchable (search bar appears inside the opened dropdown)
+    if (hospitalSelect && window.Choices) {
+      new Choices(hospitalSelect, {
+        searchEnabled: true,
+        renderChoiceLimit: -1,
+        searchResultLimit: 9999,
+        shouldSort: false,
+        itemSelectText: '',
+        allowHTML: false,
+        placeholder: true,
+        placeholderValue: '-- Choose a hospital --',
+      });
+    }
+    
+    // Overall capacity elements
+    const capTotal = document.getElementById('capTotal');
+    const capOccupied = document.getElementById('capOccupied');
+    const capAvailable = document.getElementById('capAvailable');
+    const capBar = document.getElementById('capBar');
+    const capPercentText = document.getElementById('capPercentText');
+    
+    // Detailed bed capacity elements
+    const emergencyTotal = document.getElementById('emergencyTotal');
+    const emergencyOccupied = document.getElementById('emergencyOccupied');
+    const emergencyAvailable = document.getElementById('emergencyAvailable');
+    const emergencyProgressBar = document.getElementById('emergencyProgressBar');
+    
+    const icuTotal = document.getElementById('icuTotal');
+    const icuOccupied = document.getElementById('icuOccupied');
+    const icuAvailable = document.getElementById('icuAvailable');
+    const icuProgressBar = document.getElementById('icuProgressBar');
+    
+    const wardTotal = document.getElementById('wardTotal');
+    const wardOccupied = document.getElementById('wardOccupied');
+    const wardAvailable = document.getElementById('wardAvailable');
+    const wardProgressBar = document.getElementById('wardProgressBar');
+    
+    hospitalSelect.addEventListener('change', function() {
+      const selectedOption = this.options[this.selectedIndex];
+      
+      if (selectedOption && selectedOption.value) {
+        // Get overall capacity data
+        const total = selectedOption.dataset.capacity || 0;
+        const occupied = selectedOption.dataset.occupied || 0;
+        const available = selectedOption.dataset.available || 0;
+        const percent = selectedOption.dataset.percent || 0;
+        
+        // Update overall display
+        capTotal.textContent = total;
+        capOccupied.textContent = occupied;
+        capAvailable.textContent = available;
+        capBar.style.width = percent + '%';
+        capPercentText.textContent = percent + '%';
+        
+        // Color coding for capacity utilization
+        if (percent >= 90) {
+          capBar.className = 'progress-bar bg-danger';
+        } else if (percent >= 75) {
+          capBar.className = 'progress-bar bg-warning';
+        } else {
+          capBar.className = 'progress-bar bg-success';
+        }
+        
+        // Get detailed bed capacity data
+        const emergencyBeds = selectedOption.dataset.emergencyBeds || 0;
+        const emergencyOccupiedCount = selectedOption.dataset.emergencyOccupied || 0;
+        const emergencyAvailableCount = emergencyBeds - emergencyOccupiedCount;
+        const emergencyPercent = emergencyBeds > 0 ? (emergencyOccupiedCount / emergencyBeds) * 100 : 0;
+        
+        const icuBeds = selectedOption.dataset.icuBeds || 0;
+        const icuOccupiedCount = selectedOption.dataset.icuOccupied || 0;
+        const icuAvailableCount = icuBeds - icuOccupiedCount;
+        const icuPercent = icuBeds > 0 ? (icuOccupiedCount / icuBeds) * 100 : 0;
+        
+        const wardBeds = selectedOption.dataset.wardBeds || 0;
+        const wardOccupiedCount = selectedOption.dataset.wardOccupied || 0;
+        const wardAvailableCount = wardBeds - wardOccupiedCount;
+        const wardPercent = wardBeds > 0 ? (wardOccupiedCount / wardBeds) * 100 : 0;
+        
+        // Update detailed bed capacity display
+        emergencyTotal.textContent = emergencyBeds;
+        emergencyOccupied.textContent = emergencyOccupiedCount;
+        emergencyAvailable.textContent = emergencyAvailableCount;
+        emergencyProgressBar.style.width = emergencyPercent + '%';
+        
+        icuTotal.textContent = icuBeds;
+        icuOccupied.textContent = icuOccupiedCount;
+        icuAvailable.textContent = icuAvailableCount;
+        icuProgressBar.style.width = icuPercent + '%';
+        
+        wardTotal.textContent = wardBeds;
+        wardOccupied.textContent = wardOccupiedCount;
+        wardAvailable.textContent = wardAvailableCount;
+        wardProgressBar.style.width = wardPercent + '%';
+        
+        // Show capacity info with animation
+        capacityInfo.style.display = 'block';
+        bedCapacityDetails.style.display = 'block';
+        
+        // Add fade-in animation
+        capacityInfo.style.opacity = '0';
+        bedCapacityDetails.style.opacity = '0';
+        
+        setTimeout(() => {
+          capacityInfo.style.transition = 'opacity 0.5s ease';
+          bedCapacityDetails.style.transition = 'opacity 0.5s ease';
+          capacityInfo.style.opacity = '1';
+          bedCapacityDetails.style.opacity = '1';
+        }, 10);
+      } else {
+        // Hide capacity info if no hospital selected
+        capacityInfo.style.display = 'none';
+        bedCapacityDetails.style.display = 'none';
+      }
+    });
+
+    // Add fade-in animation to cards on load
+    const cards = document.querySelectorAll('.card, .patient-info-card, .capacity-info, .bed-capacity-details');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(15px)';
+      
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, index * 100);
+    });
+  });
+
+  // Function to switch to accepted tab when returning from refer to other hospital
+  function switchToAcceptedTab() {
+    // Store the target tab in localStorage so it persists across page navigation
+    localStorage.setItem('targetTab', 'accepted');
+  }
+</script>
+</body>
+</html>

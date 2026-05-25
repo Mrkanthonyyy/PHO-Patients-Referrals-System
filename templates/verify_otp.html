@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - PHO Laguna</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #014421;
+            --primary-dark: #013319;
+            --accent: #8bc34a;
+            --success: #28a745;
+            --danger: #dc3545;
+            --text-light: #6c757d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #f3f4f6;
+        }
+
+        .left-section {
+            flex: 1;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-section::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -50px;
+            left: -50px;
+        }
+
+        .left-section::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 50%;
+            bottom: -100px;
+            right: -100px;
+        }
+
+        .logo-placeholder {
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            z-index: 1;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-placeholder i {
+            font-size: 60px;
+            color: var(--primary);
+        }
+
+        .left-section h1 {
+            font-weight: 700;
+            font-size: 32px;
+            margin-bottom: 10px;
+            z-index: 1;
+        }
+
+        .left-section p {
+            font-weight: 300;
+            z-index: 1;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        .right-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #fff;
+        }
+
+        .form-container {
+            background: #ffffff;
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .verify-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .verify-header h2 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 30px;
+        }
+
+        .verify-header p {
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        .email-display {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .email-display strong {
+            color: var(--primary);
+        }
+
+        .otp-input-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            gap: 8px;
+        }
+
+        .otp-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 24px;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 5px;
+        }
+
+        .otp-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(1, 68, 33, 0.1);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 50px 15px 50px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(1, 68, 33, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 18px;
+        }
+
+        .input-icon.left {
+            left: 20px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .back-to-login {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .back-to-login a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .back-to-login a:hover {
+            color: var(--primary);
+        }
+
+        .alert {
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 25px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid var(--danger);
+        }
+
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .info-box i {
+            color: var(--primary);
+            margin-right: 10px;
+        }
+
+        .resend-otp {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .resend-otp a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .resend-otp a:hover {
+            text-decoration: underline;
+        }
+
+        .timer {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        @media(max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .left-section {
+                display: none;
+            }
+            .right-section {
+                padding: 20px;
+            }
+            .form-container {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="left-section">
+        <div class="logo-placeholder">
+            <i class="fas fa-hospital-symbol"></i>
+        </div>
+        <h1>PHO LAGUNA</h1>
+        <p>Patient Referral System</p>
+        <div style="width: 50px; height: 3px; background: var(--accent); margin: 20px 0; z-index: 1;"></div>
+        <p>Verify Your Identity</p>
+        <p>Enter the code sent to your email</p>
+    </div>
+
+    <div class="right-section">
+        <div class="form-container">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'info' }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'danger' else 'info-circle' }} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="verify-header">
+                <h2>Verify OTP</h2>
+                <p>Enter the 6-digit code we sent to your email</p>
+            </div>
+
+            <div class="email-display">
+                <i class="fas fa-envelope me-2"></i>
+                <strong>{{ email }}</strong>
+            </div>
+
+            <div class="info-box">
+                <i class="fas fa-clock"></i>
+                <strong>Valid for 15 minutes</strong> - Enter the code before it expires
+            </div>
+
+            <form method="POST" action="{{ url_for('verify_otp', email=email) }}">
+                <div class="input-group">
+                    <i class="fas fa-key input-icon left"></i>
+                    <input 
+                        type="text" 
+                        name="otp" 
+                        placeholder="000000" 
+                        maxlength="6" 
+                        pattern="[0-9]{6}"
+                        required 
+                        autofocus
+                        class="form-control"
+                    >
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-check-circle me-2"></i>Verify OTP
+                </button>
+            </form>
+
+            <div class="resend-otp">
+                <p style="margin-bottom: 10px; color: var(--text-light);">Didn't receive the code?</p>
+                <a href="{{ url_for('forgot_password') }}">
+                    <i class="fas fa-redo-alt me-1"></i>Request new code
+                </a>
+            </div>
+
+            <div class="back-to-login">
+                <a href="{{ url_for('login') }}">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-move to next input when typing OTP digits
+        const otpInput = document.querySelector('input[name="otp"]');
+        
+        otpInput.addEventListener('input', function(e) {
+            // Remove any non-digit characters
+            this.value = this.value.replace(/[^0-9]/g, '');
+            
+            // Only allow 6 digits
+            if (this.value.length > 6) {
+                this.value = this.value.slice(0, 6);
+            }
+        });
+
+        // Auto-submit when 6 digits are entered
+        otpInput.addEventListener('input', function() {
+            if (this.value.length === 6) {
+                // Optional: auto-submit form after short delay
+                setTimeout(() => {
+                    this.form.submit();
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>

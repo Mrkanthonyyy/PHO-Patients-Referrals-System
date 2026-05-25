@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHO Laguna - Patient Referral System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #014421;
+      --primary-dark: #013319;
+      --accent: #8bc34a;
+      --success: #28a745;
+      --danger: #dc3545;
+      --warning: #ffc107;
+      --text-light: #6c757d;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .page-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .topbar .container {
+      max-width: 1120px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    @media (min-width: 992px) {
+      .brand-logo {
+        width: 68px;
+        height: 68px;
+      }
+    }
+
+    .nav-link-custom {
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-link-custom:hover {
+      color: var(--primary);
+    }
+
+    .btn-nav {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-nav:hover {
+      background-color: var(--primary-dark);
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background-image:
+        radial-gradient(700px 420px at 75% 18%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.00) 60%),
+        radial-gradient(1200px 520px at 50% 118%, rgba(139, 195, 74, 0.22) 0%, rgba(139, 195, 74, 0.00) 62%),
+        linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 50%;
+      top: -80px;
+      left: -80px;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+      bottom: -140px;
+      right: -140px;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      padding: 96px 0 86px;
+    }
+
+    .hero h1 {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .hero p.lead {
+      opacity: 0.92;
+      margin-bottom: 22px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      color: var(--primary);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.18);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .hero-cta:hover {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .hero-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .hero-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+    }
+
+    .hero-art {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 12px;
+      height: 100%;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-art .art-inner {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      background:
+        radial-gradient(180px 120px at 70% 25%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.00) 62%),
+        radial-gradient(260px 160px at 35% 80%, rgba(139, 195, 74, 0.30) 0%, rgba(139, 195, 74, 0.00) 70%),
+        rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-art .art-icon {
+      font-size: 56px;
+      color: rgba(255, 255, 255, 0.92);
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.25));
+    }
+
+    .hero-art .art-logo {
+      width: min(94%, 620px);
+      height: min(94%, 620px);
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 12px 18px rgba(0,0,0,0.25));
+      opacity: 0.95;
+    }
+
+    @media (min-width: 992px) {
+      .hero-art {
+        min-height: 420px;
+      }
+
+      .hero-art .art-logo {
+        width: min(94%, 700px);
+        height: min(94%, 700px);
+      }
+    }
+
+    .section {
+      padding: 46px 0;
+    }
+
+    .section-title {
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      color: var(--text-light);
+      margin-top: 8px;
+      margin-bottom: 22px;
+    }
+
+    .guide-card {
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 16px;
+      padding: 18px;
+      height: 100%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.08);
+    }
+
+    .guide-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(1, 68, 33, 0.08);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    .left-section {
+      flex: 1;
+      /* CSS-only "landscape" background (safe: no external/user-uploaded images) */
+      background-image:
+        radial-gradient(700px 420px at 75% 18%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.00) 60%),
+        radial-gradient(1200px 520px at 50% 118%, rgba(139, 195, 74, 0.22) 0%, rgba(139, 195, 74, 0.00) 62%),
+        radial-gradient(980px 460px at 18% 130%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.00) 60%),
+        radial-gradient(980px 460px at 82% 134%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.00) 62%),
+        linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-section::before {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      top: -50px;
+      left: -50px;
+    }
+
+    .left-section::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 50%;
+      bottom: -100px;
+      right: -100px;
+    }
+
+    .logo-placeholder {
+      width: 420px;
+      height: 420px;
+      background: transparent;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: -48px;
+      z-index: 1;
+      box-shadow: none;
+    }
+
+    .logo-placeholder img {
+      width: 400px;
+      height: 400px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.25));
+    }
+
+    .left-section h1 {
+      font-weight: 700;
+      font-size: 32px;
+      margin-top: -22px;
+      margin-bottom: 4px;
+      line-height: 1.05;
+      z-index: 1;
+    }
+
+    .left-section p {
+      font-weight: 300;
+      z-index: 1;
+      margin-bottom: 5px;
+      opacity: 0.9;
+    }
+
+    .left-section .divider {
+      width: 50px;
+      height: 3px;
+      background: var(--accent);
+      margin: 20px 0;
+      z-index: 1;
+    }
+
+    .features {
+      margin-top: 30px;
+      z-index: 1;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .feature i {
+      margin-right: 10px;
+      color: var(--accent);
+    }
+
+    .form-container {
+      background: #ffffff;
+      padding: 50px;
+      border-radius: 16px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.10);
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .login-header h2 {
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 30px;
+    }
+
+    .login-header p {
+      color: var(--text-light);
+      font-size: 17px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 15px 50px 15px 50px; /* Equal padding on both sides */
+      border: 1px solid rgba(0,0,0,0.14);
+      border-radius: 8px;
+      font-size: 17px;
+      background: #fbfbfc;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(1, 68, 33, 0.14);
+    }
+
+    .input-group input::placeholder {
+      color: rgba(108, 117, 125, 0.85);
+    }
+
+    .input-icon {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      font-size: 18px;
+    }
+
+    .input-icon.left {
+      left: 20px;
+    }
+
+    .input-icon.right {
+      right: 20px;
+      cursor: pointer;
+    }
+
+    .input-icon.right:hover {
+      color: var(--primary);
+    }
+
+    .forgot-password {
+      text-align: right;
+      margin-bottom: 28px;
+    }
+
+    .forgot-password a {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    .forgot-password a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-login {
+      width: 100%;
+      background-color: var(--primary);
+      color: white;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-login:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-login:active,
+    .btn-nav:active,
+    .hero-cta:active {
+      transform: translateY(0);
+    }
+
+    .btn-click-animate {
+      animation: btnClickPop 220ms ease-out;
+    }
+
+    @keyframes btnClickPop {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(0) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* Scroll reveal (appear on scroll) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      will-change: opacity, transform;
+    }
+
+    .reveal.reveal--visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal.reveal--delay-1 { transition-delay: 80ms; }
+    .reveal.reveal--delay-2 { transition-delay: 160ms; }
+    .reveal.reveal--delay-3 { transition-delay: 240ms; }
+
+    /* Forgot Password Form */
+    #forgotForm,
+    #otpForm,
+    #resetPasswordForm {
+      display: none;
+    }
+
+    /* Login form is hidden until user clicks the CTA */
+    #loginForm {
+      display: none;
+    }
+
+    /* Login modal (popup) */
+    .login-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9998;
+      animation: fadeIn 0.2s ease-out;
+      padding: 18px;
+    }
+
+    .login-modal-overlay.show {
+      display: flex;
+    }
+
+    .login-modal {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 22px 70px rgba(0, 0, 0, 0.35);
+      animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: #fff;
+    }
+
+    .login-modal:focus {
+      outline: none;
+    }
+
+    .login-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 0 18px;
+    }
+
+    .login-modal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .login-modal-brand-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    .login-modal-title {
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .login-modal-subtitle {
+      color: var(--text-light);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .login-modal-close {
+      border: none;
+      background: rgba(0, 0, 0, 0.04);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .login-modal-close:hover {
+      color: var(--primary);
+      background: rgba(1, 68, 33, 0.08);
+    }
+
+    .login-modal-body {
+      padding: 0 18px 18px;
+    }
+
+    /* Remove card shadow inside modal (outer modal already has shadow) */
+    .login-modal .form-container {
+      box-shadow: none;
+      padding: 18px 10px 10px;
+      max-width: none;
+    }
+
+    @media (max-width: 420px) {
+      .login-modal-body {
+        padding: 0 12px 12px;
+      }
+      .login-modal-header {
+        padding: 14px 12px 0 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide-in,
+      .slide-out,
+      .login-modal,
+      .error-modal {
+        animation: none !important;
+      }
+
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      .btn-login,
+      .btn-nav,
+      .hero-cta,
+      .guide-card {
+        transition: none !important;
+      }
+    }
+
+    .back-to-login {
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    .back-to-login a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    .back-to-login a:hover {
+      color: var(--primary);
+    }
+
+    .slide-in {
+      animation: slideIn 0.5s forwards;
+    }
+
+    .slide-out {
+      animation: slideOut 0.5s forwards;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+    }
+
+    @media(max-width: 768px) {
+      .hero-inner {
+        padding: 78px 0 68px;
+      }
+
+      .form-container {
+        padding: 40px 30px;
+      }
+    }
+
+    /* Modern Modal Styles */
+    .error-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .error-modal-overlay.show {
+      display: flex;
+    }
+
+    .error-modal {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-align: center;
+    }
+
+    .error-modal-icon {
+      width: 80px;
+      height: 80px;
+      background-color: #fff3cd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 40px;
+    }
+
+    .error-modal h3 {
+      color: var(--primary);
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .error-modal p {
+      color: var(--text-light);
+      font-size: 15px;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .error-modal-button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .error-modal-button:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(1, 68, 33, 0.3);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="topbar">
+      <div class="container py-3 d-flex align-items-center justify-content-between">
+        <a class="brand" href="#">
+          <img class="brand-logo" src="{{ url_for('static', filename='uploads/phologo.png') }}" alt="PHO Laguna">
+          <span>PHO Laguna</span>
+        </a>
+
+        <nav class="d-flex align-items-center gap-3">
+          <a class="nav-link-custom" href="#about">About</a>
+          <a class="nav-link-custom" href="#features">Features</a>
+          <a class="nav-link-custom" href="#guide">Guide</a>
+          <button type="button" class="btn-nav" onclick="proceedToLogin(false, this)">Login</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-7">
+              <h1 class="display-5 reveal reveal--visible">Patient Referral</h1>
+              <p class="lead reveal reveal--visible reveal--delay-1">A secure, streamlined way to submit referrals and track patient updates across facilities in Laguna Province.</p>
+
+              <div class="d-flex flex-wrap gap-2 reveal reveal--visible reveal--delay-2">
+                <button type="button" class="hero-cta" onclick="proceedToLogin(false, this)">
+                  <i class="fas fa-arrow-right"></i>
+                  <span>Get Started</span>
+                </button>
+                <a class="hero-ghost" href="#guide">
+                  <i class="fas fa-circle-info"></i>
+                  <span>View Guide</span>
+                </a>
+              </div>
+
+              <div class="mt-4 d-flex flex-wrap gap-3 reveal reveal--visible reveal--delay-3" style="opacity: 0.92;">
+                <span><i class="fas fa-shield-alt" style="color: var(--accent);"></i> Protected access</span>
+                <span><i class="fas fa-bolt" style="color: var(--accent);"></i> Fast referrals</span>
+                <span><i class="fas fa-route" style="color: var(--accent);"></i> Clear tracking</span>
+              </div>
+            </div>
+            <div class="col-12 col-lg-5">
+              <div class="hero-art reveal reveal--visible">
+                <div class="art-inner" aria-hidden="true">
+                  <img class="art-logo" src="{{ url_for('static', filename='uploads/phologo.png') }}" alt="">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="section">
+        <div class="container">
+          <h2 class="section-title reveal">About</h2>
+          <p class="section-subtitle reveal reveal--delay-1">A centralized platform for coordinating patient referrals—built to support faster decisions and clearer handoffs.</p>
+
+          <div class="row g-3">
+            <div class="col-12 col-lg-7">
+              <div class="guide-card reveal reveal--delay-1">
+                <div class="guide-icon"><i class="fas fa-circle-nodes"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Connected Care Across Laguna</h5>
+                <p class="mb-0" style="color: var(--text-light);">
+                  The PHO Laguna Patient Referral System helps facilities coordinate referrals, share updates, and track patient status in one secure workspace.
+                </p>
+              </div>
+            </div>
+            <div class="col-12 col-lg-5">
+              <div class="guide-card reveal reveal--delay-2">
+                <div class="guide-icon"><i class="fas fa-user-shield"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Role-Based Access</h5>
+                <p class="mb-0" style="color: var(--text-light);">Access is protected and tailored by user role to keep patient data safe.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section" style="background: #ffffff; border-top: 1px solid rgba(0,0,0,0.04); border-bottom: 1px solid rgba(0,0,0,0.04);">
+        <div class="container">
+          <h2 class="section-title reveal">Features</h2>
+          <p class="section-subtitle reveal reveal--delay-1">Key tools designed to make referrals faster, clearer, and easier to manage.</p>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="guide-card reveal">
+                <div class="guide-icon"><i class="fas fa-file-circle-plus"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Referral Submission</h5>
+                <p class="mb-0" style="color: var(--text-light);">Create referrals with patient details and attach supporting information.</p>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="guide-card reveal reveal--delay-1">
+                <div class="guide-icon"><i class="fas fa-list-check"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Status Tracking</h5>
+                <p class="mb-0" style="color: var(--text-light);">Track updates and outcomes so teams stay aligned on next steps.</p>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="guide-card reveal reveal--delay-2">
+                <div class="guide-icon"><i class="fas fa-hospital"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Facility Coordination</h5>
+                <p class="mb-0" style="color: var(--text-light);">Coordinate with receiving facilities to reduce delays in patient routing.</p>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="guide-card reveal">
+                <div class="guide-icon"><i class="fas fa-bell"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Timely Updates</h5>
+                <p class="mb-0" style="color: var(--text-light);">Keep referral information current to support quick decisions.</p>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="guide-card reveal reveal--delay-1">
+                <div class="guide-icon"><i class="fas fa-id-badge"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">User Management</h5>
+                <p class="mb-0" style="color: var(--text-light);">Manage accounts and permissions for secure system access.</p>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="guide-card reveal reveal--delay-2">
+                <div class="guide-icon"><i class="fas fa-lock"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Secure Sign-In</h5>
+                <p class="mb-0" style="color: var(--text-light);">Protected login with password controls and secure sessions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="guide" class="section">
+        <div class="container">
+          <h2 class="section-title reveal">Quick Guide</h2>
+          <p class="section-subtitle reveal reveal--delay-1">Before logging in, here’s how the system helps you coordinate care.</p>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <div class="guide-card reveal">
+                <div class="guide-icon"><i class="fas fa-route"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Submit Referrals</h5>
+                <p class="mb-0" style="color: var(--text-light);">Create referrals with complete patient details for faster routing.</p>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="guide-card reveal reveal--delay-1">
+                <div class="guide-icon"><i class="fas fa-hospital-user"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Coordinate Facilities</h5>
+                <p class="mb-0" style="color: var(--text-light);">Communicate updates and align next steps with receiving facilities.</p>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="guide-card reveal reveal--delay-2">
+                <div class="guide-icon"><i class="fas fa-file-shield"></i></div>
+                <h5 class="mb-2" style="color: var(--primary); font-weight: 700;">Stay Protected</h5>
+                <p class="mb-0" style="color: var(--text-light);">Sign in to access role-based pages and protected patient data.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="login" class="section">
+        <div class="container">
+          <!-- Intentionally empty: Login opens as a popup modal -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Login Modal (popup) -->
+  <div class="login-modal-overlay" id="loginModal" aria-hidden="true">
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+      <div class="login-modal-header">
+        <div class="login-modal-brand">
+          <img class="login-modal-brand-logo" src="{{ url_for('static', filename='uploads/phologo.png') }}" alt="PHO Laguna Logo">
+          <div>
+            <div id="loginModalTitle" class="login-modal-title">PHO Laguna</div>
+            <div class="login-modal-subtitle">Patient Referral</div>
+          </div>
+        </div>
+
+        <button type="button" class="login-modal-close" onclick="closeLoginModal()" aria-label="Close">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="login-modal-body">
+        <div class="form-container">
+          <div id="loginForm">
+            <div class="login-header">
+              <h2>Welcome Back</h2>
+              <p>Sign in to access the Patient Referral System</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}">
+              <div class="input-group">
+                <i class="fas fa-envelope input-icon left"></i>
+                <input type="email" name="email" placeholder="Email address" required>
+              </div>
+
+              <div class="input-group">
+                <i class="fas fa-lock input-icon left"></i>
+                <input type="password" name="password" id="password" placeholder="Password" required>
+                <span class="input-icon right" id="togglePassword" role="button" tabindex="0" aria-label="Toggle password visibility">
+                  <i class="fas fa-eye"></i>
+                </span>
+              </div>
+
+              <div class="forgot-password">
+                <a href="#" onclick="showForgotPassword(); return false;">Forgot password?</a>
+              </div>
+
+              <button type="submit" class="btn-login">Login</button>
+            </form>
+          </div>
+
+          <div id="forgotForm">
+            <div class="login-header">
+              <h2>Reset Password</h2>
+              <p>Enter your email to receive an OTP code</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('forgot_password') }}">
+              <div class="input-group">
+                <i class="fas fa-envelope input-icon left"></i>
+                <input type="email" name="email" placeholder="Email address" value="{{ auth_email or '' }}" required>
+              </div>
+
+              <button type="submit" class="btn-login">Send OTP</button>
+            </form>
+
+            <div class="back-to-login">
+              <a href="#" onclick="showLoginForm(); return false;"><i class="fas fa-arrow-left"></i> Back to login</a>
+            </div>
+          </div>
+
+          <div id="otpForm">
+            <div class="login-header">
+              <h2>Verify OTP</h2>
+              <p>Enter the 6-digit code we sent to your email</p>
+            </div>
+
+            {% if auth_email %}
+              <div style="background: #f8f9fa; border: 1px solid rgba(0,0,0,0.06); padding: 10px 12px; border-radius: 10px; text-align: center; margin-bottom: 18px; color: var(--text-light); font-size: 14px;">
+                <i class="fas fa-envelope me-2"></i>
+                <strong style="color: var(--primary);">{{ auth_email }}</strong>
+              </div>
+
+              <form method="POST" action="{{ url_for('verify_otp', email=auth_email) }}" id="otpVerifyForm">
+                <div class="input-group">
+                  <i class="fas fa-key input-icon left"></i>
+                  <input type="text" name="otp" id="otpInput" placeholder="000000" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" required>
+                </div>
+
+                <button type="submit" class="btn-login">Verify OTP</button>
+              </form>
+
+              <div class="back-to-login" style="margin-top: 14px;">
+                <a href="{{ url_for('forgot_password') }}">Request new code</a>
+              </div>
+            {% else %}
+              <p style="margin-bottom: 14px; color: var(--text-light);">
+                Please enter your email first to request an OTP.
+              </p>
+              <div class="back-to-login">
+                <a href="#" onclick="showForgotPassword(); return false;"><i class="fas fa-arrow-left"></i> Go to reset email</a>
+              </div>
+            {% endif %}
+
+            <div class="back-to-login" style="margin-top: 14px;">
+              <a href="#" onclick="showLoginForm(); return false;"><i class="fas fa-arrow-left"></i> Back to login</a>
+            </div>
+          </div>
+
+          <div id="resetPasswordForm">
+            <div class="login-header">
+              <h2>Create New Password</h2>
+              <p>Set a strong password for your account</p>
+            </div>
+
+            {% if auth_email %}
+              <form method="POST" action="{{ url_for('reset_password_form', email=auth_email, verified='True') }}" id="resetPwdForm">
+                <div class="input-group">
+                  <i class="fas fa-lock input-icon left"></i>
+                  <input type="password" name="new_password" id="newPassword" placeholder="New password" minlength="6" required>
+                  <span class="input-icon right" id="toggleNewPassword" role="button" tabindex="0" aria-label="Toggle password visibility">
+                    <i class="fas fa-eye"></i>
+                  </span>
+                </div>
+
+                <div class="input-group">
+                  <i class="fas fa-lock input-icon left"></i>
+                  <input type="password" name="confirm_password" id="confirmPassword" placeholder="Confirm password" minlength="6" required>
+                  <span class="input-icon right" id="toggleConfirmPassword" role="button" tabindex="0" aria-label="Toggle password visibility">
+                    <i class="fas fa-eye"></i>
+                  </span>
+                </div>
+
+                <button type="submit" class="btn-login">Reset Password</button>
+              </form>
+            {% else %}
+              <p style="margin-bottom: 14px; color: var(--text-light);">
+                Invalid reset request. Please start again.
+              </p>
+              <div class="back-to-login">
+                <a href="{{ url_for('forgot_password') }}"><i class="fas fa-arrow-left"></i> Start reset again</a>
+              </div>
+            {% endif %}
+
+            <div class="back-to-login" style="margin-top: 14px;">
+              <a href="#" onclick="showLoginForm(); return false;"><i class="fas fa-arrow-left"></i> Back to login</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modern Error Modal (kept at root so it shows even if login is hidden) -->
+  <div class="error-modal-overlay" id="errorModal">
+    <div class="error-modal">
+      <div class="error-modal-icon">
+        <i class="fas fa-exclamation-circle" style="color: #dc3545;"></i>
+      </div>
+      <h3>Login Error</h3>
+      <p id="errorMessage">Invalid email or password</p>
+      <button class="error-modal-button" onclick="closeErrorModal()">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Error Alert Popup -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        {% if category == 'danger' %}
+          <script>
+            document.addEventListener('DOMContentLoaded', function() {
+              if (typeof proceedToLogin === 'function') {
+                proceedToLogin(true);
+              }
+              const modal = document.getElementById('errorModal');
+              const errorMessage = document.getElementById('errorMessage');
+              if (errorMessage) errorMessage.textContent = '{{ message }}';
+              if (modal) modal.classList.add('show');
+            });
+          </script>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <script>
+    // Scroll reveal: show elements when they enter viewport
+    document.addEventListener('DOMContentLoaded', function() {
+      const revealEls = Array.from(document.querySelectorAll('.reveal'));
+      if (!revealEls.length) return;
+
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        revealEls.forEach(el => el.classList.add('reveal--visible'));
+        return;
+      }
+
+      if (!('IntersectionObserver' in window)) {
+        revealEls.forEach(el => el.classList.add('reveal--visible'));
+        return;
+      }
+
+      const io = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('reveal--visible');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px 0px 0px' });
+
+      revealEls.forEach(el => io.observe(el));
+
+      // Ensure elements already in view (e.g., direct load to #about) become visible immediately.
+      const showIfInView = () => {
+        const viewportH = window.innerHeight || document.documentElement.clientHeight;
+        revealEls.forEach(el => {
+          if (el.classList.contains('reveal--visible')) return;
+          const rect = el.getBoundingClientRect();
+          const inView = rect.top < viewportH * 0.92 && rect.bottom > 0;
+          if (inView) {
+            el.classList.add('reveal--visible');
+            io.unobserve(el);
+          }
+        });
+      };
+
+      requestAnimationFrame(showIfInView);
+      window.addEventListener('hashchange', () => requestAnimationFrame(showIfInView), { passive: true });
+    });
+
+    // Login modal helpers
+    const prefersReducedMotion = () => {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    };
+
+    const FORM_SWITCH_MS = () => (prefersReducedMotion() ? 0 : 500);
+    let formSwitchTimer = null;
+
+    function resetSlideClasses(el) {
+      if (!el || !el.classList) return;
+      el.classList.remove('slide-in', 'slide-out');
+    }
+
+    function ensureLoginModalOpen() {
+      const modal = document.getElementById('loginModal');
+      if (!modal) return null;
+
+      if (!modal.classList.contains('show')) {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+      return modal;
+    }
+
+    function getAuthViews() {
+      return {
+        login: document.getElementById('loginForm'),
+        forgot: document.getElementById('forgotForm'),
+        otp: document.getElementById('otpForm'),
+        reset: document.getElementById('resetPasswordForm'),
+      };
+    }
+
+    function hideAllAuthViews(views) {
+      Object.values(views).forEach((view) => {
+        if (!view) return;
+        resetSlideClasses(view);
+        view.style.display = 'none';
+      });
+    }
+
+    function focusFirstInput(viewEl) {
+      if (!viewEl) return;
+      const first = viewEl.querySelector('input, button, select, textarea, [tabindex]');
+      if (first) setTimeout(() => first.focus(), 0);
+    }
+
+    function showAuthView(viewKey = 'login', immediate = false) {
+      ensureLoginModalOpen();
+
+      if (formSwitchTimer) {
+        clearTimeout(formSwitchTimer);
+        formSwitchTimer = null;
+      }
+
+      const views = getAuthViews();
+      const target = views[viewKey] || views.login;
+      if (!target) return;
+
+      const current = Object.values(views).find(v => v && v.style.display !== 'none') || null;
+
+      if (immediate || !current || current === target) {
+        hideAllAuthViews(views);
+        resetSlideClasses(target);
+        target.style.display = 'block';
+        focusFirstInput(target);
+        return;
+      }
+
+      // Animated switch
+      resetSlideClasses(current);
+      resetSlideClasses(target);
+      current.style.display = 'block';
+      target.style.display = 'none';
+      current.classList.add('slide-out');
+
+      formSwitchTimer = setTimeout(() => {
+        current.style.display = 'none';
+        resetSlideClasses(target);
+        target.style.display = 'block';
+        target.classList.add('slide-in');
+        focusFirstInput(target);
+        formSwitchTimer = null;
+      }, FORM_SWITCH_MS());
+    }
+
+    function openLoginModal() {
+      const modal = ensureLoginModalOpen();
+      if (!modal) return;
+      showAuthView('login', true);
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('loginModal');
+      if (!modal) return;
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    // Close error modal
+    function closeErrorModal() {
+      const modal = document.getElementById('errorModal');
+      modal.classList.remove('show');
+    }
+
+    // Close modal when clicking outside
+    const errorModalEl = document.getElementById('errorModal');
+    if (errorModalEl) {
+      errorModalEl.addEventListener('click', function(event) {
+        if (event.target === this) {
+          closeErrorModal();
+        }
+      });
+    }
+
+    // Close login modal when clicking outside
+    const loginModalEl = document.getElementById('loginModal');
+    if (loginModalEl) {
+      loginModalEl.addEventListener('click', function(event) {
+        if (event.target === this) {
+          closeLoginModal();
+        }
+      });
+    }
+
+    // Keyboard support: ESC closes modals
+    document.addEventListener('keydown', function(event) {
+      if (event.key !== 'Escape') return;
+
+      const errorModal = document.getElementById('errorModal');
+      const loginModal = document.getElementById('loginModal');
+
+      // Close the top-most modal first
+      if (errorModal && errorModal.classList.contains('show')) {
+        closeErrorModal();
+        return;
+      }
+      if (loginModal && loginModal.classList.contains('show')) {
+        closeLoginModal();
+      }
+    });
+
+    // Show/Hide Password Functionality
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
+
+    if (togglePassword && password) {
+      togglePassword.addEventListener('click', function() {
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+      });
+
+      // Allow keyboard activation (Enter/Space)
+      togglePassword.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          togglePassword.click();
+        }
+      });
+    }
+
+    function animateClick(el) {
+      if (!el || !el.classList) return;
+      el.classList.remove('btn-click-animate');
+      void el.offsetWidth;
+      el.classList.add('btn-click-animate');
+      setTimeout(() => el.classList.remove('btn-click-animate'), 260);
+    }
+
+    // Landing CTA -> open Login popup
+    function proceedToLogin(immediate = false, sourceEl = null) {
+      animateClick(sourceEl);
+      openLoginModal();
+      if (immediate) return;
+    }
+    
+    function showForgotPassword() {
+      showAuthView('forgot');
+    }
+
+    function showLoginForm() {
+      showAuthView('login');
+    }
+
+    function showOtpForm() {
+      showAuthView('otp');
+    }
+
+    function showResetPasswordForm() {
+      showAuthView('reset');
+    }
+
+    // Initialize modal + step from server (Forgot/OTP/Reset routes)
+    document.addEventListener('DOMContentLoaded', function() {
+      const shouldOpen = "{{ '1' if open_login_modal else '0' }}" === '1';
+      const step = "{{ auth_step or '' }}";
+
+      if (shouldOpen) {
+        ensureLoginModalOpen();
+        const normalized = (step === 'forgot' || step === 'otp' || step === 'reset') ? step : 'login';
+        showAuthView(normalized, true);
+      }
+
+      // OTP input: keep digits-only
+      const otpInput = document.getElementById('otpInput');
+      if (otpInput) {
+        otpInput.addEventListener('input', function() {
+          this.value = (this.value || '').replace(/[^0-9]/g, '').slice(0, 6);
+        });
+      }
+
+      // Reset password toggles
+      const newPwd = document.getElementById('newPassword');
+      const confirmPwd = document.getElementById('confirmPassword');
+      const toggleNew = document.getElementById('toggleNewPassword');
+      const toggleConfirm = document.getElementById('toggleConfirmPassword');
+
+      function bindToggle(toggleEl, inputEl) {
+        if (!toggleEl || !inputEl) return;
+        const toggle = () => {
+          const nextType = inputEl.getAttribute('type') === 'password' ? 'text' : 'password';
+          inputEl.setAttribute('type', nextType);
+          toggleEl.innerHTML = nextType === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+        };
+        toggleEl.addEventListener('click', toggle);
+        toggleEl.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggle();
+          }
+        });
+      }
+
+      bindToggle(toggleNew, newPwd);
+      bindToggle(toggleConfirm, confirmPwd);
+    });
+  </script>
+</body>
+</html>

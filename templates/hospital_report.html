@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Hospital Reports - {{ hospital.name if hospital else "Hospital" }}</title>
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+	<style>
+		:root {
+			--primary: #0d6e6e;
+			--primary-light: #e6f7f7;
+			--primary-gradient: linear-gradient(135deg, #0d6e6e 0%, #4fc3c3 100%);
+			--dark: #1e293b;
+			--gray: #64748b;
+			--sidebar-width: 280px;
+			--transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			--shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+			--shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+			--shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+			--hospital-dark: #054545;
+			--hospital-danger: #ef4444;
+			--hospital-success: #10b981;
+			--hospital-info: #3b82f6;
+			--hospital-warning: #f59e0b;
+			--hospital-purple: #8b5cf6;
+		}
+
+		body {
+			font-family: 'Poppins', sans-serif;
+			background-color: #f8fafc;
+			color: #334155;
+			overflow-x: hidden;
+			display: flex;
+			min-height: 100vh;
+		}
+
+		.sidebar {
+			width: var(--sidebar-width);
+			background: linear-gradient(180deg, var(--hospital-dark) 0%, var(--primary) 100%);
+			color: white;
+			padding: 2rem 0;
+			box-shadow: var(--shadow-xl);
+			position: fixed;
+			height: 100vh;
+			z-index: 100;
+			transition: transform 0.3s ease;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.sidebar-header {
+			padding: 0 1.5rem 1.5rem;
+			margin-bottom: 1rem;
+			border-bottom: 1px solid rgba(255,255,255,0.1);
+		}
+
+		.sidebar-header .hospital-logo {
+			width: 60px;
+			height: 60px;
+			background: white;
+			border-radius: 15px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 26px;
+			color: var(--primary);
+			font-weight: bold;
+			margin-bottom: 1rem;
+			box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+			border: 3px solid rgba(255, 255, 255, 0.15);
+		}
+
+		.sidebar-header h3 {
+			margin: 0;
+			font-weight: 700;
+			font-size: 1.1rem;
+			color: white;
+			letter-spacing: 0.5px;
+		}
+
+		.sidebar-header span {
+			font-size: 0.8rem;
+			opacity: 0.85;
+			color: rgba(255,255,255,0.9);
+			font-weight: 400;
+		}
+
+		.nav-menu {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			flex: 1;
+		}
+
+		.nav-item { margin: 0.2rem 1rem; }
+
+		.nav-link {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			color: rgba(255,255,255,0.85);
+			text-decoration: none;
+			padding: 0.8rem 1rem;
+			border-radius: 10px;
+			transition: var(--transition);
+			font-weight: 500;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.nav-link::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			height: 100%;
+			width: 4px;
+			background: white;
+			transform: translateX(-10px);
+			transition: var(--transition);
+		}
+
+		.nav-link:hover,
+		.nav-link.active {
+			background: rgba(255,255,255,0.1);
+			color: white;
+			padding-left: 1.2rem;
+		}
+
+		.nav-link:hover::before,
+		.nav-link.active::before { transform: translateX(0); }
+
+		.nav-link i {
+			font-size: 1.1rem;
+			width: 22px;
+			text-align: center;
+		}
+
+		.main {
+			flex-grow: 1;
+			background: #ffffff;
+			padding: 1.5rem;
+			margin-left: var(--sidebar-width);
+			transition: margin-left 0.3s ease;
+		}
+
+		.topbar {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1.5rem;
+			padding: 1rem 1.2rem;
+			background: rgba(255,255,255,0.9);
+			border-radius: 16px;
+			box-shadow: var(--shadow-lg);
+			border: 1px solid rgba(148, 163, 184, 0.15);
+			position: relative;
+			z-index: 20;
+		}
+
+		.topbar h2 {
+			font-weight: 700;
+			margin: 0;
+			background: var(--primary-gradient);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-clip: text;
+		}
+
+		.topbar-subtitle {
+			margin: 0.2rem 0 0;
+			color: var(--gray);
+			font-size: 0.86rem;
+		}
+
+		.topbar-actions {
+			display: flex;
+			gap: 0.8rem;
+			align-items: center;
+		}
+
+		.notification-badge {
+			position: relative;
+			width: 42px;
+			height: 42px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 12px;
+			background: white;
+			box-shadow: var(--shadow-md);
+			cursor: pointer;
+		}
+
+		.badge-count {
+			position: absolute;
+			top: -4px;
+			right: -4px;
+			background: var(--hospital-danger);
+			color: white;
+			border-radius: 50%;
+			width: 18px;
+			height: 18px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 0.65rem;
+			font-weight: 700;
+			border: 2px solid white;
+		}
+
+		.notification-dropdown,
+		.profile-dropdown-menu {
+			position: absolute;
+			right: 0;
+			top: 115%;
+			background: white;
+			min-width: 320px;
+			border-radius: 14px;
+			box-shadow: var(--shadow-xl);
+			border: 1px solid rgba(0,0,0,0.05);
+			display: none;
+			z-index: 2000;
+			overflow: hidden;
+		}
+
+		.notification-dropdown.show,
+		.profile-dropdown-menu.show { display: block; }
+
+		.notification-header {
+			padding: 0.9rem 1rem;
+			border-bottom: 1px solid #f1f5f9;
+			font-weight: 600;
+			font-size: 0.9rem;
+		}
+
+		.notification-item {
+			padding: 0.75rem 1rem;
+			border-bottom: 1px solid #f8fafc;
+		}
+
+		.notification-title { font-weight: 600; font-size: 0.83rem; color: var(--dark); }
+		.notification-text { color: var(--gray); font-size: 0.78rem; }
+		.notification-time { color: var(--gray); font-size: 0.72rem; }
+
+		.profile-dropdown {
+			position: relative;
+			display: inline-block;
+			z-index: 1300;
+		}
+
+		.profile-dropdown-toggle {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			cursor: pointer;
+			padding: 8px 16px 8px 8px;
+			border-radius: 12px;
+			transition: var(--transition);
+			background: white;
+			box-shadow: var(--shadow-md);
+			border: 1px solid rgba(0,0,0,0.03);
+		}
+
+		.profile-dropdown-details {
+			line-height: 1.08;
+		}
+
+		.profile-dropdown-details .small.fw-bold {
+			font-size: 0.92rem;
+		}
+
+		.profile-dropdown-details .x-small.text-muted {
+			font-size: 0.72rem;
+			margin-top: 0.12rem;
+		}
+
+		.profile-dropdown-toggle:hover {
+			background: var(--primary-light);
+			box-shadow: var(--shadow-lg);
+			transform: translateY(-1px);
+		}
+
+		.profile-dropdown-menu {
+			position: absolute;
+			right: 0;
+			top: 120%;
+			background: white;
+			min-width: 240px;
+			box-shadow: var(--shadow-xl);
+			border-radius: 15px;
+			padding: 0.8rem 0;
+			z-index: 3000;
+			display: none;
+			opacity: 0;
+			transform: translateY(10px) scale(0.95);
+			transition: opacity 0.2s, transform 0.2s;
+			overflow: hidden;
+		}
+
+		.profile-dropdown-menu.show {
+			display: block;
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+
+		.profile-dropdown-item {
+			padding: 0.7rem 1.2rem;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			color: var(--dark);
+			text-decoration: none;
+			transition: var(--transition);
+			font-weight: 500;
+			font-size: 0.9rem;
+		}
+
+		.profile-dropdown-item:hover {
+			background: #f8fafc;
+			padding-left: 1.5rem;
+		}
+
+		.profile-dropdown-divider {
+			height: 1px;
+			background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+			margin: 0.4rem 1.2rem;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+			gap: 1rem;
+			margin-bottom: 1.25rem;
+		}
+
+		.stat-card {
+			background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.98) 100%);
+			border-radius: 16px;
+			border: 1px solid rgba(148, 163, 184, 0.12);
+			box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);
+			padding: 1rem;
+		}
+
+		.stat-value {
+			font-size: 2rem;
+			font-weight: 700;
+			margin-bottom: 0.3rem;
+			background: var(--primary-gradient);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-clip: text;
+		}
+
+		.stat-label {
+			color: var(--gray);
+			font-size: 0.85rem;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+
+		.report-card {
+			background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.98) 100%);
+			border-radius: 18px;
+			box-shadow: 0 14px 30px rgba(15, 23, 42, 0.07);
+			border: 1px solid rgba(148, 163, 184, 0.12);
+			margin-bottom: 1.2rem;
+			overflow: hidden;
+		}
+
+		.report-card-header {
+			padding: 1rem 1.2rem;
+			border-bottom: 1px solid #f1f5f9;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			background: white;
+		}
+
+		.report-card-title {
+			margin: 0;
+			font-weight: 700;
+			color: var(--hospital-dark);
+			font-size: 1rem;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.table-wrap {
+			overflow-x: auto;
+			padding: 0.8rem 1rem 1rem;
+		}
+
+		.table {
+			margin-bottom: 0;
+			font-size: 0.87rem;
+		}
+
+		.table thead th {
+			border-bottom: 2px solid #e2e8f0;
+			font-size: 0.78rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var(--gray);
+			font-weight: 700;
+			white-space: nowrap;
+		}
+
+		.table tbody td {
+			vertical-align: middle;
+			color: #334155;
+		}
+
+		.summary-note {
+			color: var(--gray);
+			font-size: 0.85rem;
+			margin: 0;
+		}
+
+		.badge-status {
+			font-size: 0.72rem;
+			font-weight: 600;
+			border-radius: 999px;
+			padding: 0.35rem 0.6rem;
+			text-transform: capitalize;
+		}
+
+		.report-tabs {
+			background: white;
+			border-radius: 14px;
+			padding: 0.5rem;
+			box-shadow: var(--shadow-md);
+			border: 1px solid rgba(148, 163, 184, 0.15);
+			margin-bottom: 1rem;
+		}
+
+		.report-tabs .nav-link {
+			color: #334155;
+			font-weight: 600;
+			border-radius: 10px;
+			padding: 0.6rem 0.9rem;
+			border: none;
+		}
+
+		.report-tabs .nav-link.active {
+			background: var(--primary-gradient);
+			color: white;
+		}
+
+		.incoming-subtabs {
+			padding: 0.8rem 1rem 0;
+		}
+
+		.incoming-subtabs .nav-link,
+		.myref-subtabs .nav-link,
+		.discharged-subtabs .nav-link {
+			border-radius: 999px;
+			font-weight: 600;
+			color: #0f172a;
+			border: 1px solid rgba(148, 163, 184, 0.35);
+			background: #ffffff;
+		}
+
+		.incoming-subtabs .nav-link.active,
+		.myref-subtabs .nav-link.active,
+		.discharged-subtabs .nav-link.active {
+			background: var(--primary-gradient);
+			color: #fff;
+			border-color: transparent;
+		}
+
+		.myref-subtabs {
+			padding: 0.8rem 1rem 0;
+		}
+
+		.discharged-subtabs {
+			padding: 0.8rem 1rem 0;
+		}
+
+		/* Print layout base styles (aligned with hospital_my_referrals print format) */
+		#printArea {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 198mm;
+			min-height: 285mm;
+			padding: 0;
+			margin: 0;
+			background: #fff;
+			color: #000;
+			font-size: 12px;
+			line-height: 1.3;
+			font-family: Inter, Poppins, Arial, sans-serif;
+			box-sizing: border-box;
+			-webkit-print-color-adjust: exact;
+			print-color-adjust: exact;
+		}
+
+		#printArea .print-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; width: 100%; }
+		#printArea .print-header .logo { width: 160px; height: 160px; max-width: 160px; max-height: 160px; display: block; object-fit: contain; flex: 0 0 160px; }
+		#printArea .print-header .logo-left { margin-right: 8px; margin-left: 2px; width: 92px; height: 92px; flex: 0 0 92px; }
+		#printArea .print-header .logo-right { margin-left: 8px; margin-right: 2px; width: 160px; height: 160px; flex: 0 0 160px; }
+		#printArea .print-title { flex: 1; text-align: center; font-weight: 700; font-size: 18px; line-height: 1.15; }
+		#printArea .print-title .line-small { font-size: 13px; font-weight: 600; }
+		#printArea .print-title .line-large { font-size: 20px; font-weight: 800; margin-top: 4px; }
+		#printArea hr.print-hr { border: none; border-top: 2px solid #000; margin: 6px 0 8px; }
+
+		#printArea .pf-section { margin: 6px 0 8px; break-inside: auto; page-break-inside: auto; }
+		#printArea .pf-section-title {
+			padding: 0 2px 6px;
+			font-weight: 900;
+			text-transform: uppercase;
+			letter-spacing: .6px;
+			font-size: 13px;
+			border-bottom: 2px solid #111;
+		}
+		#printArea .pf-box { border: 1px solid #111; border-radius: 10px; padding: 8px; }
+		#printArea .pf-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 10px; }
+		#printArea .pf-field { border-bottom: 1px dashed #777; padding-bottom: 3px; min-height: 18px; }
+		#printArea .pf-field .pf-f-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; }
+		#printArea .pf-field .pf-f-value { font-size: 13px; white-space: pre-wrap; }
+
+		#printArea .print-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+		#printArea .print-table th, #printArea .print-table td { border: 1px solid #222; padding: 8px 10px; vertical-align: top; text-align: left; }
+		#printArea .print-table th { text-transform: uppercase; font-weight: 900; letter-spacing: .3px; background: #f4f4f4; }
+
+		@media print {
+			@page { size: A4 portrait; margin: 10mm; }
+			body * { visibility: hidden; }
+			#printArea, #printArea * { visibility: visible; }
+			#printArea { width: 100%; min-height: auto; }
+			.no-print, .btn, .sidebar, .topbar, .report-tabs { display: none !important; }
+			img { max-width: 100%; height: auto; }
+		}
+
+		.sidebar-toggle {
+			display: none;
+			position: fixed;
+			top: 1rem;
+			left: 1rem;
+			z-index: 1200;
+			background: var(--primary-gradient);
+			border: none;
+			color: white;
+			border-radius: 12px;
+			padding: 8px 12px;
+			box-shadow: var(--shadow-lg);
+		}
+
+		@media (max-width: 992px) {
+			.sidebar {
+				transform: translateX(-100%);
+				width: 260px;
+			}
+
+			.sidebar.show { transform: translateX(0); }
+
+			.main {
+				margin-left: 0;
+				padding: 1rem;
+			}
+
+			.sidebar-toggle { display: block; }
+		}
+
+		@media (max-width: 768px) {
+			.topbar {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 0.75rem;
+			}
+
+			.notification-dropdown,
+			.profile-dropdown-menu {
+				position: fixed;
+				top: 70px !important;
+				right: 0.8rem !important;
+				left: 0.8rem !important;
+				max-width: calc(100% - 1.6rem);
+			}
+		}
+	</style>
+</head>
+<body>
+
+<button class="sidebar-toggle" type="button">
+	<i class="bi bi-list"></i>
+</button>
+
+<div class="sidebar">
+	<div class="sidebar-header">
+		<div class="hospital-logo">
+			<i class="fas fa-hospital-alt"></i>
+		</div>
+		<div>
+			<h3>{{ hospital.name if hospital else "Hospital" }}</h3>
+		</div>
+	</div>
+
+	<ul class="nav-menu">
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_dashboard', hospital_id=hospital_id) }}" class="nav-link">
+				<i class="bi bi-speedometer2"></i>
+				<span>Dashboard</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_incoming', hospital_id=hospital_id) }}" class="nav-link">
+				<i class="bi bi-people"></i>
+				<span>Incoming Referrals</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_referral_form', hospital_id=hospital_id) }}" class="nav-link">
+				<i class="bi bi-file-earmark-plus"></i>
+				<span>Submit Referral</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_my_referrals', hospital_id=hospital_id) }}" class="nav-link">
+				<i class="fas fa-file-medical"></i>
+				<span>My Referrals</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_discharged_patients', hospital_id=hospital_id) }}" class="nav-link">
+				<i class="fas fa-user-check"></i>
+				<span>Discharged Patients</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_manage_beds', hospital_id=hospital_id) }}" class="nav-link">
+				<i class="fas fa-bed"></i>
+				<span>Bed Availability</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_settings', hospital_id=hospital_id) }}" class="nav-link">
+				<i class="bi bi-gear"></i>
+				<span>Settings</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a href="{{ url_for('hospital_report', hospital_id=hospital_id) }}" class="nav-link active">
+				<i class="bi bi-file-earmark-bar-graph"></i>
+				<span>Report</span>
+			</a>
+		</li>
+	</ul>
+</div>
+
+<div class="main">
+	<div class="topbar">
+		<div>
+			<h2>{{ hospital.name if hospital else "Hospital" }} Reports</h2>
+			<p class="topbar-subtitle">
+				<i class="bi bi-calendar-check me-1"></i>
+				Generated: {{ summary.generated_at.strftime('%B %d, %Y %I:%M %p') if summary and summary.generated_at else 'N/A' }}
+			</p>
+		</div>
+
+		<div class="topbar-actions">
+			<div class="profile-dropdown">
+				<div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+					{% set profile_initials = (((current_user.first_name if current_user and current_user.first_name else '')[:1]) ~ ((current_user.last_name if current_user and current_user.last_name else '')[:1]))|upper %}
+					{% set profile_avatar_src = current_user.profile_picture if current_user and current_user.profile_picture else ('https://ui-avatars.com/api/?name=' ~ (profile_initials if profile_initials else 'U') ~ '&background=0d6e6e&color=ffffff&size=120&rounded=true&bold=true') %}
+					<img src="{{ profile_avatar_src }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" style="width:56px;height:56px;object-fit:cover;flex-shrink:0;">
+					<div class="d-none d-md-block profile-dropdown-details">
+						<div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+						<div class="x-small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+					</div>
+					<i class="bi bi-chevron-down text-muted"></i>
+				</div>
+				<div class="profile-dropdown-menu" id="profileDropdown">
+					<div class="profile-dropdown-header px-3 pt-2">
+						<div class="fw-bold">{{ current_user.full_name if current_user else 'User' }}</div>
+						<div class="small text-muted">{{ current_user.email if current_user else "user@hospital.com" }}</div>
+					</div>
+					<div class="profile-dropdown-divider"></div>
+					<a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+						<i class="bi bi-box-arrow-left"></i> Sign Out
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="stats-grid">
+		<div class="stat-card">
+			<div class="stat-value">{{ summary.incoming_total if summary else 0 }}</div>
+			<div class="stat-label">Incoming Referrals (Report)</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-value">{{ summary.my_referrals_total if summary else 0 }}</div>
+			<div class="stat-label">My Referrals (Report)</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-value">{{ summary.discharged_total if summary else 0 }}</div>
+			<div class="stat-label">Discharged Patients (Report)</div>
+		</div>
+	</div>
+
+	<div class="report-tabs">
+		<ul class="nav nav-pills gap-2" id="reportTabs" role="tablist">
+			<li class="nav-item" role="presentation">
+				<button class="nav-link active" id="incoming-tab" data-bs-toggle="pill" data-bs-target="#incoming-pane" type="button" role="tab" aria-controls="incoming-pane" aria-selected="true">
+					Incoming Referrals Report
+				</button>
+			</li>
+			<li class="nav-item" role="presentation">
+				<button class="nav-link" id="myref-tab" data-bs-toggle="pill" data-bs-target="#myref-pane" type="button" role="tab" aria-controls="myref-pane" aria-selected="false">
+					My Referrals Report
+				</button>
+			</li>
+			<li class="nav-item" role="presentation">
+				<button class="nav-link" id="discharged-tab" data-bs-toggle="pill" data-bs-target="#discharged-pane" type="button" role="tab" aria-controls="discharged-pane" aria-selected="false">
+					Discharged Patients Report
+				</button>
+			</li>
+		</ul>
+	</div>
+
+	<div class="tab-content" id="reportTabsContent">
+		<div class="tab-pane fade show active" id="incoming-pane" role="tabpanel" aria-labelledby="incoming-tab" tabindex="0">
+
+	<div class="report-card">
+		<div class="incoming-subtabs">
+			<ul class="nav nav-pills gap-2" id="incomingReportSubtabs" role="tablist">
+				<li class="nav-item" role="presentation">
+					<button class="nav-link active" id="incoming-report-incoming-tab" data-bs-toggle="pill" data-bs-target="#incoming-report-incoming-pane" type="button" role="tab" aria-selected="true">
+						Incoming ({{ incoming_reports|length }})
+					</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="incoming-report-accepted-tab" data-bs-toggle="pill" data-bs-target="#incoming-report-accepted-pane" type="button" role="tab" aria-selected="false">
+						Accepted ({{ accepted_reports|length }})
+					</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="incoming-report-admitted-tab" data-bs-toggle="pill" data-bs-target="#incoming-report-admitted-pane" type="button" role="tab" aria-selected="false">
+						Admitted Patients ({{ admitted_reports|length }})
+					</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="incoming-report-all-tab" data-bs-toggle="pill" data-bs-target="#incoming-report-all-pane" type="button" role="tab" aria-selected="false">
+						Show All ({{ all_incoming_reports|length }})
+					</button>
+				</li>
+				<li class="nav-item ms-auto d-flex align-items-center" role="presentation">
+					<button class="btn btn-sm btn-primary print-report-btn" type="button">
+						<i class="bi bi-printer me-1"></i>Print Report
+					</button>
+				</li>
+			</ul>
+		</div>
+
+		<div class="tab-content">
+			<div class="tab-pane fade show active" id="incoming-report-incoming-pane" role="tabpanel" aria-labelledby="incoming-report-incoming-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr>
+								<th>Referral ID</th>
+								<th>Patient</th>
+								<th>Chief Complaint</th>
+								<th>Priority</th>
+								<th>Source (RHU/Hospital)</th>
+								<th>Assigned Date</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if incoming_reports %}
+								{% for row in incoming_reports %}
+								<tr>
+									<td>#{{ row.referral_id }}</td>
+									<td>{{ row.patient_name or 'N/A' }}</td>
+									<td>{{ row.chief_complaint or 'N/A' }}</td>
+									<td>{{ row.priority_level or 'N/A' }}</td>
+									<td>{{ row.source_name or 'N/A' }}</td>
+									<td>{{ row.assigned_at.strftime('%Y-%m-%d %I:%M %p') if row.assigned_at else 'N/A' }}</td>
+								</tr>
+								{% endfor %}
+							{% else %}
+								<tr><td colspan="6" class="text-center text-muted py-3">No incoming referral records.</td></tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="incoming-report-accepted-pane" role="tabpanel" aria-labelledby="incoming-report-accepted-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr>
+								<th>Referral ID</th>
+								<th>Patient</th>
+								<th>Chief Complaint</th>
+								<th>Priority</th>
+								<th>Source (RHU/Hospital)</th>
+								<th>Date Accepted</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if accepted_reports %}
+								{% for row in accepted_reports %}
+								<tr>
+									<td>#{{ row.referral_id }}</td>
+									<td>{{ row.patient_name or 'N/A' }}</td>
+									<td>{{ row.chief_complaint or 'N/A' }}</td>
+									<td>{{ row.priority_level or 'N/A' }}</td>
+									<td>{{ row.source_name or 'N/A' }}</td>
+									<td>{{ row.accepted_at.strftime('%Y-%m-%d %I:%M %p') if row.accepted_at else 'N/A' }}</td>
+								</tr>
+								{% endfor %}
+							{% else %}
+								<tr><td colspan="6" class="text-center text-muted py-3">No accepted referral records.</td></tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="incoming-report-admitted-pane" role="tabpanel" aria-labelledby="incoming-report-admitted-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr>
+								<th>Referral ID</th>
+								<th>Patient</th>
+								<th>Primary Diagnosis</th>
+								<th>Priority</th>
+								<th>Source (RHU/Hospital)</th>
+								<th>Date Admitted</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if admitted_reports %}
+								{% for row in admitted_reports %}
+								<tr>
+									<td>#{{ row.referral_id }}</td>
+									<td>{{ row.patient_name or 'N/A' }}</td>
+									<td>{{ row.primary_diagnosis or 'N/A' }}</td>
+									<td>{{ row.priority_level or 'N/A' }}</td>
+									<td>{{ row.source_name or 'N/A' }}</td>
+									<td>{{ row.admitted_at.strftime('%Y-%m-%d %I:%M %p') if row.admitted_at else 'N/A' }}</td>
+								</tr>
+								{% endfor %}
+							{% else %}
+								<tr><td colspan="6" class="text-center text-muted py-3">No admitted patient records.</td></tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="incoming-report-all-pane" role="tabpanel" aria-labelledby="incoming-report-all-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr>
+								<th>Referral ID</th>
+								<th>Patient</th>
+								<th>Chief Complaint</th>
+								<th>Priority</th>
+								<th>Status</th>
+								<th>Date</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if all_incoming_reports %}
+								{% for row in all_incoming_reports %}
+								<tr>
+									<td>#{{ row.referral_id }}</td>
+									<td>{{ row.patient_name or 'N/A' }}</td>
+									<td>{{ row.chief_complaint or 'N/A' }}</td>
+									<td>{{ row.priority_level or 'N/A' }}</td>
+									<td>
+										{% if row.discharged_at %}
+											<span class="badge text-bg-success">Discharged</span>
+										{% elif row.admitted_at %}
+											<span class="badge text-bg-primary">Admitted</span>
+										{% elif row.accepted_at %}
+											<span class="badge text-bg-info">Accepted</span>
+										{% elif row.rejected_at %}
+											<span class="badge text-bg-danger">Rejected</span>
+										{% else %}
+											<span class="badge text-bg-warning">Incoming</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if row.discharged_at %}
+											{{ row.discharged_at.strftime('%Y-%m-%d %I:%M %p') }}
+										{% elif row.admitted_at %}
+											{{ row.admitted_at.strftime('%Y-%m-%d %I:%M %p') }}
+										{% elif row.accepted_at %}
+											{{ row.accepted_at.strftime('%Y-%m-%d %I:%M %p') }}
+										{% elif row.rejected_at %}
+											{{ row.rejected_at.strftime('%Y-%m-%d %I:%M %p') }}
+										{% else %}
+											{{ row.assigned_at.strftime('%Y-%m-%d %I:%M %p') if row.assigned_at else 'N/A' }}
+										{% endif %}
+									</td>
+								</tr>
+								{% endfor %}
+							{% else %}
+								<tr><td colspan="6" class="text-center text-muted py-3">No referral records.</td></tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+		</div>
+
+		<div class="tab-pane fade" id="myref-pane" role="tabpanel" aria-labelledby="myref-tab" tabindex="0">
+
+	<div class="report-card">
+		<div class="myref-subtabs">
+			<ul class="nav nav-pills gap-2" id="myrefReportSubtabs" role="tablist">
+				<li class="nav-item" role="presentation">
+					<button class="nav-link active" id="myref-report-pending-tab" data-bs-toggle="pill" data-bs-target="#myref-report-pending-pane" type="button" role="tab" aria-selected="true">Pending</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="myref-report-assigned-tab" data-bs-toggle="pill" data-bs-target="#myref-report-assigned-pane" type="button" role="tab" aria-selected="false">Assigned</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="myref-report-successful-tab" data-bs-toggle="pill" data-bs-target="#myref-report-successful-pane" type="button" role="tab" aria-selected="false">Successful</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="myref-report-failed-tab" data-bs-toggle="pill" data-bs-target="#myref-report-failed-pane" type="button" role="tab" aria-selected="false">Failed</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="myref-report-returned-tab" data-bs-toggle="pill" data-bs-target="#myref-report-returned-pane" type="button" role="tab" aria-selected="false">Returned Hospital</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="myref-report-all-tab" data-bs-toggle="pill" data-bs-target="#myref-report-all-pane" type="button" role="tab" aria-selected="false">Show All</button>
+				</li>
+				<li class="nav-item ms-auto d-flex align-items-center" role="presentation">
+					<button class="btn btn-sm btn-primary print-report-btn" type="button">
+						<i class="bi bi-printer me-1"></i>Print Report
+					</button>
+				</li>
+			</ul>
+		</div>
+
+		{% macro render_myref_rows(items, status_filter='all') %}
+			{% set ns = namespace(found=false) %}
+			{% for row in items %}
+				{% set status_val = (row.status or 'pending')|lower %}
+				{% set include_row = (status_filter == 'all')
+					or (status_filter == 'pending' and status_val == 'pending')
+					or (status_filter == 'assigned' and status_val == 'assigned')
+					or (status_filter == 'successful' and status_val == 'successful')
+					or (status_filter == 'failed' and status_val in ['failed', 'cancelled'])
+					or (status_filter == 'returned' and status_val in ['returned', 'returned_hospital']) %}
+				{% if include_row %}
+					{% set ns.found = true %}
+					<tr>
+						<td>#{{ row.id }}</td>
+						<td>{{ row.patient_name or 'N/A' }}</td>
+						<td>{{ row.primary_diagnosis or 'N/A' }}</td>
+						<td>
+							{% set status_class = 'text-bg-secondary' %}
+							{% if status_val == 'successful' %}
+								{% set status_class = 'text-bg-success' %}
+							{% elif status_val in ['failed', 'cancelled'] %}
+								{% set status_class = 'text-bg-danger' %}
+							{% elif status_val == 'assigned' %}
+								{% set status_class = 'text-bg-primary' %}
+							{% elif status_val in ['returned', 'returned_hospital'] %}
+								{% set status_class = 'text-bg-dark' %}
+							{% elif status_val == 'pending' %}
+								{% set status_class = 'text-bg-warning' %}
+							{% endif %}
+							<span class="badge badge-status {{ status_class }}">{{ 'returned hospital' if status_val in ['returned', 'returned_hospital'] else status_val }}</span>
+						</td>
+						<td>{{ row.created_by_name or 'N/A' }}</td>
+						<td>{{ row.created_at.strftime('%Y-%m-%d %I:%M %p') if row.created_at else 'N/A' }}</td>
+					</tr>
+				{% endif %}
+			{% endfor %}
+			{% if not ns.found %}
+				<tr><td colspan="6" class="text-center text-muted py-3">No my referral records.</td></tr>
+			{% endif %}
+		{% endmacro %}
+
+		<div class="tab-content">
+			<div class="tab-pane fade show active" id="myref-report-pending-pane" role="tabpanel" aria-labelledby="myref-report-pending-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Status</th><th>Created By</th><th>Created Date</th></tr>
+						</thead>
+						<tbody>{{ render_myref_rows(my_referral_reports, 'pending') }}</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="myref-report-assigned-pane" role="tabpanel" aria-labelledby="myref-report-assigned-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Status</th><th>Created By</th><th>Created Date</th></tr>
+						</thead>
+						<tbody>{{ render_myref_rows(my_referral_reports, 'assigned') }}</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="myref-report-successful-pane" role="tabpanel" aria-labelledby="myref-report-successful-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Status</th><th>Created By</th><th>Created Date</th></tr>
+						</thead>
+						<tbody>{{ render_myref_rows(my_referral_reports, 'successful') }}</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="myref-report-failed-pane" role="tabpanel" aria-labelledby="myref-report-failed-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Status</th><th>Created By</th><th>Created Date</th></tr>
+						</thead>
+						<tbody>{{ render_myref_rows(my_referral_reports, 'failed') }}</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="myref-report-returned-pane" role="tabpanel" aria-labelledby="myref-report-returned-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Status</th><th>Created By</th><th>Created Date</th></tr>
+						</thead>
+						<tbody>{{ render_myref_rows(my_referral_reports, 'returned') }}</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="myref-report-all-pane" role="tabpanel" aria-labelledby="myref-report-all-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Status</th><th>Created By</th><th>Created Date</th></tr>
+						</thead>
+						<tbody>{{ render_myref_rows(my_referral_reports, 'all') }}</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+		</div>
+	</div>
+		</div>
+
+		<div class="tab-pane fade" id="discharged-pane" role="tabpanel" aria-labelledby="discharged-tab" tabindex="0">
+
+	<div class="report-card">
+		<div class="discharged-subtabs">
+			<ul class="nav nav-pills gap-2" id="dischargedReportSubtabs" role="tablist">
+				<li class="nav-item" role="presentation">
+					<button class="nav-link active" id="discharged-report-recent-tab" data-bs-toggle="pill" data-bs-target="#discharged-report-recent-pane" type="button" role="tab" aria-selected="true">
+						Recent Discharges ({{ recent_discharged_reports|length }})
+					</button>
+				</li>
+				<li class="nav-item" role="presentation">
+					<button class="nav-link" id="discharged-report-all-tab" data-bs-toggle="pill" data-bs-target="#discharged-report-all-pane" type="button" role="tab" aria-selected="false">
+						All Discharged ({{ all_discharged_reports|length }})
+					</button>
+				</li>
+				<li class="nav-item ms-auto d-flex align-items-center" role="presentation">
+					<button class="btn btn-sm btn-primary print-report-btn" type="button">
+						<i class="bi bi-printer me-1"></i>Print Report
+					</button>
+				</li>
+			</ul>
+		</div>
+
+		<div class="tab-content">
+			<div class="tab-pane fade show active" id="discharged-report-recent-pane" role="tabpanel" aria-labelledby="discharged-report-recent-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr>
+								<th>Referral ID</th>
+								<th>Patient</th>
+								<th>Primary Diagnosis</th>
+								<th>Discharge Method</th>
+								<th>Discharged Date</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if recent_discharged_reports %}
+								{% for row in recent_discharged_reports %}
+								<tr>
+									<td>#{{ row.referral_id }}</td>
+									<td>{{ row.patient_name or 'N/A' }}</td>
+									<td>{{ row.primary_diagnosis or 'N/A' }}</td>
+									<td>{{ row.discharge_method or 'N/A' }}</td>
+									<td>{{ row.discharged_at.strftime('%Y-%m-%d %I:%M %p') if row.discharged_at else 'N/A' }}</td>
+								</tr>
+								{% endfor %}
+							{% else %}
+								<tr><td colspan="5" class="text-center text-muted py-3">No recent discharged patient records.</td></tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="discharged-report-all-pane" role="tabpanel" aria-labelledby="discharged-report-all-tab" tabindex="0">
+				<div class="table-wrap">
+					<table class="table table-hover align-middle">
+						<thead>
+							<tr>
+								<th>Referral ID</th>
+								<th>Patient</th>
+								<th>Primary Diagnosis</th>
+								<th>Discharge Method</th>
+								<th>Discharged Date</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if all_discharged_reports %}
+								{% for row in all_discharged_reports %}
+								<tr>
+									<td>#{{ row.referral_id }}</td>
+									<td>{{ row.patient_name or 'N/A' }}</td>
+									<td>{{ row.primary_diagnosis or 'N/A' }}</td>
+									<td>{{ row.discharge_method or 'N/A' }}</td>
+									<td>{{ row.discharged_at.strftime('%Y-%m-%d %I:%M %p') if row.discharged_at else 'N/A' }}</td>
+								</tr>
+								{% endfor %}
+							{% else %}
+								<tr><td colspan="5" class="text-center text-muted py-3">No discharged patient records.</td></tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+		</div>
+	</div>
+</div>
+
+<script id="incomingReportsData" type="application/json">{{ incoming_reports|default([], true)|tojson|safe }}</script>
+<script id="acceptedReportsData" type="application/json">{{ accepted_reports|default([], true)|tojson|safe }}</script>
+<script id="admittedReportsData" type="application/json">{{ admitted_reports|default([], true)|tojson|safe }}</script>
+<script id="allIncomingReportsData" type="application/json">{{ all_incoming_reports|default([], true)|tojson|safe }}</script>
+<script id="myReferralReportsData" type="application/json">{{ my_referral_reports|default([], true)|tojson|safe }}</script>
+<script id="recentDischargedReportsData" type="application/json">{{ recent_discharged_reports|default([], true)|tojson|safe }}</script>
+<script id="allDischargedReportsData" type="application/json">{{ all_discharged_reports|default([], true)|tojson|safe }}</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+	function toggleNotificationDropdown(event) {
+		event.stopPropagation();
+		const dropdown = document.getElementById('notificationDropdown');
+		const profileDropdown = document.getElementById('profileDropdown');
+		if (profileDropdown) profileDropdown.classList.remove('show');
+		if (dropdown) dropdown.classList.toggle('show');
+	}
+
+	function toggleProfileDropdown(event) {
+		event.stopPropagation();
+		const dropdown = document.getElementById('profileDropdown');
+		const notificationDropdown = document.getElementById('notificationDropdown');
+		if (notificationDropdown) notificationDropdown.classList.remove('show');
+		if (dropdown) dropdown.classList.toggle('show');
+	}
+
+	document.addEventListener('click', function(event) {
+		const notificationDropdown = document.getElementById('notificationDropdown');
+		const profileDropdown = document.getElementById('profileDropdown');
+		const notificationToggle = document.querySelector('.notification-badge');
+		const profileToggle = document.querySelector('.profile-dropdown-toggle');
+
+		if (notificationDropdown && notificationToggle && !notificationToggle.contains(event.target) && !notificationDropdown.contains(event.target)) {
+			notificationDropdown.classList.remove('show');
+		}
+
+		if (profileDropdown && profileToggle && !profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+			profileDropdown.classList.remove('show');
+		}
+	});
+
+	const sidebarToggleBtn = document.querySelector('.sidebar-toggle');
+	if (sidebarToggleBtn) {
+		sidebarToggleBtn.addEventListener('click', function() {
+			const sidebar = document.querySelector('.sidebar');
+			if (sidebar) sidebar.classList.toggle('show');
+		});
+	}
+
+	const printButtons = document.querySelectorAll('.print-report-btn');
+	if (printButtons.length > 0) {
+		const handlePrintReport = function() {
+			let printArea = document.getElementById('printArea');
+			if (!printArea) {
+				printArea = document.createElement('div');
+				printArea.id = 'printArea';
+				printArea.style.display = 'none';
+				document.body.appendChild(printArea);
+			}
+
+			const esc = (value) => {
+				const s = (value ?? '').toString();
+				return s
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;')
+					.replace(/'/g, '&#39;');
+			};
+
+			const buildRows = (items, cols) => {
+				if (!Array.isArray(items) || items.length === 0) {
+					return `<tr><td colspan="${cols}" style="text-align:center;">No records available.</td></tr>`;
+				}
+				return items.join('');
+			};
+
+			const parseJsonScript = (id) => {
+				const el = document.getElementById(id);
+				if (!el) return [];
+				try {
+					return JSON.parse(el.textContent || '[]');
+				} catch (e) {
+					return [];
+				}
+			};
+
+			const incomingData = parseJsonScript('incomingReportsData');
+			const acceptedData = parseJsonScript('acceptedReportsData');
+			const admittedData = parseJsonScript('admittedReportsData');
+			const allIncomingData = parseJsonScript('allIncomingReportsData');
+			const myRefData = parseJsonScript('myReferralReportsData');
+			const recentDischargedData = parseJsonScript('recentDischargedReportsData');
+			const allDischargedData = parseJsonScript('allDischargedReportsData');
+
+			const incomingRows = incomingData.map((row) => `
+				<tr>
+					<td>#${esc(row.referral_id ?? '')}</td>
+					<td>${esc(row.patient_name ?? 'N/A')}</td>
+					<td>${esc(row.chief_complaint ?? 'N/A')}</td>
+					<td>${esc(row.priority_level ?? 'N/A')}</td>
+					<td>${esc(row.source_name ?? 'N/A')}</td>
+					<td>${esc(row.assigned_at ?? 'N/A')}</td>
+				</tr>
+			`);
+
+			const acceptedRows = acceptedData.map((row) => `
+				<tr>
+					<td>#${esc(row.referral_id ?? '')}</td>
+					<td>${esc(row.patient_name ?? 'N/A')}</td>
+					<td>${esc(row.chief_complaint ?? 'N/A')}</td>
+					<td>${esc(row.priority_level ?? 'N/A')}</td>
+					<td>${esc(row.source_name ?? 'N/A')}</td>
+					<td>${esc(row.accepted_at ?? 'N/A')}</td>
+				</tr>
+			`);
+
+			const admittedRows = admittedData.map((row) => `
+				<tr>
+					<td>#${esc(row.referral_id ?? '')}</td>
+					<td>${esc(row.patient_name ?? 'N/A')}</td>
+					<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+					<td>${esc(row.priority_level ?? 'N/A')}</td>
+					<td>${esc(row.source_name ?? 'N/A')}</td>
+					<td>${esc(row.admitted_at ?? 'N/A')}</td>
+				</tr>
+			`);
+
+			const allIncomingRows = allIncomingData.map((row) => {
+				let status = 'Incoming';
+				let dateValue = row.assigned_at ?? 'N/A';
+				if (row.discharged_at) {
+					status = 'Discharged';
+					dateValue = row.discharged_at;
+				} else if (row.admitted_at) {
+					status = 'Admitted';
+					dateValue = row.admitted_at;
+				} else if (row.accepted_at) {
+					status = 'Accepted';
+					dateValue = row.accepted_at;
+				} else if (row.rejected_at) {
+					status = 'Rejected';
+					dateValue = row.rejected_at;
+				}
+
+				return `
+					<tr>
+						<td>#${esc(row.referral_id ?? '')}</td>
+						<td>${esc(row.patient_name ?? 'N/A')}</td>
+						<td>${esc(row.chief_complaint ?? 'N/A')}</td>
+						<td>${esc(row.priority_level ?? 'N/A')}</td>
+						<td>${esc(status)}</td>
+						<td>${esc(dateValue)}</td>
+					</tr>
+				`;
+			});
+
+			const myReferralRows = myRefData.map((row) => `
+				<tr>
+					<td>#${esc(row.id ?? '')}</td>
+					<td>${esc(row.patient_name ?? 'N/A')}</td>
+					<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+					<td>${esc(row.status ?? 'N/A')}</td>
+					<td>${esc(row.created_by_name ?? 'N/A')}</td>
+					<td>${esc(row.created_at ?? 'N/A')}</td>
+				</tr>
+			`);
+
+			const recentDischargedRows = recentDischargedData.map((row) => `
+				<tr>
+					<td>#${esc(row.referral_id ?? '')}</td>
+					<td>${esc(row.patient_name ?? 'N/A')}</td>
+					<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+					<td>${esc(row.discharge_method ?? 'N/A')}</td>
+					<td>${esc(row.discharged_at ?? 'N/A')}</td>
+				</tr>
+			`);
+
+			const allDischargedRows = allDischargedData.map((row) => `
+				<tr>
+					<td>#${esc(row.referral_id ?? '')}</td>
+					<td>${esc(row.patient_name ?? 'N/A')}</td>
+					<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+					<td>${esc(row.discharge_method ?? 'N/A')}</td>
+					<td>${esc(row.discharged_at ?? 'N/A')}</td>
+				</tr>
+			`);
+
+			const activeTabBtn = document.querySelector('#reportTabs .nav-link.active');
+			const activeTabId = activeTabBtn ? activeTabBtn.id : 'incoming-tab';
+
+			let selectedSectionTitle = 'Incoming Referrals Report';
+			let selectedTableHeader = '<tr><th>Referral ID</th><th>Patient</th><th>Chief Complaint</th><th>Priority</th><th>Source (RHU/Hospital)</th><th>Assigned Date</th></tr>';
+			let selectedRows = buildRows(incomingRows, 6);
+
+			if (activeTabId === 'incoming-tab') {
+				const activeIncomingSubTabBtn = document.querySelector('#incomingReportSubtabs .nav-link.active');
+				const activeIncomingSubTabId = activeIncomingSubTabBtn ? activeIncomingSubTabBtn.id : 'incoming-report-incoming-tab';
+
+				if (activeIncomingSubTabId === 'incoming-report-accepted-tab') {
+					selectedSectionTitle = 'Incoming Referrals Report - Accepted';
+					selectedTableHeader = '<tr><th>Referral ID</th><th>Patient</th><th>Chief Complaint</th><th>Priority</th><th>Source (RHU/Hospital)</th><th>Date Accepted</th></tr>';
+					selectedRows = buildRows(acceptedRows, 6);
+				} else if (activeIncomingSubTabId === 'incoming-report-admitted-tab') {
+					selectedSectionTitle = 'Incoming Referrals Report - Admitted Patients';
+					selectedTableHeader = '<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Priority</th><th>Source (RHU/Hospital)</th><th>Date Admitted</th></tr>';
+					selectedRows = buildRows(admittedRows, 6);
+				} else if (activeIncomingSubTabId === 'incoming-report-all-tab') {
+					selectedSectionTitle = 'Incoming Referrals Report - Show All';
+					selectedTableHeader = '<tr><th>Referral ID</th><th>Patient</th><th>Chief Complaint</th><th>Priority</th><th>Status</th><th>Date</th></tr>';
+					selectedRows = buildRows(allIncomingRows, 6);
+				} else {
+					selectedSectionTitle = 'Incoming Referrals Report - Incoming';
+					selectedTableHeader = '<tr><th>Referral ID</th><th>Patient</th><th>Chief Complaint</th><th>Priority</th><th>Source (RHU/Hospital)</th><th>Assigned Date</th></tr>';
+					selectedRows = buildRows(incomingRows, 6);
+				}
+			}
+
+			if (activeTabId === 'myref-tab') {
+				const activeMyrefSubTabBtn = document.querySelector('#myrefReportSubtabs .nav-link.active');
+				const activeMyrefSubTabId = activeMyrefSubTabBtn ? activeMyrefSubTabBtn.id : 'myref-report-pending-tab';
+
+				const pendingRows = myRefData
+					.filter((row) => String(row.status || 'pending').toLowerCase() === 'pending')
+					.map((row) => `
+						<tr>
+							<td>#${esc(row.id ?? '')}</td>
+							<td>${esc(row.patient_name ?? 'N/A')}</td>
+							<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+							<td>${esc('pending')}</td>
+							<td>${esc(row.created_by_name ?? 'N/A')}</td>
+							<td>${esc(row.created_at ?? 'N/A')}</td>
+						</tr>
+					`);
+
+				const assignedRows = myRefData
+					.filter((row) => String(row.status || '').toLowerCase() === 'assigned')
+					.map((row) => `
+						<tr>
+							<td>#${esc(row.id ?? '')}</td>
+							<td>${esc(row.patient_name ?? 'N/A')}</td>
+							<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+							<td>${esc('assigned')}</td>
+							<td>${esc(row.created_by_name ?? 'N/A')}</td>
+							<td>${esc(row.created_at ?? 'N/A')}</td>
+						</tr>
+					`);
+
+				const successfulRows = myRefData
+					.filter((row) => String(row.status || '').toLowerCase() === 'successful')
+					.map((row) => `
+						<tr>
+							<td>#${esc(row.id ?? '')}</td>
+							<td>${esc(row.patient_name ?? 'N/A')}</td>
+							<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+							<td>${esc('successful')}</td>
+							<td>${esc(row.created_by_name ?? 'N/A')}</td>
+							<td>${esc(row.created_at ?? 'N/A')}</td>
+						</tr>
+					`);
+
+				const failedRows = myRefData
+					.filter((row) => {
+						const s = String(row.status || '').toLowerCase();
+						return s === 'failed' || s === 'cancelled';
+					})
+					.map((row) => `
+						<tr>
+							<td>#${esc(row.id ?? '')}</td>
+							<td>${esc(row.patient_name ?? 'N/A')}</td>
+							<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+							<td>${esc(String(row.status || '').toLowerCase() || 'failed')}</td>
+							<td>${esc(row.created_by_name ?? 'N/A')}</td>
+							<td>${esc(row.created_at ?? 'N/A')}</td>
+						</tr>
+					`);
+
+				const returnedRows = myRefData
+					.filter((row) => {
+						const s = String(row.status || '').toLowerCase();
+						return s === 'returned' || s === 'returned_hospital';
+					})
+					.map((row) => `
+						<tr>
+							<td>#${esc(row.id ?? '')}</td>
+							<td>${esc(row.patient_name ?? 'N/A')}</td>
+							<td>${esc(row.primary_diagnosis ?? 'N/A')}</td>
+							<td>${esc('returned hospital')}</td>
+							<td>${esc(row.created_by_name ?? 'N/A')}</td>
+							<td>${esc(row.created_at ?? 'N/A')}</td>
+						</tr>
+					`);
+
+				selectedTableHeader = '<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Status</th><th>Created By</th><th>Created Date</th></tr>';
+
+				if (activeMyrefSubTabId === 'myref-report-assigned-tab') {
+					selectedSectionTitle = 'My Referrals Report - Assigned';
+					selectedRows = buildRows(assignedRows, 6);
+				} else if (activeMyrefSubTabId === 'myref-report-successful-tab') {
+					selectedSectionTitle = 'My Referrals Report - Successful';
+					selectedRows = buildRows(successfulRows, 6);
+				} else if (activeMyrefSubTabId === 'myref-report-failed-tab') {
+					selectedSectionTitle = 'My Referrals Report - Failed';
+					selectedRows = buildRows(failedRows, 6);
+				} else if (activeMyrefSubTabId === 'myref-report-returned-tab') {
+					selectedSectionTitle = 'My Referrals Report - Returned Hospital';
+					selectedRows = buildRows(returnedRows, 6);
+				} else if (activeMyrefSubTabId === 'myref-report-all-tab') {
+					selectedSectionTitle = 'My Referrals Report - Show All';
+					selectedRows = buildRows(myReferralRows, 6);
+				} else {
+					selectedSectionTitle = 'My Referrals Report - Pending';
+					selectedRows = buildRows(pendingRows, 6);
+				}
+			} else if (activeTabId === 'discharged-tab') {
+				const activeDischargedSubTabBtn = document.querySelector('#dischargedReportSubtabs .nav-link.active');
+				const activeDischargedSubTabId = activeDischargedSubTabBtn ? activeDischargedSubTabBtn.id : 'discharged-report-recent-tab';
+
+				selectedTableHeader = '<tr><th>Referral ID</th><th>Patient</th><th>Primary Diagnosis</th><th>Discharge Method</th><th>Discharged Date</th></tr>';
+
+				if (activeDischargedSubTabId === 'discharged-report-all-tab') {
+					selectedSectionTitle = 'Discharged Patients Report - All Discharged';
+					selectedRows = buildRows(allDischargedRows, 5);
+				} else {
+					selectedSectionTitle = 'Discharged Patients Report - Recent Discharges';
+					selectedRows = buildRows(recentDischargedRows, 5);
+				}
+			}
+
+			let html = `
+				<div class="print-header">
+					<img class="logo logo-left" src="/static/uploads/laguna_seal.png" alt="LGU Seal" />
+					<div class="print-title">
+						<div class="line-small">Republic of the Philippines</div>
+						<div class="line-small">Provincial Government of Laguna</div>
+						<div class="line-small"><strong>PROVINCIAL HEALTH OFFICE</strong></div>
+						<div class="line-large">HOSPITAL REPORT</div>
+						<div class="line-small">${esc(`{{ hospital.name if hospital else 'Hospital Portal' }}`)}</div>
+						<div class="line-small">Section: ${esc(selectedSectionTitle)}</div>
+						<div class="line-small">Generated: ${esc(`{{ summary.generated_at.strftime('%B %d, %Y %I:%M %p') if summary and summary.generated_at else 'N/A' }}`)}</div>
+					</div>
+					<img class="logo logo-right" src="/static/uploads/phologo.png" alt="PHO Logo" />
+				</div>
+				<hr class="print-hr" />
+
+				<div class="pf-section">
+					<div class="pf-section-title">Report Summary</div>
+					<div class="pf-box">
+						<div class="pf-grid-3">
+							<div class="pf-field"><div class="pf-f-label">Incoming Referrals</div><div class="pf-f-value">{{ summary.incoming_total if summary else 0 }}</div></div>
+							<div class="pf-field"><div class="pf-f-label">My Referrals</div><div class="pf-f-value">{{ summary.my_referrals_total if summary else 0 }}</div></div>
+							<div class="pf-field"><div class="pf-f-label">Discharged Patients</div><div class="pf-f-value">{{ summary.discharged_total if summary else 0 }}</div></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="pf-section">
+					<div class="pf-section-title">${esc(selectedSectionTitle)}</div>
+					<div class="pf-box">
+						<table class="print-table">
+							<thead>
+								${selectedTableHeader}
+							</thead>
+							<tbody>
+								${selectedRows}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			`;
+
+			printArea.innerHTML = html;
+			printArea.style.display = 'block';
+
+			const cleanupPrint = () => {
+				printArea.style.display = 'none';
+			};
+
+			const imgs = printArea.querySelectorAll('img');
+			if (imgs.length === 0) {
+				window.print();
+				setTimeout(cleanupPrint, 500);
+			} else {
+				let remaining = imgs.length;
+				const done = () => {
+					remaining -= 1;
+					if (remaining <= 0) {
+						window.print();
+						setTimeout(cleanupPrint, 500);
+					}
+				};
+				imgs.forEach((img) => {
+					if (img.complete) {
+						done();
+					} else {
+						img.addEventListener('load', done, { once: true });
+						img.addEventListener('error', done, { once: true });
+					}
+				});
+				setTimeout(() => {
+					if (remaining > 0) {
+						window.print();
+						setTimeout(cleanupPrint, 500);
+					}
+				}, 2500);
+			}
+		};
+
+		printButtons.forEach((btn) => {
+			btn.addEventListener('click', handlePrintReport);
+		});
+	}
+
+	document.addEventListener('click', function(event) {
+		const sidebar = document.querySelector('.sidebar');
+		const toggleBtn = document.querySelector('.sidebar-toggle');
+
+		if (!sidebar || !toggleBtn) return;
+
+		if (window.innerWidth < 992 &&
+				!sidebar.contains(event.target) &&
+				!toggleBtn.contains(event.target) &&
+				sidebar.classList.contains('show')) {
+			sidebar.classList.remove('show');
+		}
+	});
+</script>
+
+</body>
+</html>

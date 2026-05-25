@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RHU Submit Referral - {{ rhu.name if rhu else "RHU" }}</title>
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #4a6fa5;
+      --primary-light: #e8f2ff;
+      --primary-gradient: linear-gradient(135deg, #4a6fa5 0%, #6e8cc0 100%);
+      --secondary: #6e84a3;
+      --success: #00d97e;
+      --info: #39afd1;
+      --warning: #f6c343;
+      --danger: #e63757;
+      --purple: #9c6bde;
+      --light: #f9fbfd;
+      --dark: #12263f;
+      --gray: #6e84a3;
+      --sidebar-width: 280px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+      
+      --rhu-primary: #4a6fa5;
+      --rhu-secondary: #3a5a8c;
+      --rhu-accent: #6e8cc0;
+      --rhu-light: #e8f2ff;
+      --rhu-dark: #1a365d;
+      --rhu-danger: #e63757;
+      --rhu-warning: #f6c343;
+      --rhu-success: #00d97e;
+      --rhu-info: #39afd1;
+      --rhu-purple: #9c6bde;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      color: #334155;
+      overflow-x: hidden;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Enhanced Sidebar - SAME AS DASHBOARD */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--rhu-dark) 0%, var(--rhu-primary) 100%);
+      color: white;
+      padding: 2rem 0;
+      box-shadow: var(--shadow-xl);
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header .rhu-logo {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--rhu-primary);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-header h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin: 0.2rem 1rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      transition: var(--transition);
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: white;
+      transform: translateX(-10px);
+      transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding-left: 1.2rem;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+      transform: translateX(0);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex-grow: 1;
+      background: linear-gradient(135deg, #f5f7fb 0%, #eef2f7 100%);
+      padding: 2rem;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    /* Enhanced Topbar - SAME AS DASHBOARD */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .topbar h2 {
+      font-weight: 700;
+      color: var(--rhu-dark);
+      margin: 0;
+      font-size: 1.6rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar-subtitle {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Enhanced Notification Badge - SAME AS DASHBOARD */
+    .notification-badge {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      transition: var(--transition);
+      cursor: pointer;
+      background: white;
+      box-shadow: var(--shadow-md);
+      z-index: 1001;
+    }
+
+    .notification-badge:hover {
+      background: var(--rhu-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: linear-gradient(135deg, var(--rhu-danger) 0%, #ff6b6b 100%);
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border: 3px solid white;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Enhanced Notification Dropdown - SAME AS DASHBOARD */
+    .notification-dropdown {
+      position: absolute;
+      right: 0;
+      top: 110%;
+      background: white;
+      min-width: 350px;
+      max-width: 380px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0;
+      z-index: 1002;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      max-height: 400px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .notification-dropdown.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .notification-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-weight: 600;
+      color: var(--dark);
+      background: linear-gradient(to right, #f8fafc, white);
+      font-size: 0.95rem;
+    }
+
+    .notification-item {
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid #f8fafc;
+      transition: var(--transition);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .notification-item:hover {
+      background: #f8fafc;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: white;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-title {
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .notification-text {
+      color: var(--gray);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .notification-time {
+      color: var(--gray);
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Enhanced Profile Dropdown - SAME AS DASHBOARD */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 14px 6px 10px;
+      border-radius: 12px;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .profile-dropdown-toggle:hover {
+      background: var(--rhu-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background: white;
+      min-width: 240px;
+      box-shadow: var(--shadow-xl);
+      border-radius: 15px;
+      padding: 0.8rem 0;
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .profile-dropdown-menu.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .profile-dropdown-item {
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .profile-dropdown-item:hover {
+      background: #f8fafc;
+      padding-left: 1.5rem;
+    }
+
+    .profile-dropdown-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #f1f5f9, transparent);
+      margin: 0.4rem 1.2rem;
+    }
+
+    /* FORM STYLES */
+    .form-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: var(--transition);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    .form-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .section-title {
+      color: var(--rhu-primary);
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid var(--rhu-light);
+      font-size: 1.1rem;
+    }
+
+    .section-title i {
+      color: var(--rhu-accent);
+      margin-right: 10px;
+    }
+
+    .form-label {
+      font-weight: 500;
+      color: var(--rhu-dark);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .required-field::after {
+      content: " *";
+      color: var(--rhu-danger);
+    }
+
+    .form-control, .form-select {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--rhu-primary);
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+    }
+
+    /* Tab Navigation */
+    .tab-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 0;
+      overflow: hidden;
+      margin-top: 1.5rem;
+    }
+
+    .tab-navigation {
+      display: flex;
+      background: linear-gradient(to right, var(--rhu-light), white);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0;
+      overflow-x: auto;
+    }
+
+    .tab-button {
+      padding: 1rem 1.5rem;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 500;
+      color: var(--gray);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .tab-button:hover {
+      color: var(--rhu-primary);
+      background: rgba(74, 111, 165, 0.05);
+    }
+
+    .tab-button.active {
+      color: var(--rhu-primary);
+      border-bottom: 3px solid var(--rhu-primary);
+      background: rgba(74, 111, 165, 0.08);
+    }
+
+    .tab-button .badge {
+      background: var(--rhu-light);
+      color: var(--rhu-primary);
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 1.5rem;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Progress Bar */
+    .form-progress {
+      height: 6px;
+      background-color: #e2e8f0;
+      border-radius: 3px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .form-progress-bar {
+      height: 100%;
+      background: var(--primary-gradient);
+      transition: width 0.3s ease;
+      border-radius: 3px;
+    }
+
+    /* Checkbox Groups */
+    .checkbox-group {
+      background: var(--rhu-light);
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(74, 111, 165, 0.1);
+    }
+
+    .form-check-label {
+      color: var(--dark);
+      font-weight: 500;
+    }
+
+    .form-check-input:checked {
+      background-color: var(--rhu-primary);
+      border-color: var(--rhu-primary);
+    }
+
+    /* Priority Cards */
+    .priority-option {
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.2rem;
+      cursor: pointer;
+      transition: var(--transition);
+      height: 100%;
+    }
+
+    .priority-option:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .priority-option.selected {
+      border-color: var(--rhu-primary);
+      background: linear-gradient(to right, rgba(74, 111, 165, 0.05), rgba(74, 111, 165, 0.01));
+    }
+
+    .priority-good {
+      border-left: 4px solid var(--rhu-success);
+    }
+
+    .priority-serious {
+      border-left: 4px solid var(--rhu-warning);
+    }
+
+    .priority-critical {
+      border-left: 4px solid var(--rhu-danger);
+    }
+
+    .priority-icon {
+      font-size: 1.5rem;
+      margin-right: 10px;
+    }
+
+    /* File Upload */
+    .file-upload {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .file-upload-input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-upload-label {
+      display: block;
+      padding: 2rem;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      background: white;
+    }
+
+    .file-upload-label:hover {
+      border-color: var(--rhu-primary);
+      background: var(--rhu-light);
+    }
+
+    .file-upload-label i {
+      font-size: 2.5rem;
+      color: var(--rhu-primary);
+      margin-bottom: 1rem;
+    }
+
+    .file-upload-preview {
+      margin-top: 1rem;
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 10px;
+      padding: 0.7rem 1.5rem;
+      font-weight: 500;
+      transition: var(--transition);
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      box-shadow: 0 4px 12px rgba(74, 111, 165, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(74, 111, 165, 0.3);
+    }
+
+    .btn-outline-primary {
+      border: 2px solid var(--rhu-primary);
+      color: var(--rhu-primary);
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--rhu-primary);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* Tab Navigation Buttons */
+    .tab-navigation-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Confirmation Modal */
+    .confirmation-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .confirmation-modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .confirmation-content {
+      background-color: white;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-20px);
+      transition: transform 0.3s;
+    }
+
+    .confirmation-modal.show .confirmation-content {
+      transform: translateY(0);
+    }
+
+    .confirmation-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to right, var(--rhu-light), white);
+    }
+
+    .confirmation-body {
+      padding: 1.5rem;
+    }
+
+    .confirmation-footer {
+      padding: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .confirmation-section {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .confirmation-section:last-child {
+      border-bottom: none;
+    }
+
+    .confirmation-field {
+      display: flex;
+      margin-bottom: 0.8rem;
+    }
+
+    .confirmation-label {
+      font-weight: 600;
+      min-width: 180px;
+      color: var(--rhu-dark);
+      font-size: 0.9rem;
+    }
+
+    .confirmation-value {
+      flex: 1;
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    /* Success Modal */
+    .success-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(6px);
+      z-index: 2050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      padding: 1rem;
+    }
+
+    .success-modal-backdrop.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .success-modal-shell {
+      width: min(100%, 460px);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(15, 23, 42, 0.25);
+      transform: translateY(18px) scale(0.98);
+      transition: transform 0.25s ease;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .success-modal-backdrop.show .success-modal-shell {
+      transform: translateY(0) scale(1);
+    }
+
+    .success-modal-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 2.2rem 1.8rem 1.8rem;
+      background: linear-gradient(135deg, #00d97e 0%, #38d39f 100%);
+      text-align: center;
+    }
+
+    .success-modal-hero::before,
+    .success-modal-hero::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.10);
+      pointer-events: none;
+    }
+
+    .success-modal-hero::before {
+      width: 180px;
+      height: 180px;
+      top: -90px;
+      right: -70px;
+    }
+
+    .success-modal-hero::after {
+      width: 140px;
+      height: 140px;
+      bottom: -70px;
+      left: -60px;
+    }
+
+    .success-icon-wrap {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+      animation: popIn 0.55s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+    }
+
+    .success-icon-wrap i {
+      font-size: 2.4rem;
+      color: #00d97e;
+      animation: scaleCheck 0.55s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.12s both;
+      transform: scale(0);
+    }
+
+    .success-modal-title {
+      margin: 0;
+      color: white;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .success-modal-text {
+      margin: 0.45rem 0 0;
+      color: rgba(255,255,255,0.95);
+      font-size: 0.95rem;
+    }
+
+    .success-modal-body {
+      padding: 1.7rem;
+    }
+
+    .success-summary {
+      border-radius: 18px;
+      background: white;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+      padding: 1.1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .success-summary-label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gray);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .success-summary-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .success-summary small {
+      color: var(--gray);
+    }
+
+    .success-modal-footer {
+      padding: 1.1rem 1.2rem 1.3rem;
+      border-top: 1px solid rgba(226, 232, 240, 0.95);
+      background: white;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.55);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleCheck {
+      0% {
+        transform: scale(0) rotate(-20deg);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUpSoft {
+      from {
+        transform: translateY(12px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Mobile Sidebar Toggle */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 1100;
+      background: var(--primary-gradient);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .sidebar-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      
+      .main {
+        margin-left: 0;
+        padding: 1.5rem;
+      }
+      
+      .sidebar-toggle {
+        display: block;
+      }
+      
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      
+      .tab-navigation {
+        flex-wrap: wrap;
+      }
+      
+      .tab-button {
+        flex: 1;
+        min-width: 120px;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .main {
+        padding: 1rem;
+      }
+      
+      .tab-navigation {
+        flex-direction: column;
+      }
+      
+      .tab-button {
+        width: 100%;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      
+      .tab-button.active {
+        border-bottom: 3px solid var(--rhu-primary);
+      }
+      
+      .confirmation-field {
+        flex-direction: column;
+      }
+      
+      .confirmation-label {
+        min-width: auto;
+        margin-bottom: 0.25rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .form-card {
+        padding: 1rem;
+      }
+      
+      .tab-content {
+        padding: 1rem;
+      }
+      
+      .btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    /* Enhanced Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.2);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    /* Validation Styles */
+    .is-invalid {
+      border-color: var(--rhu-danger) !important;
+    }
+
+    .invalid-feedback {
+      color: var(--rhu-danger);
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Loading Animation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="sidebar-toggle" type="button">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Enhanced Sidebar - SAME AS DASHBOARD -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="rhu-logo">
+      <i class="fas fa-clinic-medical"></i>
+    </div>
+    <div>
+      <h3>RHU Portal</h3>
+      <span>{{ rhu.name if rhu else "RHU Management System" }}</span>
+    </div>
+  </div>
+  
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_dashboard', rhu_id=rhu_id) }}" class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('referral_form') }}" class="nav-link active">
+        <i class="bi bi-file-earmark-plus"></i>
+        <span>Submit Referral</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_my_referrals') }}" class="nav-link">
+        <i class="fas fa-file-medical"></i>
+        <span>My Referrals</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_discharged_patients') }}" class="nav-link">
+        <i class="fas fa-user-check"></i>
+        <span>Discharged Patients</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_settings') }}" class="nav-link">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ url_for('rhu_report') }}" class="nav-link">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Report</span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Enhanced Topbar - SAME AS DASHBOARD -->
+  <div class="topbar">
+    <div>
+      <h2>Patient Referral Form</h2>
+      <p class="topbar-subtitle">
+        <i class="bi bi-file-earmark-medical me-1"></i>
+        Complete all required information to submit a new referral
+      </p>
+    </div>
+    
+    <div class="topbar-actions">
+      <!-- Enhanced Profile Dropdown - SAME AS DASHBOARD -->
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-toggle" onclick="toggleProfileDropdown(event)">
+          <img src="{{ current_user.profile_picture if current_user and current_user.profile_picture else 'https://ui-avatars.com/api/?name=' ~ (current_user.first_name if current_user and current_user.first_name else 'User') ~ '+' ~ (current_user.last_name if current_user and current_user.last_name else '') ~ '&background=4a6fa5&color=ffffff&bold=true' }}" alt="Profile Picture" class="rounded-circle bg-primary bg-gradient" style="width: 56px; height: 56px; object-fit: cover; background: var(--primary-gradient) !important;">
+          <div class="d-none d-md-block">
+            <div class="small fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="x-small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <i class="bi bi-chevron-down text-muted"></i>
+        </div>
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="profile-dropdown-header px-3 pt-2">
+            <div class="fw-bold">{{ current_user.full_name if current_user else "User" }}</div>
+            <div class="small text-muted">{{ current_user.email if current_user else "user@rhu.com" }}</div>
+          </div>
+          <div class="profile-dropdown-divider"></div>
+          <a href="{{ url_for('logout') }}" class="profile-dropdown-item text-danger">
+            <i class="bi bi-box-arrow-left"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="form-progress">
+    <div class="form-progress-bar" id="formProgress"></div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-container">
+    <div class="tab-navigation">
+      <button class="tab-button active" data-tab="tab1">
+        <i class="bi bi-person-fill"></i>
+        <span>Patient Info</span>
+        <span class="badge" id="tab1Badge">1</span>
+      </button>
+      <button class="tab-button" data-tab="tab2">
+        <i class="bi bi-clipboard2-pulse"></i>
+        <span>Medical History</span>
+        <span class="badge" id="tab2Badge">2</span>
+      </button>
+      <button class="tab-button" data-tab="tab3">
+        <i class="bi bi-file-medical"></i>
+        <span>Diagnosis</span>
+        <span class="badge" id="tab3Badge">3</span>
+      </button>
+      <button class="tab-button" data-tab="tab4">
+        <i class="bi bi-heart-pulse"></i>
+        <span>Health Details</span>
+        <span class="badge" id="tab4Badge">4</span>
+      </button>
+      <button class="tab-button" data-tab="tab5">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Assessment</span>
+        <span class="badge" id="tab5Badge">5</span>
+      </button>
+      <button class="tab-button" data-tab="tab6">
+        <i class="bi bi-paperclip"></i>
+        <span>Attachments</span>
+        <span class="badge" id="tab6Badge">6</span>
+      </button>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" id="referralForm">
+      <!-- Tab 1: Patient Information -->
+      <div class="tab-content active" id="tab1">
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-person-lines-fill me-2"></i>Patient Information</h5>
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label for="surname" class="form-label required-field">Surname</label>
+              <input name="surname" class="form-control" id="surname" required onkeypress="return allowLettersOnly(event)">
+              <div class="invalid-feedback">Please enter a valid surname.</div>
+            </div>
+            <div class="col-md-3">
+              <label for="first_name" class="form-label required-field">First Name</label>
+              <input name="first_name" class="form-control" id="first_name" required onkeypress="return allowLettersOnly(event)">
+              <div class="invalid-feedback">Please enter a valid first name.</div>
+            </div>
+            <div class="col-md-3">
+              <label for="middle_name" class="form-label">Middle Name</label>
+              <input name="middle_name" class="form-control" id="middle_name" onkeypress="return allowLettersOnly(event)">
+            </div>
+            <div class="col-md-3">
+              <label for="suffix_name" class="form-label">Suffix</label>
+              <select name="suffix_name" class="form-select" id="suffix_name">
+                <option value="">Select Suffix</option>
+                <option value="Jr.">Jr.</option>
+                <option value="Sr.">Sr.</option>
+                <option value="II">II</option>
+                <option value="III">III</option>
+                <option value="IV">IV</option>
+                <option value="V">V</option>
+                <option value="Other">Other</option>
+              </select>
+              <div id="suffix_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="suffix_other_text" class="form-control" placeholder="Please specify suffix">
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label for="gender" class="form-label required-field">Gender</label>
+              <select name="gender" class="form-select" id="gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <div class="invalid-feedback">Please select a gender.</div>
+              <div id="gender_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="gender_other_text" class="form-control" placeholder="Please specify gender">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label for="birthdate" class="form-label required-field">Birthdate</label>
+              <input name="birthdate" type="date" class="form-control" id="birthdate" required>
+              <div class="invalid-feedback">Please enter a birthdate.</div>
+            </div>
+            <div class="col-md-3">
+              <label for="civil_status" class="form-label required-field">Civil Status</label>
+              <select name="civil_status" class="form-select" id="civil_status" required>
+                <option value="">Select Civil Status</option>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Widowed">Widowed</option>
+                <option value="Separated">Separated</option>
+                <option value="Divorced">Divorced</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="invalid-feedback">Please select a civil status.</div>
+              <div id="civil_status_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="civil_status_other_text" class="form-control" placeholder="Please specify civil status">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label for="education" class="form-label required-field">Education</label>
+              <select name="education" class="form-select" id="education" required>
+                <option value="">Select Education</option>
+                <option value="No Formal Education">No Formal Education</option>
+                <option value="Elementary">Elementary</option>
+                <option value="High School">High School</option>
+                <option value="Vocational">Vocational</option>
+                <option value="College">College</option>
+                <option value="Postgraduate">Postgraduate</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="invalid-feedback">Please select an education level.</div>
+              <div id="education_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="education_other_text" class="form-control" placeholder="Please specify education">
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="occupation" class="form-label required-field">Occupation</label>
+              <input name="occupation" class="form-control" id="occupation" onkeypress="return allowLettersOnly(event)" required>
+              <div class="invalid-feedback">Please enter an occupation.</div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="province" class="form-label">Province</label>
+              <input name="province" class="form-control" id="province" value="Laguna" readonly>
+            </div>
+            <div class="col-md-4">
+              <label for="municipality" class="form-label required-field">Municipality/City</label>
+              <select name="municipality" class="form-select" id="municipality" required>
+                <option value="">Select Municipality/City</option>
+                <option value="Alaminos">Alaminos</option>
+                <option value="Bay">Bay</option>
+                <option value="Biñan">Biñan</option>
+                <option value="Cabuyao">Cabuyao</option>
+                <option value="Calamba">Calamba</option>
+                <option value="Calauan">Calauan</option>
+                <option value="Cavinti">Cavinti</option>
+                <option value="Famy">Famy</option>
+                <option value="Kalayaan">Kalayaan</option>
+                <option value="Liliw">Liliw</option>
+                <option value="Los Baños">Los Baños</option>
+                <option value="Luisiana">Luisiana</option>
+                <option value="Lumban">Lumban</option>
+                <option value="Mabitac">Mabitac</option>
+                <option value="Magdalena">Magdalena</option>
+                <option value="Majayjay">Majayjay</option>
+                <option value="Nagcarlan">Nagcarlan</option>
+                <option value="Paete">Paete</option>
+                <option value="Pagsanjan">Pagsanjan</option>
+                <option value="Pakil">Pakil</option>
+                <option value="Pangil">Pangil</option>
+                <option value="Pila">Pila</option>
+                <option value="Rizal">Rizal</option>
+                <option value="San Pablo">San Pablo</option>
+                <option value="San Pedro">San Pedro</option>
+                <option value="Santa Cruz">Santa Cruz</option>
+                <option value="Santa Maria">Santa Maria</option>
+                <option value="Santa Rosa">Santa Rosa</option>
+                <option value="Siniloan">Siniloan</option>
+                <option value="Victoria">Victoria</option>
+              </select>
+              <div class="invalid-feedback">Please select a municipality/city.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="barangay" class="form-label required-field">Barangay</label>
+              <select name="barangay" class="form-select" id="barangay" required>
+                <option value="">Select Barangay</option>
+                <!-- Barangay options will be populated by JavaScript -->
+              </select>
+              <div class="invalid-feedback">Please select a barangay.</div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label for="street_address" class="form-label required-field">Street Address</label>
+              <input name="street_address" class="form-control" id="street_address" placeholder="House No., Street Name" required>
+              <div class="invalid-feedback">Please enter a street address.</div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="patient_contact" class="form-label required-field">Patient Contact No.</label>
+              <div class="input-group">
+                <span class="input-group-text">+63</span>
+                <input name="patient_contact" class="form-control" id="patient_contact" placeholder="9123456789" maxlength="10" onkeypress="return allowNumbersOnly(event)" required>
+              </div>
+              <div class="invalid-feedback">Please enter a valid 10-digit contact number.</div>
+              <div class="form-text">10-digit number only (without +63)</div>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label required-field">Special Categories</label>
+              <div class="checkbox-group">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="special_categories" value="PWD" id="pwd">
+                  <label class="form-check-label" for="pwd">PWD</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="special_categories" value="OSCA" id="osca">
+                  <label class="form-check-label" for="osca">OSCA</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="special_categories" value="INDIGENT" id="indigent">
+                  <label class="form-check-label" for="indigent">INDIGENT</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="special_categories" value="SOLO" id="solo">
+                  <label class="form-check-label" for="solo">SOLO</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="special_categories" value="Other" id="other_category">
+                  <label class="form-check-label" for="other_category">Other</label>
+                </div>
+              </div>
+              <div class="invalid-feedback">Please select at least one special category.</div>
+              <div id="category_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="category_other_text" class="form-control" placeholder="Please specify category">
+              </div>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="source_info_name" class="form-label required-field">Source of Info Name</label>
+              <input name="source_info_name" class="form-control" id="source_info_name" onkeypress="return allowLettersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a source of information name.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="relationship" class="form-label required-field">Relationship</label>
+              <input name="relationship" class="form-control" id="relationship" onkeypress="return allowLettersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a relationship.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-navigation-buttons">
+          <button type="button" class="btn btn-outline-secondary" disabled>Previous</button>
+          <button type="button" class="btn btn-primary" onclick="validateAndSwitchTab('tab1', 'tab2')">Next</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Medical History -->
+      <div class="tab-content" id="tab2">
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-clipboard2-pulse me-2"></i>History of Present Illness</h5>
+          
+          <!-- CHIEF COMPLAINT TEXTBOX -->
+          <div class="mb-3">
+            <label for="chief_complaint" class="form-label required-field">Chief Complaint</label>
+            <textarea name="chief_complaint" class="form-control chief-complaint-textbox" id="chief_complaint" rows="3" placeholder="Please describe the main reason for the visit..." required></textarea>
+            <div class="invalid-feedback">
+              Please describe the chief complaint.
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="history_illness" class="form-label required-field">Detailed History of Illness</label>
+            <textarea name="history_illness" class="form-control" id="history_illness" rows="5" required placeholder="Include onset, progression, associated symptoms, treatments tried, etc."></textarea>
+            <div class="invalid-feedback">
+              Please provide a detailed history of illness.
+            </div>
+          </div>
+          
+          <!-- Past Medical History -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="past_medical_history" class="form-label required-field">Past Medical History</label>
+              <div class="checkbox-group">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Hypertension" id="hypertension">
+                  <label class="form-check-label" for="hypertension">Hypertension</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Diabetes" id="diabetes">
+                  <label class="form-check-label" for="diabetes">Diabetes</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Asthma" id="asthma">
+                  <label class="form-check-label" for="asthma">Asthma</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Heart Disease" id="heart_disease">
+                  <label class="form-check-label" for="heart_disease">Heart Disease</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Tuberculosis" id="tuberculosis">
+                  <label class="form-check-label" for="tuberculosis">Tuberculosis</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Cancer" id="cancer">
+                  <label class="form-check-label" for="cancer">Cancer</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Kidney Disease" id="kidney">
+                  <label class="form-check-label" for="kidney">Kidney Disease</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Liver Disease" id="liver">
+                  <label class="form-check-label" for="liver">Liver Disease</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Stroke" id="stroke">
+                  <label class="form-check-label" for="stroke">Stroke</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="past_medical" value="Other" id="other_medical">
+                  <label class="form-check-label" for="other_medical">Other</label>
+                </div>
+                <div id="other_medical_container" style="display: none; margin-top: 10px;">
+                  <input type="text" name="other_medical_text" class="form-control" placeholder="Please specify other medical condition">
+                </div>
+              </div>
+              <div class="invalid-feedback">Please select at least one past medical condition or specify "Other".</div>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="family_history" class="form-label required-field">Family Medical History</label>
+              <textarea name="family_history" class="form-control" id="family_history" rows="3" placeholder="Relevant family medical conditions" required></textarea>
+              <div class="invalid-feedback">Please provide family medical history.</div>
+              
+              <label for="medications" class="form-label required-field mt-3">Current Medications</label>
+              <textarea name="medications" class="form-control" id="medications" rows="2" placeholder="List of current medications with dosages" required></textarea>
+              <div class="invalid-feedback">Please provide current medications information.</div>
+            </div>
+          </div>
+          
+          <!-- Allergies -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="allergies" class="form-label required-field">Allergies</label>
+              <select name="allergies" class="form-select" id="allergies" required>
+                <option value="">Select Allergy</option>
+                <option value="None">No Known Allergies</option>
+                <option value="Penicillin">Penicillin</option>
+                <option value="Sulfa Drugs">Sulfa Drugs</option>
+                <option value="Aspirin">Aspirin</option>
+                <option value="NSAIDs">NSAIDs (Ibuprofen, Naproxen)</option>
+                <option value="Latex">Latex</option>
+                <option value="Insect Stings">Insect Stings</option>
+                <option value="Food">Food Allergies</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="invalid-feedback">Please select an allergy status.</div>
+              <div id="allergy_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="allergy_other_text" class="form-control" placeholder="Please specify allergy">
+              </div>
+              <div id="allergy_food_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="allergy_food_text" class="form-control" placeholder="Please specify food allergy">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="complaint_duration" class="form-label required-field">Duration of Complaint</label>
+              <select name="complaint_duration" class="form-select" id="complaint_duration" required>
+                <option value="">Select Duration</option>
+                <option value="Less than 24 hours">Less than 24 hours</option>
+                <option value="1-2 days">1-2 days</option>
+                <option value="3-7 days">3-7 days</option>
+                <option value="1-2 weeks">1-2 weeks</option>
+                <option value="3-4 weeks">3-4 weeks</option>
+                <option value="1-3 months">1-3 months</option>
+                <option value="3-6 months">3-6 months</option>
+                <option value="6-12 months">6-12 months</option>
+                <option value="More than 1 year">More than 1 year</option>
+                <option value="Other">Other (specify)</option>
+              </select>
+              <div class="invalid-feedback">Please select a duration.</div>
+              <div id="complaint_duration_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="complaint_duration_other" class="form-control" placeholder="Please specify duration">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-navigation-buttons">
+          <button type="button" class="btn btn-outline-secondary" onclick="switchTab('tab2', 'tab1')">Previous</button>
+          <button type="button" class="btn btn-primary" onclick="validateAndSwitchTab('tab2', 'tab3')">Next</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Diagnosis -->
+      <div class="tab-content" id="tab3">
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-file-medical me-2"></i>Diagnosis</h5>
+          
+          <!-- Primary Diagnosis -->
+          <div class="mb-3">
+            <label for="primary_diagnosis" class="form-label required-field">Primary Diagnosis</label>
+            <select name="primary_diagnosis" class="form-select mb-2" id="primary_diagnosis" required>
+              <option value="">Select Primary Diagnosis</option>
+              <option value="Acute Respiratory Infection">Acute Respiratory Infection</option>
+              <option value="Hypertension">Hypertension</option>
+              <option value="Diabetes Mellitus">Diabetes Mellitus</option>
+              <option value="Pneumonia">Pneumonia</option>
+              <option value="Urinary Tract Infection">Urinary Tract Infection</option>
+              <option value="Asthma">Asthma</option>
+              <option value="Tuberculosis">Tuberculosis</option>
+              <option value="Dengue Fever">Dengue Fever</option>
+              <option value="Gastroenteritis">Gastroenteritis</option>
+              <option value="Coronary Artery Disease">Coronary Artery Disease</option>
+              <option value="Cerebrovascular Accident">Cerebrovascular Accident (Stroke)</option>
+              <option value="Other">Other (specify)</option>
+            </select>
+            <div class="invalid-feedback">Please select a primary diagnosis.</div>
+            <div id="primary_diagnosis_other_container" style="display: none; margin-top: 10px;">
+              <input type="text" name="primary_diagnosis_other" class="form-control" placeholder="Please specify diagnosis">
+            </div>
+          </div>
+
+          <!-- Secondary Diagnosis -->
+          <div class="mb-3">
+            <label for="secondary_diagnosis" class="form-label">Secondary Diagnosis</label>
+            <select name="secondary_diagnosis" class="form-select mb-2" id="secondary_diagnosis">
+              <option value="">Select Secondary Diagnosis (if any)</option>
+              <option value="None">None</option>
+              <option value="Acute Respiratory Infection">Acute Respiratory Infection</option>
+              <option value="Hypertension">Hypertension</option>
+              <option value="Diabetes Mellitus">Diabetes Mellitus</option>
+              <option value="Pneumonia">Pneumonia</option>
+              <option value="Urinary Tract Infection">Urinary Tract Infection</option>
+              <option value="Asthma">Asthma</option>
+              <option value="Tuberculosis">Tuberculosis</option>
+              <option value="Dengue Fever">Dengue Fever</option>
+              <option value="Gastroenteritis">Gastroenteritis</option>
+              <option value="Coronary Artery Disease">Coronary Artery Disease</option>
+              <option value="Cerebrovascular Accident">Cerebrovascular Accident (Stroke)</option>
+              <option value="Other">Other (specify)</option>
+            </select>
+            <div id="secondary_diagnosis_other_container" style="display: none; margin-top: 10px;">
+              <input type="text" name="secondary_diagnosis_other" class="form-control" placeholder="Please specify diagnosis">
+            </div>
+          </div>
+        </div>
+
+        <!-- Vital Signs -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-activity me-2"></i>Vital Signs</h5>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="blood_pressure" class="form-label required-field">Blood Pressure</label>
+              <input name="blood_pressure" class="form-control" id="blood_pressure" placeholder="120/80" maxlength="7" onkeypress="return allowNumbersAndSlash(event)" required>
+              <div class="invalid-feedback">Please enter a valid blood pressure.</div>
+              <div class="form-text">Format: XXX/XX</div>
+            </div>
+            <div class="col-md-3">
+              <label for="heart_rate" class="form-label required-field">Heart Rate</label>
+              <input name="heart_rate" class="form-control" id="heart_rate" placeholder="72" maxlength="3" onkeypress="return allowNumbersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a valid heart rate.</div>
+              <div class="form-text">bpm</div>
+            </div>
+            <div class="col-md-3">
+              <label for="respiratory_rate" class="form-label required-field">Respiratory Rate</label>
+              <input name="respiratory_rate" class="form-control" id="respiratory_rate" placeholder="16" maxlength="2" onkeypress="return allowNumbersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a valid respiratory rate.</div>
+              <div class="form-text">breaths/min</div>
+            </div>
+            <div class="col-md-3">
+              <label for="temperature" class="form-label required-field">Temperature</label>
+              <div class="input-group">
+                <input name="temperature" class="form-control" id="temperature" placeholder="36.5" maxlength="4" onkeypress="return allowNumbersAndDecimal(event)" required>
+                <span class="input-group-text">°C</span>
+              </div>
+              <div class="invalid-feedback">Please enter a valid temperature.</div>
+            </div>
+            <div class="col-md-3">
+              <label for="oxygen_saturation" class="form-label required-field">O2 Saturation</label>
+              <input name="oxygen_saturation" class="form-control" id="oxygen_saturation" placeholder="98" maxlength="3" onkeypress="return allowNumbersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a valid oxygen saturation.</div>
+              <div class="form-text">% on room air</div>
+            </div>
+            <div class="col-md-3">
+              <label for="height" class="form-label required-field">Height</label>
+              <input name="height" class="form-control" id="height" placeholder="170" maxlength="3" onkeypress="return allowNumbersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a valid height.</div>
+              <div class="form-text">cm</div>
+            </div>
+            <div class="col-md-3">
+              <label for="weight" class="form-label required-field">Weight</label>
+              <input name="weight" class="form-control" id="weight" placeholder="65" maxlength="3" onkeypress="return allowNumbersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a valid weight.</div>
+              <div class="form-text">kg</div>
+            </div>
+            <div class="col-md-3">
+              <label for="bmi" class="form-label">BMI</label>
+              <input name="bmi" class="form-control" id="bmi" readonly>
+            </div>
+          </div>
+        </div>
+
+        <!-- Priority Level -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-exclamation-triangle me-2"></i>Priority Level</h5>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="priority-option priority-good" data-priority="good">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-check-circle-fill priority-icon" style="color: var(--rhu-success);"></i>
+                  <div>
+                    <h6 class="mb-1">Good</h6>
+                    <p class="mb-0 small">Stable condition, routine referral</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="priority-option priority-serious" data-priority="serious">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-exclamation-triangle-fill priority-icon" style="color: var(--rhu-warning);"></i>
+                  <div>
+                    <h6 class="mb-1">Serious</h6>
+                    <p class="mb-0 small">Requires prompt attention</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="priority-option priority-critical" data-priority="critical">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-exclamation-diamond-fill priority-icon" style="color: var(--rhu-danger);"></i>
+                  <div>
+                    <h6 class="mb-1">Critical</h6>
+                    <p class="mb-0 small">Life-threatening, immediate attention needed</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" name="priority_level" id="priority_level" required>
+          <div class="invalid-feedback mt-2">
+            Please select a priority level.
+          </div>
+        </div>
+
+        <div class="tab-navigation-buttons">
+          <button type="button" class="btn btn-outline-secondary" onclick="switchTab('tab3', 'tab2')">Previous</button>
+          <button type="button" class="btn btn-primary" onclick="validateAndSwitchTab('tab3', 'tab4')">Next</button>
+        </div>
+      </div>
+
+      <!-- Tab 4: Health Details -->
+      <div class="tab-content" id="tab4">
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-heart-pulse me-2"></i>Health Details</h5>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="philhealth" class="form-label required-field">PhilHealth ID</label>
+              <input name="philhealth" class="form-control mb-2" id="philhealth" onkeypress="return allowNumbersOnly(event)" required>
+              <div class="invalid-feedback">Please enter a valid PhilHealth ID.</div>
+              <div class="checkbox-group">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="contribution_status" value="Contributor" id="contributor">
+                  <label class="form-check-label" for="contributor">Contributor</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="contribution_status" value="Dependant" id="dependant">
+                  <label class="form-check-label" for="dependant">Dependant</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="contribution_status" value="Other" id="other_philhealth">
+                  <label class="form-check-label" for="other_philhealth">Other</label>
+                </div>
+              </div>
+              <div class="invalid-feedback">Please select a PhilHealth status.</div>
+              <div id="philhealth_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="philhealth_other_text" class="form-control" placeholder="Please specify PhilHealth status">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="other_insurance" class="form-label">Other Insurance</label>
+              <input name="other_insurance" class="form-control mb-2" id="other_insurance">
+              <div class="checkbox-group">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="insurance_status" value="Contributor" id="contributor2">
+                  <label class="form-check-label" for="contributor2">Contributor</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="insurance_status" value="Dependant" id="dependant2">
+                  <label class="form-check-label" for="dependant2">Dependant</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="checkbox" name="insurance_status" value="Other" id="other_insurance2">
+                  <label class="form-check-label" for="other_insurance2">Other</label>
+                </div>
+              </div>
+              <div id="insurance_other_container" style="display: none; margin-top: 10px;">
+                <input type="text" name="other_insurance_other_text" class="form-control" placeholder="Please specify insurance status">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Urgent Case -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-exclamation-triangle me-2"></i>Urgent Case</h5>
+          <div class="checkbox-group">
+            <div class="row row-cols-1 row-cols-md-3 g-2">
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="OPD" id="opd">
+                  <label class="form-check-label" for="opd">OPD</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="ELECTIVE SURGERY" id="elective">
+                  <label class="form-check-label" for="elective">ELECTIVE SURGERY</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="REHABILITATION" id="rehab">
+                  <label class="form-check-label" for="rehab">REHABILITATION</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="TRANSFER FACILITY" id="transfer">
+                  <label class="form-check-label" for="transfer">TRANSFER FACILITY</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="CHECK UP/CONSULT" id="checkup">
+                  <label class="form-check-label" for="checkup">CHECK UP/CONSULT</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="REQUEST 2ND OPINION" id="secondop">
+                  <label class="form-check-label" for="secondop">REQUEST 2ND OPINION</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="DEPARTMENT/REA" id="department">
+                  <label class="form-check-label" for="department">DEPARTMENT/REA</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="urgent_case" value="Other" id="urgent_other">
+                  <label class="form-check-label" for="urgent_other">Other</label>
+                </div>
+              </div>
+            </div>
+            <div class="invalid-feedback">Please select at least one urgent case category.</div>
+            <div id="urgent_other_container" style="display: none; margin-top: 10px;">
+              <input type="text" name="urgent_case_other_text" class="form-control" placeholder="Please specify urgent case">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-navigation-buttons">
+          <button type="button" class="btn btn-outline-secondary" onclick="switchTab('tab4', 'tab3')">Previous</button>
+          <button type="button" class="btn btn-primary" onclick="validateAndSwitchTab('tab4', 'tab5')">Next</button>
+        </div>
+      </div>
+
+      <!-- Tab 5: Assessment -->
+      <div class="tab-content" id="tab5">
+        <!-- Level of Consciousness -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-activity me-2"></i>Level of Consciousness</h5>
+          <div class="mb-3">
+            <label for="loc" class="form-label required-field">Level of Consciousness</label>
+            <select name="loc" class="form-select" id="loc" required>
+              <option value="">Select Level of Consciousness</option>
+              <option value="Alert and oriented">Alert and oriented to person, place and time</option>
+              <option value="Alert but slightly oriented">Alert but slightly oriented</option>
+              <option value="Alert but disoriented">Alert but disoriented</option>
+              <option value="Disoriented">Disoriented</option>
+              <option value="Lethargic">Lethargic</option>
+              <option value="Confused">Confused</option>
+              <option value="Agitated or Combative">Agitated or Combative</option>
+              <option value="Stuporous">Stuporous</option>
+              <option value="Comatose">Comatose</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="invalid-feedback">Please select a level of consciousness.</div>
+            <div id="loc_other_container" style="display: none; margin-top: 10px;">
+              <input type="text" name="loc_other_text" class="form-control" placeholder="Please specify level of consciousness">
+            </div>
+          </div>
+        </div>
+
+        <!-- Skin/Extremities -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-body-text me-2"></i>Skin/Extremities</h5>
+          <div class="checkbox-group">
+            <div class="row row-cols-1 row-cols-md-2 g-2">
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="skin" value="Warm & Dry" id="warmdry">
+                  <label class="form-check-label" for="warmdry">Warm & Dry</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="skin" value="Pale" id="pale">
+                  <label class="form-check-label" for="pale">Pale</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="skin" value="Mottled" id="mottled">
+                  <label class="form-check-label" for="mottled">Mottled</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="skin" value="Diaphoretic" id="diaphoretic">
+                  <label class="form-check-label" for="diaphoretic">Diaphoretic</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="skin" value="Cyanotic" id="cyanotic">
+                  <label class="form-check-label" for="cyanotic">Cyanotic</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="extremities" value="Extremeties (Upper/Lower: Cold)" id="extremities_cold">
+                  <label class="form-check-label" for="extremities_cold">Extremities (Upper/Lower: Cold)</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="skin_extremities" value="Others" id="skin_extremities_others">
+                  <label class="form-check-label" for="skin_extremities_others">Others</label>
+                </div>
+              </div>
+            </div>
+            <div class="invalid-feedback">Please select at least one skin/extremities condition.</div>
+            <!-- Consolidated Others Textbox for Skin/Extremities -->
+            <div id="skin_extremities_others_container" style="display: none; margin-top: 10px;">
+              <input type="text" name="skin_extremities_others_text" class="form-control" placeholder="Please specify other skin/extremities condition">
+            </div>
+          </div>
+        </div>
+
+        <!-- Physician Recommendation & Set-up Required -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-clipboard2-pulse me-2"></i>Physician Recommendation & Set-up Required</h5>
+          <div class="checkbox-group">
+            <div class="row g-2 mb-3">
+              <div class="col-6 col-md-4 col-lg">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="recommendation" value="O2" id="recO2">
+                  <label class="form-check-label" for="recO2">O2</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="recommendation" value="Nebules" id="recNebules">
+                  <label class="form-check-label" for="recNebules">NEBULES</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="recommendation" value="Suction" id="recSuction">
+                  <label class="form-check-label" for="recSuction">SUCTION</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="recommendation" value="IVF" id="recIVF">
+                  <label class="form-check-label" for="recIVF">IVF</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="recommendation" value="Other" id="rec_other">
+                  <label class="form-check-label" for="rec_other">Other</label>
+                </div>
+              </div>
+            </div>
+            <div class="invalid-feedback">Please select at least one physician recommendation.</div>
+            <div id="recommendation_other_container" style="display: none; margin-top: 10px;">
+              <input type="text" name="recommendation_other_text" class="form-control" placeholder="Please specify other recommendation">
+            </div>
+            <div class="row g-2 align-items-center mt-3">
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="setup_required" value="ICU" id="setupICU">
+                  <label class="form-check-label" for="setupICU">ICU</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="setup_required" value="WARD" id="setupWARD">
+                  <label class="form-check-label" for="setupWARD">WARD</label>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <input name="ward_specify" class="form-control" placeholder="Specify WARD">
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="setup_required" value="ISOLATION" id="setupISOLATION">
+                  <label class="form-check-label" for="setupISOLATION">ISOLATION</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="setup_required" value="Other" id="setup_other">
+                  <label class="form-check-label" for="setup_other">Other</label>
+                </div>
+              </div>
+            </div>
+            <div class="invalid-feedback">Please select at least one setup requirement.</div>
+            <div id="setup_other_container" style="display: none; margin-top: 10px;">
+              <input type="text" name="setup_other_text" class="form-control" placeholder="Please specify other setup requirement">
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Notes -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-journal-text me-2"></i>Additional Notes</h5>
+          <div class="mb-3">
+            <label for="additional_notes" class="form-label required-field">Any Other Relevant Information</label>
+            <textarea name="additional_notes" class="form-control" id="additional_notes" rows="3" placeholder="Enter any additional information that might be helpful for the receiving facility" required></textarea>
+            <div class="invalid-feedback">Please provide additional notes.</div>
+          </div>
+        </div>
+
+        <div class="tab-navigation-buttons">
+          <button type="button" class="btn btn-outline-secondary" onclick="switchTab('tab5', 'tab4')">Previous</button>
+          <button type="button" class="btn btn-primary" onclick="validateAndSwitchTab('tab5', 'tab6')">Next</button>
+        </div>
+      </div>
+
+      <!-- Tab 6: Attachments -->
+      <div class="tab-content" id="tab6">
+        <!-- Attachments -->
+        <div class="form-card fade-in-up">
+          <h5 class="section-title"><i class="bi bi-paperclip me-2"></i>Attachments</h5>
+          <div class="mb-3">
+            <label class="form-label required-field">Upload Supporting Documents</label>
+            <div class="file-upload">
+              <input type="file" name="attachments[]" class="file-upload-input" id="fileUpload" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+              <label for="fileUpload" class="file-upload-label">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <h5>Drag & drop files here or click to browse</h5>
+                <p class="text-muted">Supports PDF, JPG, PNG, DOC (Max 10MB each)</p>
+              </label>
+              <div class="file-upload-preview" id="filePreview">
+                <!-- Preview will be shown here -->
+              </div>
+            </div>
+            <div class="invalid-feedback">Please upload at least one supporting document.</div>
+          </div>
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i> Please attach relevant documents like lab results, imaging reports, or medical certificates.
+          </div>
+        </div>
+
+        <div class="tab-navigation-buttons">
+          <button type="button" class="btn btn-outline-secondary" onclick="switchTab('tab6', 'tab5')">Previous</button>
+          <button type="button" class="btn btn-primary" onclick="showConfirmationModal()">
+            <i class="bi bi-send-fill me-2"></i>Submit Referral
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="confirmation-modal" id="confirmationModal">
+  <div class="confirmation-content">
+    <div class="confirmation-header">
+      <h4 class="mb-0">Confirm Referral Submission</h4>
+      <button type="button" class="btn-close" onclick="hideConfirmationModal()"></button>
+    </div>
+    <div class="confirmation-body">
+      <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle me-2"></i> Please review all information before submitting the referral.
+      </div>
+      
+      <div class="confirmation-section">
+        <h5 class="mb-3">Patient Information</h5>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Name:</span>
+          <span class="confirmation-value" id="confirmName"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Gender:</span>
+          <span class="confirmation-value" id="confirmGender"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Birthdate:</span>
+          <span class="confirmation-value" id="confirmBirthdate"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Civil Status:</span>
+          <span class="confirmation-value" id="confirmCivilStatus"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Education:</span>
+          <span class="confirmation-value" id="confirmEducation"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Occupation:</span>
+          <span class="confirmation-value" id="confirmOccupation"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Address:</span>
+          <span class="confirmation-value" id="confirmAddress"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Contact:</span>
+          <span class="confirmation-value" id="confirmContact"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Special Categories:</span>
+          <span class="confirmation-value" id="confirmSpecialCategories"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Source of Info:</span>
+          <span class="confirmation-value" id="confirmSourceInfo"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Relationship:</span>
+          <span class="confirmation-value" id="confirmRelationship"></span>
+        </div>
+      </div>
+      
+      <div class="confirmation-section">
+        <h5 class="mb-3">Medical Information</h5>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Chief Complaint:</span>
+          <span class="confirmation-value" id="confirmComplaint"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">History of Illness:</span>
+          <span class="confirmation-value" id="confirmHistoryIllness"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Past Medical History:</span>
+          <span class="confirmation-value" id="confirmPastMedical"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Family History:</span>
+          <span class="confirmation-value" id="confirmFamilyHistory"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Current Medications:</span>
+          <span class="confirmation-value" id="confirmMedications"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Allergies:</span>
+          <span class="confirmation-value" id="confirmAllergies"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Duration of Complaint:</span>
+          <span class="confirmation-value" id="confirmDuration"></span>
+        </div>
+      </div>
+      
+      <div class="confirmation-section">
+        <h5 class="mb-3">Diagnosis & Vital Signs</h5>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Primary Diagnosis:</span>
+          <span class="confirmation-value" id="confirmDiagnosis"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Secondary Diagnosis:</span>
+          <span class="confirmation-value" id="confirmSecondaryDiagnosis"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Blood Pressure:</span>
+          <span class="confirmation-value" id="confirmBP"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Heart Rate:</span>
+          <span class="confirmation-value" id="confirmHR"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Respiratory Rate:</span>
+          <span class="confirmation-value" id="confirmRR"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Temperature:</span>
+          <span class="confirmation-value" id="confirmTemp"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">O2 Saturation:</span>
+          <span class="confirmation-value" id="confirmO2"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Height:</span>
+          <span class="confirmation-value" id="confirmHeight"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Weight:</span>
+          <span class="confirmation-value" id="confirmWeight"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">BMI:</span>
+          <span class="confirmation-value" id="confirmBMI"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Priority Level:</span>
+          <span class="confirmation-value" id="confirmPriority"></span>
+        </div>
+      </div>
+      
+      <div class="confirmation-section">
+        <h5 class="mb-3">Additional Information</h5>
+        <div class="confirmation-field">
+          <span class="confirmation-label">PhilHealth ID:</span>
+          <span class="confirmation-value" id="confirmPhilhealth"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">PhilHealth Status:</span>
+          <span class="confirmation-value" id="confirmPhilhealthStatus"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Other Insurance:</span>
+          <span class="confirmation-value" id="confirmOtherInsurance"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Insurance Status:</span>
+          <span class="confirmation-value" id="confirmInsuranceStatus"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Urgent Case:</span>
+          <span class="confirmation-value" id="confirmUrgent"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Level of Consciousness:</span>
+          <span class="confirmation-value" id="confirmLOC"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Skin/Extremities:</span>
+          <span class="confirmation-value" id="confirmSkinExtremities"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Physician Recommendation:</span>
+          <span class="confirmation-value" id="confirmRecommendation"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Setup Required:</span>
+          <span class="confirmation-value" id="confirmSetup"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Additional Notes:</span>
+          <span class="confirmation-value" id="confirmAdditionalNotes"></span>
+        </div>
+        <div class="confirmation-field">
+          <span class="confirmation-label">Attachments:</span>
+          <span class="confirmation-value" id="confirmAttachments"></span>
+        </div>
+      </div>
+    </div>
+    <div class="confirmation-footer">
+      <button type="button" class="btn btn-outline-secondary" onclick="hideConfirmationModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="submitForm()">Confirm & Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="success-modal-backdrop" id="successModal" aria-hidden="true">
+  <div class="success-modal-shell" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+    <div class="success-modal-hero">
+      <div class="success-icon-wrap">
+        <i class="fas fa-check"></i>
+      </div>
+      <h4 class="success-modal-title" id="successModalTitle">Referral Submitted</h4>
+      <p class="success-modal-text">Your RHU referral has been sent successfully.</p>
+    </div>
+
+    <div class="success-modal-body">
+      <div class="success-summary">
+        <span class="success-summary-label">Referral ID</span>
+        <p class="success-summary-value" id="successReferralId">-</p>
+      </div>
+      <div class="alert alert-success mb-0" style="background: rgba(0, 217, 126, 0.08); border-color: rgba(0, 217, 126, 0.18); color: var(--dark);">
+        <i class="bi bi-check-circle-fill me-2" style="color: var(--success);"></i>
+        You can now view this referral in My Referrals.
+      </div>
+    </div>
+
+    <div class="success-modal-footer">
+      <button type="button" class="btn btn-primary w-100" onclick="hideSuccessModal()">
+        <i class="bi bi-arrow-right-circle me-2"></i> Continue to My Referrals
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='signout_confirm.js') }}"></script>
+
+<script>
+  // Complete Laguna Barangay API
+  const lagunaBarangays = {
+    "Alaminos": [
+      "Barangay I (Poblacion)", "Barangay II (Poblacion)", "Barangay III (Poblacion)", "Barangay IV (Poblacion)",
+      "San Agustin", "San Andres", "San Benito", "San Gregorio", "San Ildefonso", "San Juan", "San Miguel",
+      "San Roque", "Santa Rosa", "Santo Angel", "Santo Domingo", "Santo Tomas", "Victoria"
+    ],
+    "Bay": [
+      "Bitin", "Calo", "Dila", "Maitim", "Masaya", "Paciano Rizal", "Puypuy", "San Antonio", "San Isidro",
+      "Santa Cruz", "Santo Domingo", "Tagumpay", "Tranca"
+    ],
+    "Biñan": [
+      "Biñan (Poblacion)", "Bungahan", "Canlalay", "Casile", "De La Paz", "Ganado", "Langkiwa", "Loma",
+      "Malaban", "Malamig", "Mampalasan", "Platero", "Poblacion", "Santo Domingo", "Santo Niño",
+      "San Antonio", "San Francisco", "San Jose", "San Vicente", "Soro-soro", "Timbao", "Tubigan", "Zapote"
+    ],
+    "Cabuyao": [
+      "Baclaran", "Banay-banay", "Banlic", "Bigaa", "Butong", "Casile", "Diezmo", "Gulod", "Mamatid",
+      "Marinig", "Niugan", "Pittland", "Pulo", "Sala", "San Isidro", "Santa Rosa", "Barangay Uno (Poblacion)",
+      "Barangay Dos (Poblacion)", "Barangay Tres (Poblacion)"
+    ],
+    "Calamba": [
+      "Bagong Kalsada", "Banadero", "Banlic", "Barandal", "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)",
+      "Barangay 3 (Poblacion)", "Barangay 4 (Poblacion)", "Barangay 5 (Poblacion)", "Barangay 6 (Poblacion)",
+      "Barangay 7 (Poblacion)", "Bucal", "Bunggo", "Burol", "Camaligan", "Canlubang", "Halang", "Hornalan",
+      "Kay-Anlog", "La Mesa", "Laguerta", "Lawa", "Lecheria", "Lingga", "Looc", "Mabato", "Majada Labas",
+      "Makiling", "Mapagong", "Masili", "Maunong", "Mayapa", "Paciano Rizal", "Palingon", "Palo-alto",
+      "Pansol", "Parian", "Prinza", "Punta", "Puting Lupa", "Real", "Saimsim", "Sampiruhan", "San Cristobal",
+      "San Jose", "San Juan", "Sirang Lupa", "Sucol", "Turbina", "Ulango", "Uwisan"
+    ],
+    "Calauan": [
+      "Balayhangin", "Bangyas", "Dayap", "Hanggan", "Imok", "Kanluran", "Lamot 1", "Lamot 2", "Limao",
+      "Mabacan", "Masiit", "Paliparan", "Perez", "Prinza", "San Isidro", "Santo Tomas", "Silangan"
+    ],
+    "Cavinti": [
+      "Anglas", "Bangco", "Bukal", "Bulajo", "Cansuso", "Duhat", "Inao-Awan", "Kanluran", "Labayo",
+      "Layasin", "Layug", "Mahipon", "Paowin", "Poblacion", "Sisilmin", "Silangan", "Sumucab", "Tibatib"
+    ],
+    "Famy": [
+      "Asana", "Bacong", "Bagong Pag-asa", "Balitoc", "Banaba", "Batuhan", "Bulihan", "Caballero",
+      "Calumpang", "Cuebang Bato", "Damayan", "Kapatalan", "Kataypuanan", "Liyag", "Maate", "Magdalo",
+      "Mayatba", "Minayutan", "Salangbato", "Tunhac"
+    ],
+    "Kalayaan": [
+      "Longos", "San Antonio", "San Juan", "San Juan", "San Pablo", "San Pedro"
+    ],
+    "Liliw": [
+      "Bagong Anyo", "Bayate", "Bongkol", "Bucal", "Cabuyao", "Calumpang", "Culoy", "Dagatan", "Daniw",
+      "Dita", "Ibabang Palina", "Ibabang San Roque", "Ibabang Taykin", "Ilayang Palina", "Ilayang San Roque",
+      "Ilayang Taykin", "Kanlurang Bukal", "Laguan", "Rizal", "Luquin", "Mabato", "May-it", "Novaliches",
+      "Oples", "Pag-asa", "Palayan", "Rizal", "Silangang Bukal", "Tuy-Baanan"
+    ],
+    "Los Baños": [
+      "Anos", "Bagong Silang", "Bambang", "Batong Malake", "Baybayin", "Bayog", "Lalakay", "Maahas",
+      "Malinta", "Mayondon", "Putho-Tuntungin", "San Antonio", "Tadlac", "Timugan"
+    ],
+    "Luisiana": [
+      "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)", "Barangay 3 (Poblacion)", "Barangay 4 (Poblacion)",
+      "Barangay 5 (Poblacion)", "Barangay 6 (Poblacion)", "Barangay 7 (Poblacion)", "Barangay 8 (Poblacion)",
+      "Barangay 9 (Poblacion)", "Barangay 10 (Poblacion)", "Barangay 11 (Poblacion)", "Barangay 12 (Poblacion)",
+      "Barangay 13 (Poblacion)", "Barangay 14 (Poblacion)", "Barangay 15 (Poblacion)", "Barangay 16 (Poblacion)",
+      "Barangay 17 (Poblacion)", "Barangay 18 (Poblacion)", "Barangay 19 (Poblacion)", "Barangay 20 (Poblacion)",
+      "Barangay 21 (Poblacion)", "Barangay 22 (Poblacion)", "Barangay 23 (Poblacion)", "Barangay 24 (Poblacion)",
+      "Barangay 25 (Poblacion)", "Barangay 26 (Poblacion)", "Barangay 27 (Poblacion)", "Barangay 28 (Poblacion)",
+      "Barangay 29 (Poblacion)", "Barangay 30 (Poblacion)", "Barangay 31 (Poblacion)", "Barangay 32 (Poblacion)",
+      "Barangay 33 (Poblacion)", "Barangay 34 (Poblacion)", "Barangay 35 (Poblacion)", "Barangay 36 (Poblacion)",
+      "Barangay 37 (Poblacion)", "Barangay 38 (Poblacion)", "Barangay 39 (Poblacion)", "Barangay 40 (Poblacion)",
+      "Barangay 41 (Poblacion)", "Barangay 42 (Poblacion)", "Barangay 43 (Poblacion)", "Barangay 44 (Poblacion)",
+      "Barangay 45 (Poblacion)", "Barangay 46 (Poblacion)", "Barangay 47 (Poblacion)", "Barangay 48 (Poblacion)",
+      "Barangay 49 (Poblacion)", "Barangay 50 (Poblacion)", "Barangay 51 (Poblacion)", "Barangay 52 (Poblacion)",
+      "Barangay 53 (Poblacion)", "Barangay 54 (Poblacion)", "Barangay 55 (Poblacion)", "Barangay 56 (Poblacion)",
+      "Barangay 57 (Poblacion)", "Barangay 58 (Poblacion)", "Barangay 59 (Poblacion)", "Barangay 60 (Poblacion)",
+      "Barangay 61 (Poblacion)", "Barangay 62 (Poblacion)", "Barangay 63 (Poblacion)", "Barangay 64 (Poblacion)",
+      "Barangay 65 (Poblacion)", "Barangay 66 (Poblacion)", "Barangay 67 (Poblacion)", "Barangay 68 (Poblacion)",
+      "Barangay 69 (Poblacion)", "Barangay 70 (Poblacion)", "Barangay 71 (Poblacion)", "Barangay 72 (Poblacion)",
+      "Barangay 73 (Poblacion)", "Barangay 74 (Poblacion)", "Barangay 75 (Poblacion)", "Barangay 76 (Poblacion)",
+      "Barangay 77 (Poblacion)", "Barangay 78 (Poblacion)", "Barangay 79 (Poblacion)", "Barangay 80 (Poblacion)",
+      "Barangay 81 (Poblacion)", "Barangay 82 (Poblacion)", "Barangay 83 (Poblacion)", "Barangay 84 (Poblacion)",
+      "Barangay 85 (Poblacion)", "Barangay 86 (Poblacion)", "Barangay 87 (Poblacion)", "Barangay 88 (Poblacion)",
+      "Barangay 89 (Poblacion)", "Barangay 90 (Poblacion)", "Barangay 91 (Poblacion)", "Barangay 92 (Poblacion)",
+      "Barangay 93 (Poblacion)", "Barangay 94 (Poblacion)", "Barangay 95 (Poblacion)", "Barangay 96 (Poblacion)",
+      "Barangay 97 (Poblacion)", "Barangay 98 (Poblacion)", "Barangay 99 (Poblacion)", "Barangay 100 (Poblacion)",
+      "San Antonio", "San Francisco", "San Isidro", "San Jose", "San Juan", "San Luis", "San Miguel",
+      "San Pedro", "San Rafael", "San Roque", "San Vicente", "Santa Cruz", "Santa Maria", "Santo Niño",
+      "Santo Tomas"
+    ],
+    "Lumban": [
+      "Bagong Silang", "Balimbingan", "Balubad", "Calayaan", "Concepcion", "Lewin", "Maracta", "Maytalang I",
+      "Maytalang II", "Primera Parang", "Primera Pulo", "Segunda Parang", "Segunda Pulo", "Santo Niño",
+      "Talaga", "Tingga", "Wawa"
+    ],
+    "Mabitac": [
+      "Amuyong", "Lambac", "Lucong", "Matalatala", "Nanguma", "Numero", "Paagahan", "Bayle", "Libis ng Nayon",
+      "Maligaya", "Masikap", "Pag-asa", "San Antonio", "San Miguel"
+    ],
+    "Magdalena": [
+      "Alipit", "Malinao", "Bucal", "Buenavista", "Bungkol", "Bucal", "Ilog", "Ibaba", "Ilayang",
+      "Mabuhay", "Malaking Ambling", "Munting Ambling", "Poblacion", "Sabang", "Salasad", "Tanawan",
+      "Tipunan", "Halayhayin", "Baanan", "Bucal", "Calabanca", "Calumpang", "Cigaras", "Hulo",
+      "Ibabang Atingay", "Ibabang Butnong", "Ilayang Atingay", "Ilayang Butnong", "Mabato",
+      "Paclasan", "Patimbao", "Barangay 1", "Barangay 2", "Barangay 3", "Barangay 4", "Barangay 5",
+      "Barangay 6", "Barangay 7", "Barangay 8", "Barangay 9", "Barangay 10", "Barangay 11", "Barangay 12",
+      "Barangay 13", "Barangay 14", "Barangay 15", "Barangay 16", "Barangay 17", "Barangay 18", "Barangay 19",
+      "Barangay 20", "Barangay 21", "Barangay 22", "Barangay 23", "Barangay 24", "Barangay 25", "Barangay 26",
+      "Barangay 27", "Barangay 28", "Barangay 29", "Barangay 30", "Barangay 31", "Barangay 32", "Barangay 33",
+      "Barangay 34", "Barangay 35", "Barangay 36", "Barangay 37", "Barangay 38", "Barangay 39", "Barangay 40",
+      "Barangay 41", "Barangay 42", "Barangay 43", "Barangay 44", "Barangay 45", "Barangay 46", "Barangay 47",
+      "Barangay 48", "Barangay 49", "Barangay 50", "Barangay 51", "Barangay 52", "Barangay 53", "Barangay 54",
+      "Barangay 55", "Barangay 56", "Barangay 57", "Barangay 58", "Barangay 59", "Barangay 60", "Barangay 61",
+      "Barangay 62", "Barangay 63", "Barangay 64", "Barangay 65", "Barangay 66", "Barangay 67", "Barangay 68",
+      "Barangay 69", "Barangay 70", "Barangay 71", "Barangay 72", "Barangay 73", "Barangay 74", "Barangay 75",
+      "Barangay 76", "Barangay 77", "Barangay 78", "Barangay 79", "Barangay 80", "Barangay 81", "Barangay 82",
+      "Barangay 83", "Barangay 84", "Barangay 85", "Barangay 86", "Barangay 87", "Barangay 88", "Barangay 89",
+      "Barangay 90", "Barangay 91", "Barangay 92", "Barangay 93", "Barangay 94", "Barangay 95", "Barangay 96",
+      "Barangay 97", "Barangay 98", "Barangay 99", "Barangay 100"
+    ],
+    "Majayjay": [
+      "Amonoy", "Balayong", "Bukal", "Burgos", "Buboy", "Balimbingan", "Banilad", "Bataan", "Buenavista",
+      "Bukal", "Bulakin", "Bungoy", "Cabuyao", "Calumpang", "Coralao", "Gagalot", "Ibabang Banga",
+      "Ilayang Banga", "Ibabang Bayucain", "Ilayang Bayucain", "Ibabang Malaki", "Ilayang Malaki",
+      "Ibabang Pauli", "Ilayang Pauli", "Ibabang Talim", "Ilayang Talim", "Lalo", "Lawaguin", "Mabini",
+      "Mabunga", "Magdapio", "Malinao", "Mataas na Bayan", "Mataas na Bukid", "Munting Tubig", "Olla",
+      "Oobi", "Pag-asa", "Paitan", "Pakinay", "Palahanan", "Pandayan", "Panglan", "Panglayahan", "Piit",
+      "Poblacion", "Pulong-Buhangin", "Pulong Yantok", "San Francisco", "San Isidro", "San Jose",
+      "San Juan", "San Miguel", "San Roque", "Santa Catalina", "Santa Cruz", "Santa Lucia", "Santa Maria",
+      "Santo Niño", "Santo Tomas", "Tanauan", "Taytay", "Tulay", "Tunhac", "Villa", "Villa Aurora",
+      "Villa Bacolor", "Villa Batia", "Villa Belen", "Villa Calderon", "Villa F. Reyes", "Villa Flores",
+      "Villa Jesus", "Villa Jose", "Villa Paz", "Villa Pineda", "Villa Reyes", "Villa San Isidro",
+      "Villa San Jose", "Villa San Juan", "Villa San Roque", "Villa Santa Cruz", "Villa Santo Niño",
+      "Villa Santos", "Villa T. Reyes", "Villa Victoria"
+    ],
+    "Nagcarlan": [
+      "Abo", "Alibungbungan", "Almasag", "Babuyan", "Bagumbayan", "Baliuag", "Balayong", "Balimbing",
+      "Baloc", "Banago", "Banilad", "Bantayan", "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)",
+      "Barangay 3 (Poblacion)", "Barangay 4 (Poblacion)", "Barangay 5 (Poblacion)", "Barangay 6 (Poblacion)",
+      "Barangay 7 (Poblacion)", "Barangay 8 (Poblacion)", "Barangay 9 (Poblacion)", "Barangay 10 (Poblacion)",
+      "Barangay 11 (Poblacion)", "Barangay 12 (Poblacion)", "Barangay 13 (Poblacion)", "Barangay 14 (Poblacion)",
+      "Barangay 15 (Poblacion)", "Barangay 16 (Poblacion)", "Barangay 17 (Poblacion)", "Barangay 18 (Poblacion)",
+      "Barangay 19 (Poblacion)", "Barangay 20 (Poblacion)", "Barangay 21 (Poblacion)", "Barangay 22 (Poblacion)",
+      "Barangay 23 (Poblacion)", "Barangay 24 (Poblacion)", "Barangay 25 (Poblacion)", "Barangay 26 (Poblacion)",
+      "Barangay 27 (Poblacion)", "Barangay 28 (Poblacion)", "Barangay 29 (Poblacion)", "Barangay 30 (Poblacion)",
+      "Barangay 31 (Poblacion)", "Barangay 32 (Poblacion)", "Barangay 33 (Poblacion)", "Barangay 34 (Poblacion)",
+      "Barangay 35 (Poblacion)", "Barangay 36 (Poblacion)", "Barangay 37 (Poblacion)", "Barangay 38 (Poblacion)",
+      "Barangay 39 (Poblacion)", "Barangay 40 (Poblacion)", "Barangay 41 (Poblacion)", "Barangay 42 (Poblacion)",
+      "Barangay 43 (Poblacion)", "Barangay 44 (Poblacion)", "Barangay 45 (Poblacion)", "Barangay 46 (Poblacion)",
+      "Barangay 47 (Poblacion)", "Barangay 48 (Poblacion)", "Barangay 49 (Poblacion)", "Barangay 50 (Poblacion)",
+      "Barangay 51 (Poblacion)", "Barangay 52 (Poblacion)", "Barangay 53 (Poblacion)", "Barangay 54 (Poblacion)",
+      "Barangay 55 (Poblacion)", "Barangay 56 (Poblacion)", "Barangay 57 (Poblacion)", "Barangay 58 (Poblacion)",
+      "Barangay 59 (Poblacion)", "Barangay 60 (Poblacion)", "Barangay 61 (Poblacion)", "Barangay 62 (Poblacion)",
+      "Barangay 63 (Poblacion)", "Barangay 64 (Poblacion)", "Barangay 65 (Poblacion)", "Barangay 66 (Poblacion)",
+      "Barangay 67 (Poblacion)", "Barangay 68 (Poblacion)", "Barangay 69 (Poblacion)", "Barangay 70 (Poblacion)",
+      "Barangay 71 (Poblacion)", "Barangay 72 (Poblacion)", "Barangay 73 (Poblacion)", "Barangay 74 (Poblacion)",
+      "Barangay 75 (Poblacion)", "Barangay 76 (Poblacion)", "Barangay 77 (Poblacion)", "Barangay 78 (Poblacion)",
+      "Barangay 79 (Poblacion)", "Barangay 80 (Poblacion)", "Barangay 81 (Poblacion)", "Barangay 82 (Poblacion)",
+      "Barangay 83 (Poblacion)", "Barangay 84 (Poblacion)", "Barangay 85 (Poblacion)", "Barangay 86 (Poblacion)",
+      "Barangay 87 (Poblacion)", "Barangay 88 (Poblacion)", "Barangay 89 (Poblacion)", "Barangay 90 (Poblacion)",
+      "Barangay 91 (Poblacion)", "Barangay 92 (Poblacion)", "Barangay 93 (Poblacion)", "Barangay 94 (Poblacion)",
+      "Barangay 95 (Poblacion)", "Barangay 96 (Poblacion)", "Barangay 97 (Poblacion)", "Barangay 98 (Poblacion)",
+      "Barangay 99 (Poblacion)", "Barangay 100 (Poblacion)", "San Antonio", "San Francisco", "San Isidro",
+      "San Jose", "San Juan", "San Luis", "San Miguel", "San Pedro", "San Rafael", "San Roque", "San Vicente",
+      "Santa Cruz", "Santa Maria", "Santo Niño", "Santo Tomas"
+    ],
+    "Paete": [
+      "Bagumbayan", "Banay-banay", "Bangka-bangka", "ErMaso", "Ibaba del Norte", "Ibaba del Sur",
+      "Ilaya del Norte", "Ilaya del Sur", "Maytoong", "Poblacion", "Quinale", "Sampaloc"
+    ],
+    "Pagsanjan": [
+      "Anibong", "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)", "Barangay 3 (Poblacion)",
+      "Barangay 4 (Poblacion)", "Barangay 5 (Poblacion)", "Barangay 6 (Poblacion)", "Barangay 7 (Poblacion)",
+      "Barangay 8 (Poblacion)", "Barangay 9 (Poblacion)", "Barangay 10 (Poblacion)", "Barangay 11 (Poblacion)",
+      "Barangay 12 (Poblacion)", "Barangay 13 (Poblacion)", "Barangay 14 (Poblacion)", "Barangay 15 (Poblacion)",
+      "Barangay 16 (Poblacion)", "Barangay 17 (Poblacion)", "Barangay 18 (Poblacion)", "Barangay 19 (Poblacion)",
+      "Barangay 20 (Poblacion)", "Barangay 21 (Poblacion)", "Barangay 22 (Poblacion)", "Barangay 23 (Poblacion)",
+      "Barangay 24 (Poblacion)", "Barangay 25 (Poblacion)", "Barangay 26 (Poblacion)", "Barangay 27 (Poblacion)",
+      "Barangay 28 (Poblacion)", "Barangay 29 (Poblacion)", "Barangay 30 (Poblacion)", "Barangay 31 (Poblacion)",
+      "Barangay 32 (Poblacion)", "Barangay 33 (Poblacion)", "Barangay 34 (Poblacion)", "Barangay 35 (Poblacion)",
+      "Barangay 36 (Poblacion)", "Barangay 37 (Poblacion)", "Barangay 38 (Poblacion)", "Barangay 39 (Poblacion)",
+      "Barangay 40 (Poblacion)", "Barangay 41 (Poblacion)", "Barangay 42 (Poblacion)", "Barangay 43 (Poblacion)",
+      "Barangay 44 (Poblacion)", "Barangay 45 (Poblacion)", "Barangay 46 (Poblacion)", "Barangay 47 (Poblacion)",
+      "Barangay 48 (Poblacion)", "Barangay 49 (Poblacion)", "Barangay 50 (Poblacion)", "Barangay 51 (Poblacion)",
+      "Barangay 52 (Poblacion)", "Barangay 53 (Poblacion)", "Barangay 54 (Poblacion)", "Barangay 55 (Poblacion)",
+      "Barangay 56 (Poblacion)", "Barangay 57 (Poblacion)", "Barangay 58 (Poblacion)", "Barangay 59 (Poblacion)",
+      "Barangay 60 (Poblacion)", "Barangay 61 (Poblacion)", "Barangay 62 (Poblacion)", "Barangay 63 (Poblacion)",
+      "Barangay 64 (Poblacion)", "Barangay 65 (Poblacion)", "Barangay 66 (Poblacion)", "Barangay 67 (Poblacion)",
+      "Barangay 68 (Poblacion)", "Barangay 69 (Poblacion)", "Barangay 70 (Poblacion)", "Barangay 71 (Poblacion)",
+      "Barangay 72 (Poblacion)", "Barangay 73 (Poblacion)", "Barangay 74 (Poblacion)", "Barangay 75 (Poblacion)",
+      "Barangay 76 (Poblacion)", "Barangay 77 (Poblacion)", "Barangay 78 (Poblacion)", "Barangay 79 (Poblacion)",
+      "Barangay 80 (Poblacion)", "Barangay 81 (Poblacion)", "Barangay 82 (Poblacion)", "Barangay 83 (Poblacion)",
+      "Barangay 84 (Poblacion)", "Barangay 85 (Poblacion)", "Barangay 86 (Poblacion)", "Barangay 87 (Poblacion)",
+      "Barangay 88 (Poblacion)", "Barangay 89 (Poblacion)", "Barangay 90 (Poblacion)", "Barangay 91 (Poblacion)",
+      "Barangay 92 (Poblacion)", "Barangay 93 (Poblacion)", "Barangay 94 (Poblacion)", "Barangay 95 (Poblacion)",
+      "Barangay 96 (Poblacion)", "Barangay 97 (Poblacion)", "Barangay 98 (Poblacion)", "Barangay 99 (Poblacion)",
+      "Barangay 100 (Poblacion)", "San Antonio", "San Francisco", "San Isidro", "San Jose", "San Juan",
+      "San Luis", "San Miguel", "San Pedro", "San Rafael", "San Roque", "San Vicente", "Santa Cruz",
+      "Santa Maria", "Santo Niño", "Santo Tomas"
+    ],
+    "Pakil": [
+      "Banilan", "Burgos", "Casa Real", "Casinsin", "Dorado", "Gonzalez", "Kabulusan", "Matikiw",
+      "Pangil", "Rizal", "San Antonio", "San Jose", "Santo Angel", "Sapang", "Taquero", "Tubigan"
+    ],
+    "Pangil": [
+      "Balian", "Dambo", "Galalan", "Isla", "Niugan", "Poblacion", "San Jose", "Sulyan"
+    ],
+    "Pila": [
+      "Aplaya", "Bagong Pook", "Bukal", "Bulilan", "Concepcion", "Labuin", "Linga", "Masico",
+      "Moog", "Pansol", "Pinagbayanan", "San Antonio", "San Miguel", "Santa Clara", "Wawa"
+    ],
+    "Rizal": [
+      "Antipolo", "Entablado", "Laguan", "Paule 1", "Paule 2", "East Poblacion", "West Poblacion",
+      "Tala", "Talaga", "Taytay"
+    ],
+    "San Pablo": [
+      "San Buenaventura", "San Francisco", "San Lucas 1", "San Lucas 2", "San Mateo", "San Pedro",
+      "Santa Cruz", "Santa Isabel", "Santa Veronica", "Santo Angel", "Santo Cristo", "Santo Niño"
+    ],
+    "San Pedro": [
+      "Bagong Silang", "Calendola", "Chrysanthemum", "Cuyab", "Estrella", "Fatima", "G.S.I.S.",
+      "Landayan", "Langgam", "Laram", "Magsaysay", "Maharlika", "Narra", "Nueva", "Pacita 1",
+      "Pacita 2", "Poblacion", "Riverside", "Rosario", "Sampaguita", "San Antonio", "San Lorenzo Ruiz",
+      "San Roque", "San Vicente", "Santo Niño", "United Bayanihan", "United Better Living"
+    ],
+    "Santa Cruz": [
+      "Alipit", "Bagumbayan", "Bubukal", "Calios", "Duhat", "Gatid", "Jasaan", "Labuin", "Malinao",
+      "Oogong", "Pagsawitan", "Palahanan", "San Jose", "San Juan", "San Pablo", "Santol", "Santo Angel Central",
+      "Santo Angel Norte", "Santo Angel Sur", "Tagumpay"
+    ],
+    "Santa Maria": [
+      "Adia", "Bagong Pook", "Baguio", "Balimbing", "Bubukal", "Caboo", "Calangay", "Camban",
+      "Cor alan", "Curare", "Jose Rizal", "Kayhakat", "Macasipac", "Magsaysay", "Mahabang Parang",
+      "Mamada", "Marli", "Mendez", "Nagtimbubong", "Paiisa", "Pulong Buhangin", "Jose Laurel Sr.",
+      "Santiago", "Talangka", "Tukalan"
+    ],
+    "Santa Rosa": [
+      "Aplaya", "Balibago", "Caingin", "Dila", "Dita", "Don Jose", "Ibaba", "Kanluran", "Labas",
+      "Macabling", "Malitlit", "Malusak", "Market Area", "Pook", "Pulong Santa Cruz", "Santo Domingo",
+      "Sinalhan", "Tagapo"
+    ],
+    "Siniloan": [
+      "Acevida", "Bagong Pag-asa", "Bagumbarangay", "Buhay", "Gen. Luna", "Halayhayin", "Mendiola",
+      "Kapatalan", "Laguio", "Liwayway", "Llavac", "Pandeno", "P. Burgos", "G. Redor", "Salubungan",
+      "Wawa"
+    ],
+    "Victoria": [
+      "Banca-banca", "Daniw", "Masapang", "Nanhaya", "Pagalangan", "San Benito", "San Felix",
+      "San Francisco", "San Roque", "Santo Niño"
+    ]
+  };
+
+  // Input validation functions
+  function allowLettersOnly(e) {
+    const charCode = e.which ? e.which : e.keyCode;
+    if (charCode === 8 || charCode === 32) return true; // backspace and space
+    const key = String.fromCharCode(charCode);
+    const regex = /[a-zA-Z]/;
+    if (!regex.test(key)) {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+  function allowNumbersOnly(e) {
+    const charCode = e.which ? e.which : e.keyCode;
+    if (charCode === 8) return true; // backspace
+    const key = String.fromCharCode(charCode);
+    const regex = /[0-9]/;
+    if (!regex.test(key)) {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+  function allowNumbersAndDecimal(e) {
+    const charCode = e.which ? e.which : e.keyCode;
+    if (charCode === 8 || charCode === 46) return true; // backspace and decimal point
+    const key = String.fromCharCode(charCode);
+    const regex = /[0-9]/;
+    if (!regex.test(key)) {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+  function allowNumbersAndSlash(e) {
+    const charCode = e.which ? e.which : e.keyCode;
+    if (charCode === 8 || charCode === 47) return true; // backspace and slash
+    const key = String.fromCharCode(charCode);
+    const regex = /[0-9]/;
+    if (!regex.test(key)) {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+  // Tab functionality
+  function switchTab(currentTabId, targetTabId) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+      tab.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(targetTabId).classList.add('active');
+    
+    // Update tab buttons
+    document.querySelectorAll('.tab-button').forEach(button => {
+      button.classList.remove('active');
+      if (button.getAttribute('data-tab') === targetTabId) {
+        button.classList.add('active');
+      }
+    });
+    
+    // Update progress bar
+    updateProgressBar(targetTabId);
+    
+    // Scroll to top of form
+    document.querySelector('.tab-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  
+  function updateProgressBar(currentTabId) {
+    const tabs = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6'];
+    const currentIndex = tabs.indexOf(currentTabId);
+    const progress = ((currentIndex + 1) / tabs.length) * 100;
+    document.getElementById('formProgress').style.width = progress + '%';
+  }
+  
+  // Validation function for required fields
+  function validateTab(tabId) {
+    const tab = document.getElementById(tabId);
+    const requiredFields = tab.querySelectorAll('[required]');
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+      if (!field.value) {
+        isValid = false;
+        field.classList.add('is-invalid');
+      } else {
+        field.classList.remove('is-invalid');
+      }
+      
+      // Special validation for checkboxes
+      if (field.type === 'checkbox' && field.name === 'past_medical') {
+        const checkedBoxes = tab.querySelectorAll('input[name="past_medical"]:checked');
+        if (checkedBoxes.length === 0) {
+          isValid = false;
+          field.closest('.checkbox-group').classList.add('is-invalid');
+        } else {
+          field.closest('.checkbox-group').classList.remove('is-invalid');
+        }
+      }
+      
+      // Special validation for priority level
+      if (field.id === 'priority_level' && !field.value) {
+        isValid = false;
+        field.closest('.form-card').querySelector('.invalid-feedback').style.display = 'block';
+      } else if (field.id === 'priority_level' && field.value) {
+        field.closest('.form-card').querySelector('.invalid-feedback').style.display = 'none';
+      }
+    });
+    
+    return isValid;
+  }
+  
+  // Enhanced tab switching with validation
+  function validateAndSwitchTab(currentTabId, targetTabId) {
+    if (validateTab(currentTabId)) {
+      switchTab(currentTabId, targetTabId);
+    } else {
+      // Scroll to first invalid field
+      const firstInvalid = document.getElementById(currentTabId).querySelector('.is-invalid');
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus();
+      }
+    }
+  }
+  
+  // Initialize all functionality when DOM is loaded
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize BMI calculation
+    const heightInput = document.getElementById('height');
+    const weightInput = document.getElementById('weight');
+    const bmiInput = document.getElementById('bmi');
+    
+    function calculateBMI() {
+      const height = parseFloat(heightInput.value) / 100; // convert cm to m
+      const weight = parseFloat(weightInput.value);
+      
+      if (height && weight) {
+        const bmi = weight / (height * height);
+        bmiInput.value = bmi.toFixed(1);
+      } else {
+        bmiInput.value = '';
+      }
+    }
+    
+    if (heightInput && weightInput && bmiInput) {
+      heightInput.addEventListener('input', calculateBMI);
+      weightInput.addEventListener('input', calculateBMI);
+    }
+
+    // Mobile sidebar toggle (for responsive)
+    document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+      document.querySelector('.sidebar').classList.toggle('show');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+      const sidebar = document.querySelector('.sidebar');
+      const toggleBtn = document.querySelector('.sidebar-toggle');
+      
+      if (window.innerWidth < 992 && 
+          !sidebar.contains(event.target) && 
+          !toggleBtn.contains(event.target) &&
+          sidebar.classList.contains('show')) {
+        sidebar.classList.remove('show');
+      }
+    });
+    
+    // Add hover effects for nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('mouseenter', function() {
+        if (!this.classList.contains('active')) {
+          this.style.transform = 'translateX(5px)';
+        }
+      });
+      
+      link.addEventListener('mouseleave', function() {
+        if (!this.classList.contains('active')) {
+          this.style.transform = 'translateX(0)';
+        }
+      });
+    });
+
+    // Municipality-Barangay API Implementation
+    const municipalitySelect = document.getElementById('municipality');
+    const barangaySelect = document.getElementById('barangay');
+    
+    municipalitySelect.addEventListener('change', function() {
+      const selectedMunicipality = this.value;
+      barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+      
+      if (selectedMunicipality && lagunaBarangays[selectedMunicipality]) {
+        lagunaBarangays[selectedMunicipality].forEach(barangay => {
+          const option = document.createElement('option');
+          option.value = barangay;
+          option.textContent = barangay;
+          barangaySelect.appendChild(option);
+        });
+      }
+    });
+
+    // ALL OTHER TEXTBOX IMPLEMENTATIONS
+
+    // Suffix Other Textbox
+    const suffixSelect = document.getElementById('suffix_name');
+    const suffixOtherContainer = document.getElementById('suffix_other_container');
+    
+    suffixSelect.addEventListener('change', function() {
+      suffixOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // Gender Other Textbox
+    const genderSelect = document.getElementById('gender');
+    const genderOtherContainer = document.getElementById('gender_other_container');
+    
+    genderSelect.addEventListener('change', function() {
+      genderOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // Civil Status Other Textbox
+    const civilStatusSelect = document.getElementById('civil_status');
+    const civilStatusOtherContainer = document.getElementById('civil_status_other_container');
+    
+    civilStatusSelect.addEventListener('change', function() {
+      civilStatusOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // Education Other Textbox
+    const educationSelect = document.getElementById('education');
+    const educationOtherContainer = document.getElementById('education_other_container');
+    
+    educationSelect.addEventListener('change', function() {
+      educationOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // Special Categories Other Textbox
+    const otherCategoryCheckbox = document.getElementById('other_category');
+    const categoryOtherContainer = document.getElementById('category_other_container');
+    
+    otherCategoryCheckbox.addEventListener('change', function() {
+      categoryOtherContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Other Medical Condition Textbox
+    const otherMedicalCheckbox = document.getElementById('other_medical');
+    const otherMedicalContainer = document.getElementById('other_medical_container');
+    
+    otherMedicalCheckbox.addEventListener('change', function() {
+      otherMedicalContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Allergies Other Textbox
+    const allergiesSelect = document.getElementById('allergies');
+    const allergyOtherContainer = document.getElementById('allergy_other_container');
+    const allergyFoodContainer = document.getElementById('allergy_food_container');
+    
+    allergiesSelect.addEventListener('change', function() {
+      allergyOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+      allergyFoodContainer.style.display = this.value === 'Food' ? 'block' : 'none';
+    });
+
+    // Complaint Duration Other Textbox
+    const complaintDurationSelect = document.getElementById('complaint_duration');
+    const complaintDurationOtherContainer = document.getElementById('complaint_duration_other_container');
+    
+    complaintDurationSelect.addEventListener('change', function() {
+      complaintDurationOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // Primary Diagnosis Other Textbox
+    const primaryDiagnosisSelect = document.getElementById('primary_diagnosis');
+    const primaryDiagnosisOtherContainer = document.getElementById('primary_diagnosis_other_container');
+    
+    primaryDiagnosisSelect.addEventListener('change', function() {
+      primaryDiagnosisOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // Secondary Diagnosis Other Textbox
+    const secondaryDiagnosisSelect = document.getElementById('secondary_diagnosis');
+    const secondaryDiagnosisOtherContainer = document.getElementById('secondary_diagnosis_other_container');
+    
+    secondaryDiagnosisSelect.addEventListener('change', function() {
+      secondaryDiagnosisOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // PhilHealth Other Textbox
+    const philhealthOtherCheckbox = document.getElementById('other_philhealth');
+    const philhealthOtherContainer = document.getElementById('philhealth_other_container');
+    
+    philhealthOtherCheckbox.addEventListener('change', function() {
+      philhealthOtherContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Insurance Other Textbox
+    const insuranceOtherCheckbox = document.getElementById('other_insurance2');
+    const insuranceOtherContainer = document.getElementById('insurance_other_container');
+    
+    insuranceOtherCheckbox.addEventListener('change', function() {
+      insuranceOtherContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Urgent Case Other Textbox
+    const urgentOtherCheckbox = document.getElementById('urgent_other');
+    const urgentOtherContainer = document.getElementById('urgent_other_container');
+    
+    urgentOtherCheckbox.addEventListener('change', function() {
+      urgentOtherContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Level of Consciousness Other Textbox
+    const locSelect = document.getElementById('loc');
+    const locOtherContainer = document.getElementById('loc_other_container');
+    
+    locSelect.addEventListener('change', function() {
+      locOtherContainer.style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+
+    // Skin/Extremities Others Textbox (CONSOLIDATED - ISANG OTHERS NA LANG)
+    const skinExtremitiesOthersCheckbox = document.getElementById('skin_extremities_others');
+    const skinExtremitiesOthersContainer = document.getElementById('skin_extremities_others_container');
+    
+    skinExtremitiesOthersCheckbox.addEventListener('change', function() {
+      skinExtremitiesOthersContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Physician Recommendation Other Textbox
+    const recOtherCheckbox = document.getElementById('rec_other');
+    const recommendationOtherContainer = document.getElementById('recommendation_other_container');
+    
+    recOtherCheckbox.addEventListener('change', function() {
+      recommendationOtherContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Setup Required Other Textbox
+    const setupOtherCheckbox = document.getElementById('setup_other');
+    const setupOtherContainer = document.getElementById('setup_other_container');
+    
+    setupOtherCheckbox.addEventListener('change', function() {
+      setupOtherContainer.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Priority Level Selection
+    document.querySelectorAll('.priority-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.priority-option').forEach(opt => {
+          opt.classList.remove('selected');
+        });
+        this.classList.add('selected');
+        document.getElementById('priority_level').value = this.getAttribute('data-priority');
+      });
+    });
+    
+    // Add animation to form cards
+    const cards = document.querySelectorAll('.fade-in-up');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(15px)';
+      
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, index * 100);
+    });
+  });
+
+  // Profile dropdown functionality
+  function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const profileToggle = document.querySelector('.profile-dropdown-toggle');
+    
+    if (!profileToggle.contains(event.target) && !profileDropdown.contains(event.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Confirmation Modal Functions
+  function showConfirmationModal() {
+    // Validate all tabs before showing confirmation
+    const tabs = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6'];
+    let allValid = true;
+    
+    tabs.forEach(tabId => {
+      if (!validateTab(tabId)) {
+        allValid = false;
+        // Switch to the first invalid tab
+        switchTab('tab6', tabId);
+        return;
+      }
+    });
+    
+    if (!allValid) {
+      alert('Please fill in all required fields before submitting.');
+      return;
+    }
+    
+    // Populate confirmation modal with form data
+    document.getElementById('confirmName').textContent = 
+      `${document.getElementById('first_name').value} ${document.getElementById('surname').value}`;
+    document.getElementById('confirmGender').textContent = 
+      document.getElementById('gender').value;
+    document.getElementById('confirmBirthdate').textContent = 
+      document.getElementById('birthdate').value || 'Not specified';
+    document.getElementById('confirmCivilStatus').textContent = 
+      document.getElementById('civil_status').value || 'Not specified';
+    document.getElementById('confirmEducation').textContent = 
+      document.getElementById('education').value || 'Not specified';
+    document.getElementById('confirmOccupation').textContent = 
+      document.getElementById('occupation').value || 'Not specified';
+    document.getElementById('confirmAddress').textContent = 
+      `${document.getElementById('street_address').value || ''} ${document.getElementById('barangay').value || ''}, ${document.getElementById('municipality').value || ''}`;
+    document.getElementById('confirmContact').textContent = 
+      document.getElementById('patient_contact').value || 'Not specified';
+    
+    // Special Categories
+    const specialCategories = [];
+    document.querySelectorAll('input[name="special_categories"]:checked').forEach(cb => {
+      specialCategories.push(cb.value);
+    });
+    document.getElementById('confirmSpecialCategories').textContent = 
+      specialCategories.length > 0 ? specialCategories.join(', ') : 'None';
+    
+    document.getElementById('confirmSourceInfo').textContent = 
+      document.getElementById('source_info_name').value;
+    document.getElementById('confirmRelationship').textContent = 
+      document.getElementById('relationship').value;
+    
+    // Medical Information
+    document.getElementById('confirmComplaint').textContent = 
+      document.getElementById('chief_complaint').value;
+    document.getElementById('confirmHistoryIllness').textContent = 
+      document.getElementById('history_illness').value;
+    
+    // Past Medical History
+    const pastMedical = [];
+    document.querySelectorAll('input[name="past_medical"]:checked').forEach(cb => {
+      pastMedical.push(cb.value);
+    });
+    document.getElementById('confirmPastMedical').textContent = 
+      pastMedical.length > 0 ? pastMedical.join(', ') : 'None';
+    
+    document.getElementById('confirmFamilyHistory').textContent = 
+      document.getElementById('family_history').value;
+    document.getElementById('confirmMedications').textContent = 
+      document.getElementById('medications').value;
+    document.getElementById('confirmAllergies').textContent = 
+      document.getElementById('allergies').value;
+    document.getElementById('confirmDuration').textContent = 
+      document.getElementById('complaint_duration').value;
+    
+    // Diagnosis & Vital Signs
+    document.getElementById('confirmDiagnosis').textContent = 
+      document.getElementById('primary_diagnosis').value;
+    document.getElementById('confirmSecondaryDiagnosis').textContent = 
+      document.getElementById('secondary_diagnosis').value || 'None';
+    document.getElementById('confirmBP').textContent = 
+      document.getElementById('blood_pressure').value;
+    document.getElementById('confirmHR').textContent = 
+      document.getElementById('heart_rate').value;
+    document.getElementById('confirmRR').textContent = 
+      document.getElementById('respiratory_rate').value;
+    document.getElementById('confirmTemp').textContent = 
+      document.getElementById('temperature').value;
+    document.getElementById('confirmO2').textContent = 
+      document.getElementById('oxygen_saturation').value;
+    document.getElementById('confirmHeight').textContent = 
+      document.getElementById('height').value;
+    document.getElementById('confirmWeight').textContent = 
+      document.getElementById('weight').value;
+    document.getElementById('confirmBMI').textContent = 
+      document.getElementById('bmi').value;
+    document.getElementById('confirmPriority').textContent = 
+      document.getElementById('priority_level').value;
+    
+    // Additional Information
+    document.getElementById('confirmPhilhealth').textContent = 
+      document.getElementById('philhealth').value;
+    
+    // PhilHealth Status (show 'Other: <text>' when applicable)
+    const philhealthStatus = [];
+    document.querySelectorAll('input[name="contribution_status"]:checked').forEach(cb => {
+      philhealthStatus.push(cb.value);
+    });
+    const philOtherText = document.querySelector('input[name="philhealth_other_text"]')?.value || '';
+    const philStatusDisplay = philhealthStatus.length > 0 ? philhealthStatus.map(s => (s === 'Other' && philOtherText.trim()) ? ('Other: ' + philOtherText.trim()) : s).join(', ') : 'None';
+    document.getElementById('confirmPhilhealthStatus').textContent = philStatusDisplay;
+    
+    // Other Insurance (show provided other text when 'Other' selected)
+    document.getElementById('confirmOtherInsurance').textContent = document.getElementById('other_insurance').value || 'None';
+    const insuranceStatus = [];
+    document.querySelectorAll('input[name="insurance_status"]:checked').forEach(cb => {
+      insuranceStatus.push(cb.value);
+    });
+    const insuranceOtherText = document.querySelector('input[name="other_insurance_other_text"]')?.value || '';
+    const insuranceStatusDisplay = insuranceStatus.length > 0 ? insuranceStatus.map(s => (s === 'Other' && insuranceOtherText.trim()) ? ('Other: ' + insuranceOtherText.trim()) : s).join(', ') : 'None';
+    document.getElementById('confirmInsuranceStatus').textContent = insuranceStatusDisplay;
+    
+    // Urgent Case
+    const urgentCase = [];
+    document.querySelectorAll('input[name="urgent_case"]:checked').forEach(cb => {
+      urgentCase.push(cb.value);
+    });
+    document.getElementById('confirmUrgent').textContent = 
+      urgentCase.length > 0 ? urgentCase.join(', ') : 'None';
+    
+    document.getElementById('confirmLOC').textContent = 
+      document.getElementById('loc').value;
+    
+    // Skin/Extremities
+    const skinExtremities = [];
+    document.querySelectorAll('input[name="skin"], input[name="extremities"], input[name="skin_extremities"]:checked').forEach(cb => {
+      skinExtremities.push(cb.value);
+    });
+    document.getElementById('confirmSkinExtremities').textContent = 
+      skinExtremities.length > 0 ? skinExtremities.join(', ') : 'None';
+    
+    // Physician Recommendation
+    const recommendations = [];
+    document.querySelectorAll('input[name="recommendation"]:checked').forEach(cb => {
+      recommendations.push(cb.value);
+    });
+    document.getElementById('confirmRecommendation').textContent = 
+      recommendations.length > 0 ? recommendations.join(', ') : 'None';
+    
+    // Setup Required
+    const setupRequired = [];
+    document.querySelectorAll('input[name="setup_required"]:checked').forEach(cb => {
+      setupRequired.push(cb.value);
+    });
+    document.getElementById('confirmSetup').textContent = 
+      setupRequired.length > 0 ? setupRequired.join(', ') : 'None';
+    
+    document.getElementById('confirmAdditionalNotes').textContent = 
+      document.getElementById('additional_notes').value;
+    
+    // Attachments
+    const fileInput = document.getElementById('fileUpload');
+    document.getElementById('confirmAttachments').textContent = 
+      fileInput.files.length > 0 ? `${fileInput.files.length} file(s) selected` : 'No files selected';
+    
+    // Show modal
+    document.getElementById('confirmationModal').classList.add('show');
+  }
+
+  function hideConfirmationModal() {
+    document.getElementById('confirmationModal').classList.remove('show');
+  }
+
+  function submitForm() {
+    document.getElementById('referralForm').submit();
+  }
+
+  function showSuccessModal(referralId) {
+    const successModal = document.getElementById('successModal');
+    const referralIdEl = document.getElementById('successReferralId');
+    if (referralIdEl) {
+      referralIdEl.textContent = referralId || 'N/A';
+    }
+    if (successModal) {
+      successModal.classList.add('show');
+      successModal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function hideSuccessModal() {
+    const successModal = document.getElementById('successModal');
+    if (successModal) {
+      successModal.classList.remove('show');
+      successModal.setAttribute('aria-hidden', 'true');
+    }
+    window.location.href = "{{ url_for('rhu_my_referrals') }}";
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('submitted') === '1') {
+      const referralId = params.get('referral_id') || '';
+      try {
+        params.delete('submitted');
+        params.delete('referral_id');
+        const newQs = params.toString();
+        const newUrl = window.location.pathname + (newQs ? `?${newQs}` : '') + window.location.hash;
+        history.replaceState(null, '', newUrl);
+      } catch (e) {}
+      showSuccessModal(referralId);
+    }
+  });
+</script>
+
+</body>
+</html>
